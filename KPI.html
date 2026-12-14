@@ -915,7 +915,7 @@
             <div class="hud-stats" id="hudStats">
                 <div class="hud-badge amber" id="hudStation">Stanowisko: —</div>
                 <div class="hud-badge emerald" id="hudScore">Punkty: 0 / 34</div>
-                <div class="hud-badge" id="hudHintsPenalty" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Podpowiedzi: 0/17 (-0,0 pkt)</div>
+                <div class="hud-badge" id="hudHintsPenalty" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Podpowiedzi: 0/18 (-0,00 pkt)</div>
                 <div class="hud-badge" id="hudTimer">⏱ 40:00</div>
             </div>
         </div>
@@ -938,23 +938,23 @@
                     <strong>Krok 1</strong>
                     <span>Teoria i pojęcia</span>
                 </div>
-                <div class="step-pill" data-step="2" onclick="goToStep(2)">
+                <div class="step-pill unlocked" data-step="2" onclick="goToStep(2)">
                     <strong>Krok 2</strong>
                     <span>Test wiedzy ABC</span>
                 </div>
-                <div class="step-pill" data-step="3" onclick="goToStep(3)">
+                <div class="step-pill unlocked" data-step="3" onclick="goToStep(3)">
                     <strong>Krok 3</strong>
                     <span>Wskaźniki KPI</span>
                 </div>
-                <div class="step-pill" data-step="4" onclick="goToStep(4)">
+                <div class="step-pill unlocked" data-step="4" onclick="goToStep(4)">
                     <strong>Krok 4</strong>
                     <span>Koszty 3PL</span>
                 </div>
-                <div class="step-pill" data-step="5" onclick="goToStep(5)">
+                <div class="step-pill unlocked" data-step="5" onclick="goToStep(5)">
                     <strong>Krok 5</strong>
                     <span>Marża i procesy</span>
                 </div>
-                <div class="step-pill" data-step="6" onclick="goToStep(6)">
+                <div class="step-pill unlocked" data-step="6" onclick="finishWorkshop('ZAKOŃCZENIE UCZNIA')">
                     <strong>Finał</strong>
                     <span>Certyfikat</span>
                 </div>
@@ -971,7 +971,7 @@
 
             <p style="color: var(--text-secondary); margin-bottom: 18px;">
                 Przed Tobą <strong>5 praktycznych kroków</strong> (limit czasu: <strong>40 minut</strong>) opartych na tematach: <em>„Ocena wskaźnikowa i procesowa pracy magazynu”</em> oraz <em>„Koszty magazynowania i ceny usług magazynowych”</em>.
-                Aby przejść dalej, musisz wykonać zadania w bieżącym kroku i <strong>potwierdzić ich wykonanie</strong>. W zadaniach obliczeniowych możesz korzystać z podpowiedzi ze wzorami.
+                Możesz swobodnie przechodzić między krokami nawet bez udzielenia wszystkich odpowiedzi (za brak odpowiedzi otrzymujesz <strong>0 pkt</strong>). W zadaniach znajdziesz przyciski podpowiedzi.
             </p>
 
             <div class="theory-grid">
@@ -980,8 +980,8 @@
                     <p>Wybierz swój numer stanowiska (od 1 do 18). System wygeneruje dla Ciebie unikalny zestaw danych liczbowych o tym samym poziomie trudności.</p>
                 </div>
                 <div class="theory-box emerald">
-                    <h4>💡 Wzory pod ręką</h4>
-                    <p>W każdym zadaniu obliczeniowym znajdziesz przycisk <strong>„Pokaż wzór”</strong> z dokładnym zapisem z lekcji oraz objaśnieniem zmiennych. Uwaga: każde odsłonięcie podpowiedzi nalicza <strong>0,8 pkt karnego</strong> obniżającego wynik końcowy, a odsłonięcie wszystkich wskazówek ogranicza ocenę maksymalnie do <strong>3-</strong>.</p>
+                    <h4>💡 Podpowiedzi z punktami karnymi</h4>
+                    <p>W zadaniach znajdziesz przyciski <strong>„Podpowiedź”</strong>. Uwaga: każde odsłonięcie podpowiedzi nalicza <strong>0,8 pkt karnego</strong> obniżającego wynik końcowy, a odsłonięcie wszystkich wskazówek ogranicza ocenę maksymalnie do <strong>3-</strong>.</p>
                 </div>
                 <div class="theory-box blue">
                     <h4>🏆 Raport dla nauczyciela</h4>
@@ -1063,13 +1063,19 @@
             </div>
 
             <h3 style="font-size: 16px; margin: 22px 0 8px; color: var(--accent-amber);">Zadanie 1B. Definicja i rola KPI w magazynie — pytanie otwarte (2 pkt)</h3>
-            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
-                Sformułuj własnymi słowami <strong>definicję KPI (Key Performance Indicators)</strong> oraz wyjaśnij, <strong>do czego wskaźniki KPI służą w magazynie</strong>.
+            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 10px;">
+                Samodzielnie rozwiń skrót <strong>KPI</strong>, sformułuj definicję tego pojęcia oraz opisz, <strong>do czego wskaźniki KPI służą w magazynie</strong>.
             </p>
-            <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 12px; font-size: 13px; color: #dbeafe;">
-                <strong>Definicja odniesienia:</strong> "KPI". 
+            <div style="margin-bottom: 10px;">
+                <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_1b')">💡 Podpowiedź: Pokaż definicję odniesienia (-0,8 pkt)</button>
             </div>
-            <textarea id="step1OpenAnswer" rows="4" placeholder="Wpisz definicję KPI oraz ich zastosowanie w magazynie (min. 45 znaków)..."></textarea>
+            <div id="hint_1b" class="formula-drawer" style="margin-top: 0; margin-bottom: 10px;">
+                <strong style="color: #60a5fa;">Podpowiedź (naliczono -0,8 pkt karnego):</strong>
+                <p style="margin-top: 6px; font-size: 13.5px;">
+                    <strong>KPI (Key Performance Indicators) – kluczowe wskaźniki efektywności</strong> to mierzalne wartości wykorzystywane do oceny, czy przedsiębiorstwo, dział lub pracownik realizuje założone cele. W magazynie KPI służą do monitorowania efektywności procesów magazynowych, jakości obsługi towarów, wydajności pracy, terminowości realizacji zamówień oraz kosztów magazynowania.
+                </p>
+            </div>
+            <textarea id="step1OpenAnswer" rows="4" placeholder="Rozwiń skrót KPI, podaj jego definicję i opisz zastosowanie w magazynie (min. 45 znaków)..."></textarea>
             <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;" id="charCounter">Liczba znaków: 0 / min. 45</div>
 
             <div id="modelAnswerBox" class="formula-drawer" style="border-color: var(--accent-emerald); margin-top: 14px;">
@@ -1085,7 +1091,7 @@
                 <button type="button" class="btn btn-primary" onclick="validateStep1()">
                     ✔ Sprawdź i potwierdź wykonanie Kroku 1
                 </button>
-                <button type="button" class="btn btn-success" id="next-1" disabled onclick="goToStep(2)">
+                <button type="button" class="btn btn-success" id="next-1" onclick="goToStep(2)">
                     Przejdź do Kroku 2 (Test ABC) →
                 </button>
             </div>
@@ -1101,7 +1107,7 @@
             </div>
 
             <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 18px;">
-                Zaznacz po jednej poprawnej odpowiedzi w każdym z 8 pytań dotyczących wskaźników KPI, oceny pracy magazynu oraz kosztów usług magazynowych.
+                Zaznacz po jednej poprawnej odpowiedzi w każdym z 8 pytań dotyczących wskaźników KPI, oceny pracy magazynu oraz kosztów usług magazynowych (brak odpowiedzi = 0 pkt).
             </p>
 
             <div id="quizContainer"></div>
@@ -1112,7 +1118,7 @@
                 <button type="button" class="btn btn-primary" onclick="validateStep2()">
                     ✔ Zatwierdź odpowiedzi i sprawdź wynik
                 </button>
-                <button type="button" class="btn btn-success" id="next-2" disabled onclick="goToStep(3)">
+                <button type="button" class="btn btn-success" id="next-2" onclick="goToStep(3)">
                     Przejdź do Kroku 3 (Obliczenia KPI) →
                 </button>
             </div>
@@ -1134,7 +1140,7 @@
             </div>
 
             <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px;">
-                Oblicz poniższe wskaźniki i mierniki. Wyniki wpisz z dokładnością do <strong>dwóch miejsc po przecinku</strong> (możesz użyć przecinka lub kropki). Kliknij <em>„💡 Pokaż wzór”</em>, jeśli potrzebujesz podpowiedzi.
+                Oblicz poniższe wskaźniki i mierniki. Wyniki wpisz z dokładnością do <strong>dwóch miejsc po przecinku</strong> (możesz użyć przecinka lub kropki). Odsłonięcie podpowiedzi nalicza <strong>-0,8 pkt karnego</strong>.
             </p>
 
             <div id="step3TasksContainer"></div>
@@ -1145,7 +1151,7 @@
                 <button type="button" class="btn btn-primary" onclick="validateStep3()">
                     ✔ Sprawdź obliczenia i potwierdź Krok 3
                 </button>
-                <button type="button" class="btn btn-success" id="next-3" disabled onclick="goToStep(4)">
+                <button type="button" class="btn btn-success" id="next-3" onclick="goToStep(4)">
                     Przejdź do Kroku 4 (Koszty 3PL) →
                 </button>
             </div>
@@ -1195,7 +1201,7 @@
                 <button type="button" class="btn btn-primary" onclick="validateStep4()">
                     ✔ Sprawdź kalkulację 3PL i potwierdź Krok 4
                 </button>
-                <button type="button" class="btn btn-success" id="next-4" disabled onclick="goToStep(5)">
+                <button type="button" class="btn btn-success" id="next-4" onclick="goToStep(5)">
                     Przejdź do Kroku 5 (Marża i procesy) →
                 </button>
             </div>
@@ -1232,7 +1238,7 @@
                 <button type="button" class="btn btn-primary" onclick="validateStep5()">
                     ✔ Zakończ i potwierdź ostatni Krok 5
                 </button>
-                <button type="button" class="btn btn-success" id="next-5" disabled onclick="finishWorkshop('ZAKOŃCZENIE UCZNIA')">
+                <button type="button" class="btn btn-success" id="next-5" onclick="finishWorkshop('ZAKOŃCZENIE UCZNIA')">
                     🏆 Odbierz certyfikat i podsumowanie →
                 </button>
             </div>
@@ -1284,7 +1290,7 @@
                 </div>
 
                 <div style="max-width: 600px; margin: 0 auto 12px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.35); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 12px; color: #fecaca;" id="hintPenaltySummaryBox">
-                    Odsłonięte podpowiedzi: 0 / 17 • Punkty karne: -0,00 pkt • Ocena wyliczana z uwzględnieniem kar (odsłonięcie wszystkich podpowiedzi = ocena max 3-).
+                    Odsłonięte podpowiedzi: 0 / 18 • Punkty karne: -0,00 pkt • Ocena wyliczana z uwzględnieniem kar (odsłonięcie wszystkich podpowiedzi = ocena max 3-).
                 </div>
                 <div style="max-width: 600px; margin: 0 auto 14px; background: var(--bg-input); border: 1px dashed var(--border-color); padding: 10px; border-radius: var(--radius-sm); font-family: monospace; font-size: 12px; color: var(--accent-emerald);" id="verificationCodeBox">
                     KOD WERYFIKACYJNY: —
@@ -1388,12 +1394,12 @@
             takenStations: new Set(),
             station: 1,
             currentStep: 0,
-            maxUnlockedStep: 0,
+            maxUnlockedStep: 6,
             completedSteps: { 1: false, 2: false, 3: false, 4: false, 5: false },
             scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
             maxScores: { 1: 8, 2: 8, 3: 6, 4: 7, 5: 5 },
             revealedHints: new Set(),
-            totalHintsCount: 17,
+            totalHintsCount: 18,
             penaltyPerHint: 0.8,
             startTime: null,
             timerInterval: null,
@@ -1813,7 +1819,7 @@
             APP_STATE.studentEmail = emailInput;
             APP_STATE.station = Number(stationVal);
             APP_STATE.variantData = generateVariantData(APP_STATE.station);
-            APP_STATE.maxUnlockedStep = 1;
+            APP_STATE.maxUnlockedStep = 6;
             APP_STATE.takenStations.add(APP_STATE.station);
             saveLocalTakenStations();
             refreshStationSelectAvailability();
@@ -1881,8 +1887,6 @@
         }
 
         function goToStep(stepNum) {
-            if (stepNum > APP_STATE.maxUnlockedStep) return;
-
             APP_STATE.currentStep = stepNum;
             for (let i = 1; i <= 6; i++) {
                 const sec = document.getElementById(`screen-${i}`);
@@ -1891,8 +1895,8 @@
 
             document.querySelectorAll('.step-pill').forEach(pill => {
                 const pStep = Number(pill.dataset.step);
-                pill.classList.remove('active', 'unlocked', 'completed');
-                if (pStep <= APP_STATE.maxUnlockedStep) pill.classList.add('unlocked');
+                pill.classList.remove('active', 'completed');
+                pill.classList.add('unlocked');
                 if (APP_STATE.completedSteps[pStep]) pill.classList.add('completed');
                 if (pStep === stepNum) pill.classList.add('active');
             });
@@ -1957,33 +1961,33 @@
         function scoreStep1OpenAnswer(openText) {
             const lower = openText.toLowerCase();
             if (openText.trim().length < 45) return 0;
-            const hasDefinition =
-                lower.includes('kpi') ||
+            const hasExpansionOrDef =
+                lower.includes('key performance') ||
                 lower.includes('kluczowe wskaźniki') ||
+                lower.includes('efektywności') ||
                 lower.includes('mierzalne') ||
                 lower.includes('ocen') ||
                 lower.includes('cele');
             const hasWarehouseUse =
                 lower.includes('magazyn') ||
-                lower.includes('efektywnoś') ||
+                lower.includes('proces') ||
                 lower.includes('jakoś') ||
                 lower.includes('wydajność') ||
                 lower.includes('terminowoś') ||
                 lower.includes('koszt') ||
                 lower.includes('zamówień');
-            if (hasDefinition && hasWarehouseUse) return 2;
+            if (hasExpansionOrDef && hasWarehouseUse) return 2;
             return 1;
         }
 
         function validateStep1() {
             let pts = 0;
-            let allSelected = true;
 
             STEP1_ITEMS.forEach(item => {
                 const sel = document.getElementById(item.id);
                 sel.classList.remove('correct', 'incorrect');
                 if (!sel.value) {
-                    allSelected = false;
+                    sel.classList.add('incorrect');
                 } else if (sel.value === item.answer) {
                     pts++;
                     sel.classList.add('correct');
@@ -1996,34 +2000,18 @@
             const openBox = document.getElementById('step1OpenAnswer');
             openBox.classList.remove('correct', 'incorrect');
 
-            const fb = document.getElementById('feedback-1');
-
-            if (!allSelected) {
-                fb.className = 'feedback-banner error show';
-                fb.innerHTML = '⚠ Uzupełnij wszystkie 6 pozycji w tabeli przyporządkowania przed potwierdzeniem kroku.';
-                return;
-            }
-
-            if (openText.length < 45) {
-                openBox.classList.add('incorrect');
-                fb.className = 'feedback-banner error show';
-                fb.innerHTML = '⚠ Twoja odpowiedź w Zadaniu 1B jest zbyt krótka (wymagane min. 45 znaków). Rozwiń definicję KPI oraz ich zastosowanie w magazynie!';
-                return;
-            }
-
             const openPts = scoreStep1OpenAnswer(openText);
             pts += openPts;
-            openBox.classList.add('correct');
+            openBox.classList.add(openPts > 0 ? 'correct' : 'incorrect');
             document.getElementById('modelAnswerBox').classList.add('open');
 
             APP_STATE.scores[1] = pts;
             APP_STATE.completedSteps[1] = true;
             logStepProgressToWebApp(1, pts, 8);
-            APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 2);
-            document.getElementById('next-1').disabled = false;
 
+            const fb = document.getElementById('feedback-1');
             fb.className = 'feedback-banner success show';
-            fb.innerHTML = `✅ Krok 1 potwierdzony! Zdobyłeś <strong>${pts} / 8 pkt</strong>. Porównaj swoją definicję KPI z odpowiedzią wzorcową powyżej i przejdź do Kroku 2.`;
+            fb.innerHTML = `✅ Krok 1 sprawdzony! Zdobyłeś <strong>${pts} / 8 pkt</strong> (brakujące odpowiedzi policzono jako 0 pkt). Możesz przejść do Kroku 2.`;
             updateHUD();
         }
 
@@ -2129,24 +2117,11 @@
 
         function validateStep2() {
             let pts = 0;
-            let unanswered = 0;
             const stationQuestions = getStationQuizQuestions();
 
             stationQuestions.forEach((item, qIdx) => {
                 const selected = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
-                if (!selected) unanswered++;
-            });
-
-            const fb = document.getElementById('feedback-2');
-            if (unanswered > 0) {
-                fb.className = 'feedback-banner error show';
-                fb.innerHTML = `⚠ Odpowiedz na wszystkie pytania! Pozostało pytań bez zaznaczonej odpowiedzi: <strong>${unanswered}</strong>.`;
-                return;
-            }
-
-            stationQuestions.forEach((item, qIdx) => {
-                const selected = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
-                const chosenIdx = Number(selected.value);
+                const chosenIdx = selected ? Number(selected.value) : -1;
 
                 item.options.forEach((_, oIdx) => {
                     const lbl = document.getElementById(`qopt_${qIdx}_${oIdx}`);
@@ -2164,11 +2139,10 @@
             APP_STATE.scores[2] = pts;
             APP_STATE.completedSteps[2] = true;
             logStepProgressToWebApp(2, pts, 8);
-            APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 3);
-            document.getElementById('next-2').disabled = false;
 
+            const fb = document.getElementById('feedback-2');
             fb.className = 'feedback-banner success show';
-            fb.innerHTML = `✅ Test wiedzy ABC sprawdzony! Twój wynik to <strong>${pts} / 8 pkt</strong>. Poprawne odpowiedzi podświetlono na zielono. Możesz przejść do Kroku 3.`;
+            fb.innerHTML = `✅ Test wiedzy ABC sprawdzony! Twój wynik to <strong>${pts} / 8 pkt</strong> (brak odpowiedzi = 0 pkt). Możesz przejść do Kroku 3.`;
             updateHUD();
         }
 
@@ -2276,7 +2250,7 @@
                     <div class="calc-row">
                         <div>
                             <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 6px;">${t.title}</div>
-                            <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_${t.id}')">💡 Podpowiedź: Pokaż wzór</button>
+                            <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_${t.id}')">💡 Podpowiedź: Pokaż wzór (-0,8 pkt)</button>
                         </div>
                         <div class="input-with-unit">
                             <input type="text" id="in_${t.id}" placeholder="0,00" inputmode="decimal">
@@ -2301,15 +2275,11 @@
             ];
 
             let pts = 0;
-            let emptyCount = 0;
-
             fields.forEach(f => {
                 const inp = document.getElementById(`in_${f.id}`);
                 inp.classList.remove('correct', 'incorrect');
                 const val = parseUserNumber(inp.value);
-                if (inp.value.trim() === '') {
-                    emptyCount++;
-                } else if (isCloseEnough(val, f.expected, 0.06)) {
+                if (inp.value.trim() !== '' && isCloseEnough(val, f.expected, 0.06)) {
                     pts++;
                     inp.classList.add('correct');
                 } else {
@@ -2317,25 +2287,17 @@
                 }
             });
 
-            const fb = document.getElementById('feedback-3');
-            if (emptyCount > 0) {
-                fb.className = 'feedback-banner error show';
-                fb.innerHTML = `⚠ Uzupełnij wszystkie 6 pól obliczeniowych przed potwierdzeniem kroku (pozostało pustych: ${emptyCount}).`;
-                return;
-            }
-
             APP_STATE.scores[3] = pts;
             APP_STATE.completedSteps[3] = true;
             logStepProgressToWebApp(3, pts, 6);
-            APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 4);
-            document.getElementById('next-3').disabled = false;
 
+            const fb = document.getElementById('feedback-3');
             if (pts === 6) {
                 fb.className = 'feedback-banner success show';
                 fb.innerHTML = `🎉 Bezbłędnie! Zdobyłeś komplet <strong>6 / 6 pkt</strong> za obliczenia wskaźników KPI. Możesz przejść do Kroku 4.`;
             } else {
                 fb.className = 'feedback-banner success show';
-                fb.innerHTML = `✅ Krok 3 potwierdzony! Zdobyłeś <strong>${pts} / 6 pkt</strong>. Pola podświetlone na czerwono wymagają korekty (możesz je poprawić i ponownie kliknąć „Sprawdź” lub przejść dalej).`;
+                fb.innerHTML = `✅ Krok 3 sprawdzony! Zdobyłeś <strong>${pts} / 6 pkt</strong> (brak odpowiedzi = 0 pkt). Możesz poprawić pola lub przejść do Kroku 4.`;
             }
             updateHUD();
         }
@@ -2409,7 +2371,7 @@
                     <div class="calc-row">
                         <div>
                             <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 6px;">${item.title}</div>
-                            <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_${item.id}')">💡 Podpowiedź: Pokaż sposób obliczenia</button>
+                            <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_${item.id}')">💡 Podpowiedź: Pokaż sposób obliczenia (-0,8 pkt)</button>
                         </div>
                         <div class="input-with-unit">
                             <input type="text" id="in_${item.id}" placeholder="0,00" inputmode="decimal">
@@ -2435,15 +2397,11 @@
             ];
 
             let pts = 0;
-            let emptyCount = 0;
-
             fields.forEach(f => {
                 const inp = document.getElementById(`in_${f.id}`);
                 inp.classList.remove('correct', 'incorrect');
                 const val = parseUserNumber(inp.value);
-                if (inp.value.trim() === '') {
-                    emptyCount++;
-                } else if (isCloseEnough(val, f.expected, 0.1)) {
+                if (inp.value.trim() !== '' && isCloseEnough(val, f.expected, 0.1)) {
                     pts++;
                     inp.classList.add('correct');
                 } else {
@@ -2451,21 +2409,13 @@
                 }
             });
 
-            const fb = document.getElementById('feedback-4');
-            if (emptyCount > 0) {
-                fb.className = 'feedback-banner error show';
-                fb.innerHTML = `⚠ Wypełnij wszystkie 7 wierszy karty kalkulacyjnej 3PL (pozostało pustych: ${emptyCount}).`;
-                return;
-            }
-
             APP_STATE.scores[4] = pts;
             APP_STATE.completedSteps[4] = true;
             logStepProgressToWebApp(4, pts, 7);
-            APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 5);
-            document.getElementById('next-4').disabled = false;
 
+            const fb = document.getElementById('feedback-4');
             fb.className = 'feedback-banner success show';
-            fb.innerHTML = `✅ Krok 4 (Kalkulacja 3PL) potwierdzony! Zdobyłeś <strong>${pts} / 7 pkt</strong>. Możesz teraz przejść do ostatniego, 5. etapu.`;
+            fb.innerHTML = `✅ Krok 4 (Kalkulacja 3PL) sprawdzony! Zdobyłeś <strong>${pts} / 7 pkt</strong> (brak odpowiedzi = 0 pkt). Możesz przejść do Kroku 5.`;
             updateHUD();
         }
 
@@ -2535,7 +2485,7 @@
                     <div class="calc-row">
                         <div>
                             <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 6px;">${t.title}</div>
-                            <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_${t.id}')">💡 Podpowiedź: Pokaż wzór</button>
+                            <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_${t.id}')">💡 Podpowiedź: Pokaż wzór (-0,8 pkt)</button>
                         </div>
                         <div class="input-with-unit">
                             <input type="text" id="in_${t.id}" placeholder="0,00" inputmode="decimal">
@@ -2583,15 +2533,11 @@
             ];
 
             let pts = 0;
-            let emptyCount = 0;
-
             fields.forEach(f => {
                 const inp = document.getElementById(`in_${f.id}`);
                 inp.classList.remove('correct', 'incorrect');
                 const val = parseUserNumber(inp.value);
-                if (inp.value.trim() === '') {
-                    emptyCount++;
-                } else if (isCloseEnough(val, f.expected, 0.06)) {
+                if (inp.value.trim() !== '' && isCloseEnough(val, f.expected, 0.06)) {
                     pts++;
                     inp.classList.add('correct');
                 } else {
@@ -2600,13 +2546,14 @@
             });
 
             const procSelects = document.querySelectorAll('#processOrderContainer select');
-            let allProcSelected = true;
-            let allProcCorrect = true;
+            let allProcSelected = procSelects.length > 0;
+            let allProcCorrect = procSelects.length > 0;
 
             procSelects.forEach(sel => {
                 sel.classList.remove('correct', 'incorrect');
                 if (!sel.value) {
                     allProcSelected = false;
+                    sel.classList.add('incorrect');
                 } else if (sel.value === sel.dataset.correct) {
                     sel.classList.add('correct');
                 } else {
@@ -2615,23 +2562,15 @@
                 }
             });
 
-            const fb = document.getElementById('feedback-5');
-            if (emptyCount > 0 || !allProcSelected) {
-                fb.className = 'feedback-banner error show';
-                fb.innerHTML = '⚠ Uzupełnij wszystkie obliczenia w Części A oraz wybierz numer etapu (1–4) dla każdego punktu w Części B.';
-                return;
-            }
-
-            if (allProcCorrect) pts += 1;
+            if (allProcSelected && allProcCorrect) pts += 1;
 
             APP_STATE.scores[5] = pts;
             APP_STATE.completedSteps[5] = true;
             logStepProgressToWebApp(5, pts, 5);
-            APP_STATE.maxUnlockedStep = 6;
-            document.getElementById('next-5').disabled = false;
 
+            const fb = document.getElementById('feedback-5');
             fb.className = 'feedback-banner success show';
-            fb.innerHTML = `✅ Krok 5 potwierdzony! Zdobyłeś <strong>${pts} / 5 pkt</strong>. Wszystkie etapy warsztatu zostały zaliczone — kliknij przycisk obok, aby odebrać certyfikat!`;
+            fb.innerHTML = `✅ Krok 5 sprawdzony! Zdobyłeś <strong>${pts} / 5 pkt</strong> (brak odpowiedzi = 0 pkt). Możesz teraz odebrać certyfikat!`;
             updateHUD();
         }
 
@@ -2719,7 +2658,10 @@
         }
 
         function finishWorkshop(reason = 'ZAKOŃCZENIE UCZNIA') {
-            if (APP_STATE.isFinished) return;
+            if (APP_STATE.isFinished) {
+                goToStep(6);
+                return;
+            }
             APP_STATE.isFinished = true;
             APP_STATE.finishReason = reason === 'UPŁYNĄŁ CZAS' ? 'UPŁYNĄŁ CZAS' : 'ZAKOŃCZENIE UCZNIA';
             if (APP_STATE.timerInterval) clearInterval(APP_STATE.timerInterval);
