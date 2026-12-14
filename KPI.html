@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KPI & Koszty Magazynowania | Sprawdzian Logistyczny (Kl. 2)</title>
+    <title>Sprawdzian wiadomości "Wskaźniki, mierniki i koszty magazynowania" | Kl. 2</title>
     <style>
         :root {
             --bg-main: #0b1120;
@@ -696,40 +696,177 @@
             text-align: center;
         }
 
-        .cert-box {
-            background: linear-gradient(135deg, #111827 0%, #1e293b 100%);
-            border: 2px solid var(--accent-amber);
-            border-radius: var(--radius-lg);
-            padding: 32px 24px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
+        /* Raport zaliczeniowy — styl wzorowany na załączonym PDF */
+        .report-sheet {
+            background: #ffffff;
+            color: #111827;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 20px 24px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
         }
 
-        .cert-score-circle {
-            width: 130px;
-            height: 130px;
-            border-radius: 50%;
-            border: 6px solid var(--accent-emerald);
+        .report-topbar {
             display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            margin: 18px auto;
-            background: rgba(16, 185, 129, 0.1);
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #0f172a;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
         }
 
-        .cert-score-circle .pct {
-            font-size: 32px;
+        .report-main-title {
+            font-size: 18px;
             font-weight: 800;
-            color: var(--accent-emerald);
-            line-height: 1;
+            color: #0f172a;
+            letter-spacing: 0.2px;
+            line-height: 1.25;
         }
 
-        .cert-score-circle .pts {
+        .report-sub-meta {
+            font-size: 11.5px;
+            color: #475569;
+            margin-top: 2px;
+        }
+
+        .report-hero-box {
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            background: #f8fafc;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        .report-hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #cbd5e1;
+            flex-wrap: wrap;
+        }
+
+        .report-student-name {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .report-score-cluster {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .report-pct-grade {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .report-pts-pill {
             font-size: 13px;
-            color: var(--text-secondary);
-            margin-top: 4px;
+            font-weight: 700;
+            color: #1e293b;
+            background: #e2e8f0;
+            padding: 3px 9px;
+            border-radius: 4px;
+        }
+
+        .report-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 5px 16px;
+            font-size: 11.5px;
+            color: #1e293b;
+        }
+
+        @media (max-width: 680px) {
+            .report-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .report-section-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 14px 0 6px;
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+
+        .report-sheet table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            color: #111827;
+            background: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .report-sheet th,
+        .report-sheet td {
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            color: #111827;
+            vertical-align: top;
+            line-height: 1.32;
+            word-break: break-word;
+        }
+
+        .report-sheet th {
+            background: #f1f5f9;
+            color: #0f172a;
+            font-weight: 700;
+            text-transform: none;
+            letter-spacing: 0;
+            font-size: 11px;
+        }
+
+        .report-sheet tr:hover td {
+            background: #ffffff;
+        }
+
+        .answer-item-block {
+            padding: 6px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 11.5px;
+            color: #111827;
+            line-height: 1.35;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .answer-item-block:last-child {
+            border-bottom: none;
+        }
+
+        .answer-item-q {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .answer-item-a {
+            color: #1e293b;
+            margin-top: 2px;
+        }
+
+        .report-footer-line {
+            margin-top: 10px;
+            padding-top: 6px;
+            border-top: 1px solid #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            font-size: 10.5px;
+            color: #475569;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
         .source-guard-overlay {
@@ -789,65 +926,58 @@
             border-top: 1px solid rgba(51, 65, 85, 0.5);
         }
 
-        @media print {
-            body { background: #fff; color: #000; }
-            .wms-header, .stepper-wrapper, .no-print, footer, .source-guard-overlay { display: none !important; }
-            .card, .cert-box { border: 2px solid #000; box-shadow: none; background: #fff; color: #000; }
-            .text-secondary, .lbl { color: #333 !important; }
-        }
-
         @page {
             size: A4 portrait;
-            margin: 6mm;
+            margin: 8mm 10mm;
         }
 
-        .cert-box.a4-single-page {
-            width: 196mm !important;
-            min-height: 274mm !important;
-            max-height: 274mm !important;
-            margin: 0 auto !important;
-            padding: 10mm 14mm !important;
+        .report-sheet.a4-duplex-max4 {
+            width: 190mm;
+            max-width: 100%;
+            margin: 0 auto;
+            background: #ffffff !important;
+            color: #111827 !important;
+            padding: 6mm 8mm !important;
             box-sizing: border-box !important;
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: space-between !important;
-            page-break-inside: avoid !important;
-            break-inside: avoid !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: none !important;
         }
 
-        .cert-box.a4-single-page h2 {
-            font-size: 20px !important;
-            margin-top: 6px !important;
+        .report-sheet.a4-duplex-max4 .report-main-title {
+            font-size: 15px !important;
         }
 
-        .cert-box.a4-single-page .cert-score-circle {
-            width: 86px !important;
-            height: 86px !important;
-            margin: 8px auto !important;
-            border-width: 4px !important;
-        }
-
-        .cert-box.a4-single-page .cert-score-circle .pct {
-            font-size: 22px !important;
-        }
-
-        .cert-box.a4-single-page table th,
-        .cert-box.a4-single-page table td {
-            padding: 5px 8px !important;
-            font-size: 11.5px !important;
-            line-height: 1.25 !important;
-        }
-
-        .cert-box.a4-single-page #verificationCodeBox {
-            padding: 7px 10px !important;
-            font-size: 11px !important;
+        .report-sheet.a4-duplex-max4 .report-hero-box {
+            padding: 8px 10px !important;
             margin-bottom: 8px !important;
+        }
+
+        .report-sheet.a4-duplex-max4 .report-info-grid {
+            font-size: 10px !important;
+            gap: 2px 10px !important;
+        }
+
+        .report-sheet.a4-duplex-max4 table {
+            font-size: 9.8px !important;
+            margin-bottom: 6px !important;
+        }
+
+        .report-sheet.a4-duplex-max4 th,
+        .report-sheet.a4-duplex-max4 td {
+            padding: 3.5px 6px !important;
+            line-height: 1.22 !important;
+        }
+
+        .report-sheet.a4-duplex-max4 .answer-item-block {
+            padding: 3px 0 !important;
+            font-size: 9.6px !important;
+            line-height: 1.22 !important;
         }
 
         @media print {
             body {
-                background: #fff !important;
-                color: #000 !important;
+                background: #ffffff !important;
+                color: #111827 !important;
                 margin: 0 !important;
                 padding: 0 !important;
             }
@@ -856,34 +986,29 @@
                 margin: 0 !important;
                 max-width: 100% !important;
             }
-            .wms-header, .stepper-wrapper, .no-print, #autoDispatchStatus, #copyFeedback, footer {
+            #screen-6.card {
+                background: #ffffff !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .wms-header, .stepper-wrapper, .no-print, #autoDispatchStatus, #copyFeedback, footer, .source-guard-overlay {
                 display: none !important;
             }
-            .cert-box,
-            .cert-box.a4-single-page {
-                width: 196mm !important;
-                min-height: 280mm !important;
-                max-height: 280mm !important;
-                padding: 10mm 14mm !important;
+            .report-sheet,
+            .report-sheet.a4-duplex-max4 {
+                width: 190mm !important;
+                max-width: 190mm !important;
                 margin: 0 auto !important;
-                border: 2px solid #111827 !important;
+                padding: 5mm 6mm !important;
+                border: 1px solid #cbd5e1 !important;
                 box-shadow: none !important;
-                background: #fff !important;
-                color: #000 !important;
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: space-between !important;
-                page-break-inside: avoid !important;
-                break-inside: avoid !important;
-                page-break-after: avoid !important;
-                break-after: avoid !important;
+                background: #ffffff !important;
+                color: #111827 !important;
             }
-            .cert-box .text-secondary,
-            .cert-box .lbl,
-            .cert-box div,
-            .cert-box span,
-            .cert-box td,
-            .cert-box th {
+            .report-sheet *,
+            .report-sheet.a4-duplex-max4 * {
                 color: #111827 !important;
             }
         }
@@ -908,13 +1033,13 @@
             <div class="brand">
                 <div class="brand-icon">WMS</div>
                 <div class="brand-text">
-                    <h1>Laboratorium KPI i Kosztów Magazynowania</h1>
+                    <h1>Sprawdzian wiadomości "Wskaźniki, mierniki i koszty magazynowania"</h1>
                     <span>Organizacja prac magazynowych • Klasa 2 Technikum Logistycznego • Limit: 40 min</span>
                 </div>
             </div>
             <div class="hud-stats" id="hudStats">
                 <div class="hud-badge amber" id="hudStation">Stanowisko: —</div>
-                <div class="hud-badge emerald" id="hudScore">Punkty: 0 / 34</div>
+                <div class="hud-badge emerald" id="hudScore">Punkty: 0 / 40</div>
                 <div class="hud-badge" id="hudHintsPenalty" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Podpowiedzi: 0/18 (-0,00 pkt)</div>
                 <div class="hud-badge" id="hudTimer">⏱ 40:00</div>
             </div>
@@ -927,7 +1052,7 @@
 
         <div class="stepper-wrapper hidden" id="stepperWrapper">
             <div class="progress-meta">
-                <span id="progressLabel">Postęp warsztatu: Etap 1 z 5</span>
+                <span id="progressLabel">Postęp sprawdzianu: Etap 1 z 5</span>
                 <span id="progressPercent">0% ukończono</span>
             </div>
             <div class="progress-track">
@@ -956,7 +1081,7 @@
                 </div>
                 <div class="step-pill unlocked" data-step="6" onclick="finishWorkshop('ZAKOŃCZENIE UCZNIA')">
                     <strong>Finał</strong>
-                    <span>Certyfikat</span>
+                    <span>Raport zaliczeniowy</span>
                 </div>
             </div>
         </div>
@@ -964,14 +1089,14 @@
         <section id="screen-0" class="card">
             <div class="card-header">
                 <div>
-                    <span class="tag tag-amber">Moduł Ćwiczeniowy • 18 Stanowisk • Czas: 40 min</span>
-                    <h2 class="card-title" style="margin-top: 8px;">Witaj w systemie oceny pracy magazynu i kalkulacji kosztów!</h2>
+                    <span class="tag tag-amber">Sprawdzian wiadomości • 18 Stanowisk • Czas: 40 min</span>
+                    <h2 class="card-title" style="margin-top: 8px;">Sprawdzian wiadomości "Wskaźniki, mierniki i koszty magazynowania"</h2>
                 </div>
             </div>
 
             <p style="color: var(--text-secondary); margin-bottom: 18px;">
-                Przed Tobą <strong>5 praktycznych kroków</strong> (limit czasu: <strong>40 minut</strong>) opartych na tematach: <em>„Ocena wskaźnikowa i procesowa pracy magazynu”</em> oraz <em>„Koszty magazynowania i ceny usług magazynowych”</em>.
-                Możesz swobodnie przechodzić między krokami nawet bez udzielenia wszystkich odpowiedzi (za brak odpowiedzi otrzymujesz <strong>0 pkt</strong>). W zadaniach znajdziesz przyciski podpowiedzi.
+                Przed Tobą <strong>5 części sprawdzianu</strong> (limit czasu: <strong>40 minut</strong>, łączna pula: <strong>40 pkt</strong>) z zakresu: <em>„Wskaźniki, mierniki i koszty magazynowania”</em> (ocena wskaźnikowa i procesowa pracy magazynu oraz kalkulacja kosztów i cen usług magazynowych).
+                Możesz swobodnie przechodzić między krokami nawet bez udzielenia wszystkich odpowiedzi (za brak odpowiedzi otrzymujesz <strong>0 pkt</strong>). Skala ocen: od <strong>39% = dopuszczający minus (2-)</strong> do <strong>100% = celujący (6)</strong>.
             </p>
 
             <div class="theory-grid">
@@ -981,11 +1106,11 @@
                 </div>
                 <div class="theory-box emerald">
                     <h4>💡 Podpowiedzi z punktami karnymi</h4>
-                    <p>W zadaniach znajdziesz przyciski <strong>„Podpowiedź”</strong>. Uwaga: każde odsłonięcie podpowiedzi nalicza <strong>0,8 pkt karnego</strong> obniżającego wynik końcowy, a odsłonięcie wszystkich wskazówek ogranicza ocenę maksymalnie do <strong>3-</strong>.</p>
+                    <p>W zadaniach znajdziesz przyciski <strong>„Podpowiedź”</strong>. Każde odsłonięcie podpowiedzi nalicza <strong>0,8 pkt karnego</strong> obniżającego wynik końcowy, a odsłonięcie wszystkich wskazówek ogranicza ocenę maksymalnie do <strong>3-</strong>.</p>
                 </div>
                 <div class="theory-box blue">
-                    <h4>🏆 Raport dla nauczyciela</h4>
-                    <p>Po ukończeniu wszystkich 5 kroków (lub upływie 40 minut) wygenerujesz certyfikat z kodem weryfikacyjnym, który zapisuje się w rejestrze i wysyła jako PDF.</p>
+                    <h4>📄 Raport zaliczeniowy (do 4 stron A4)</h4>
+                    <p>Po zakończeniu sprawdzianu (lub upływie 40 minut) otrzymasz raport zaliczeniowy na białym tle z punktacją, procentami, oceną i wszystkimi odpowiedziami, dopasowany do 4 stron A4 i druku dwustronnego.</p>
                 </div>
             </div>
 
@@ -1013,7 +1138,7 @@
                 <div id="startError" class="feedback-banner error" style="margin-bottom: 14px;"></div>
 
                 <button type="button" class="btn btn-primary" style="width: 100%; font-size: 16px;" onclick="startWorkshop()">
-                    Rozpocznij pracę na stanowisku (40 min) →
+                    Rozpocznij sprawdzian na stanowisku (40 min) →
                 </button>
             </div>
         </section>
@@ -1024,7 +1149,7 @@
                     <span class="tag tag-blue">Krok 1 z 5 • Teoria i klasyfikacja</span>
                     <h2 class="card-title" style="margin-top: 6px;">Mierniki, wskaźniki oraz struktura kosztów magazynowych</h2>
                 </div>
-                <span class="tag tag-amber">Maks. 8 pkt</span>
+                <span class="tag tag-amber">Maks. 14 pkt</span>
             </div>
 
             <div class="theory-grid">
@@ -1045,17 +1170,17 @@
                 </div>
             </div>
 
-            <h3 style="font-size: 16px; margin-bottom: 10px; color: var(--accent-amber);">Zadanie 1A. Przyporządkuj pojęcia do właściwej kategorii (6 pkt)</h3>
+            <h3 style="font-size: 16px; margin-bottom: 10px; color: var(--accent-amber);">Zadanie 1A. Przyporządkuj 12 przykładów do właściwej kategorii (12 pkt)</h3>
             <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px;">
-                Dla każdego z poniższych przykładów wybierz z listy, czy jest to <strong>miernik</strong>, <strong>wskaźnik</strong>, <strong>koszt stały</strong> czy <strong>koszt zmienny</strong>:
+                Dla każdego z poniższych 12 przykładów wybierz z listy, czy jest to <strong>miernik</strong>, <strong>wskaźnik</strong>, <strong>koszt stały</strong> czy <strong>koszt zmienny</strong>:
             </p>
 
             <div class="table-responsive">
                 <table>
                     <thead>
                         <tr>
-                            <th style="width: 55%;">Przykład z praktyki magazynowej</th>
-                            <th style="width: 45%;">Klasyfikacja</th>
+                            <th style="width: 58%;">Przykład z praktyki magazynowej</th>
+                            <th style="width: 42%;">Klasyfikacja</th>
                         </tr>
                     </thead>
                     <tbody id="step1TableBody"></tbody>
@@ -1239,83 +1364,82 @@
                     ✔ Zakończ i potwierdź ostatni Krok 5
                 </button>
                 <button type="button" class="btn btn-success" id="next-5" onclick="finishWorkshop('ZAKOŃCZENIE UCZNIA')">
-                    🏆 Odbierz certyfikat i podsumowanie →
+                    📋 Zakończ sprawdzian i pokaż raport zaliczeniowy →
                 </button>
             </div>
         </section>
 
-        <section id="screen-6" class="card hidden">
-            <div class="cert-box a4-single-page">
-                <span class="tag tag-emerald">Warsztat Ukończony Pomyślnie</span>
-                <h2 style="font-size: 26px; margin-top: 12px; color: var(--text-primary);">Certyfikat Ukończenia Ćwiczeń Logistycznych</h2>
-                <p style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">
-                    Ocena wskaźnikowa i procesowa pracy magazynu • Koszty magazynowania i ceny usług
-                </p>
-
-                <div style="margin: 20px auto; max-width: 520px; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px;">
-                    <div style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Uczestnik warsztatu</div>
-                    <div style="font-size: 22px; font-weight: 800; color: var(--accent-amber); margin: 4px 0;" id="certStudentName">—</div>
-                    <div style="font-size: 13px; color: var(--text-secondary);">
-                        Stanowisko nr: <strong style="color: var(--text-primary);" id="certStation">—</strong> &nbsp;|&nbsp;
-                        Czas pracy: <strong style="color: var(--text-primary);" id="certTime">—</strong>
+        <section id="screen-6" class="card hidden" style="background: #ffffff; color: #111827; border-color: #cbd5e1;">
+            <div class="report-sheet a4-duplex-max4">
+                <div class="report-topbar">
+                    <div>
+                        <div class="report-main-title">RAPORT ZALICZENIOWY — WSKAŹNIKI, MIERNIKI I KOSZTY MAGAZYNOWANIA</div>
+                        <div class="report-sub-meta">Organizacja prac magazynowych • Klasa 2 Technikum Logistycznego • Rejestr: <a href="https://docs.google.com/spreadsheets/d/19kr-V4TPQUwL5dWrAi4aQH-aqHb4PzeAjtLwANMLHTE/edit?usp=sharing" target="_blank" style="color: #1d4ed8; text-decoration: underline;">Rejestr Sprawdzianu KPI i Koszty (Kl. 2)</a></div>
                     </div>
-                    <div style="font-size: 13px; color: var(--text-secondary); margin-top: 6px;">
-                        E-mail ucznia: <strong style="color: var(--accent-blue);" id="certStudentEmail">—</strong> &nbsp;|&nbsp;
-                        Nauczyciel: <strong style="color: var(--text-primary);">logistyka.robert.c@gmail.com</strong>
-                    </div>
-                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                        Rejestr zbiorczy: <a href="https://docs.google.com/spreadsheets/d/19kr-V4TPQUwL5dWrAi4aQH-aqHb4PzeAjtLwANMLHTE/edit?usp=sharing" target="_blank" style="color: #34d399; text-decoration: underline;">Rejestr Sprawdzianu KPI i Koszty Magazynowania (Kl. 2)</a>
+                    <div style="text-align: right; font-size: 11px; color: #334155;">
+                        <div>Skala: 39% = 2- • 100% = 6</div>
+                        <div id="examDateLabel">Data: —</div>
                     </div>
                 </div>
 
-                <div class="cert-score-circle">
-                    <span class="pct" id="certPercent">0%</span>
-                    <span class="pts" id="certPoints">0 / 34 pkt</span>
-                </div>
-
-                <div style="max-width: 600px; margin: 0 auto 20px; text-align: left;">
-                    <h4 style="font-size: 14px; color: var(--text-secondary); margin-bottom: 8px;">Wyniki szczegółowe z poszczególnych etapów:</h4>
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Etap / Moduł</th>
-                                    <th>Zdobyte punkty</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="certBreakdownBody"></tbody>
-                        </table>
+                <div class="report-hero-box">
+                    <div class="report-hero-top">
+                        <div class="report-student-name" id="certStudentName">—</div>
+                        <div class="report-score-cluster">
+                            <span class="report-pct-grade" id="certPctGrade">0% | Ocena: —</span>
+                            <span class="report-pts-pill" id="certPoints">Punkty: 0 / 40 pkt</span>
+                        </div>
+                    </div>
+                    <div class="report-info-grid">
+                        <div><strong>Klasa / Stanowisko:</strong> <span id="certStation">Kl. 2 • Stanowisko #1</span></div>
+                        <div><strong>Czas pracy:</strong> <span id="certTime">00:00 / 40:00</span></div>
+                        <div><strong>E-mail ucznia:</strong> <span id="certStudentEmail">—</span></div>
+                        <div><strong>Odbiorca:</strong> logistyka.robert.c@gmail.com</div>
+                        <div id="hintPenaltySummaryBox" style="grid-column: 1 / -1;"><strong>Podpowiedzi:</strong> 0/18 (-0,00 pkt)</div>
+                        <div id="verificationCodeBox" style="grid-column: 1 / -1; font-family: monospace; font-size: 10.5px;"><strong>Kod weryfikacyjny:</strong> —</div>
                     </div>
                 </div>
 
-                <div style="max-width: 600px; margin: 0 auto 12px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.35); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 12px; color: #fecaca;" id="hintPenaltySummaryBox">
-                    Odsłonięte podpowiedzi: 0 / 18 • Punkty karne: -0,00 pkt • Ocena wyliczana z uwzględnieniem kar (odsłonięcie wszystkich podpowiedzi = ocena max 3-).
-                </div>
-                <div style="max-width: 600px; margin: 0 auto 14px; background: var(--bg-input); border: 1px dashed var(--border-color); padding: 10px; border-radius: var(--radius-sm); font-family: monospace; font-size: 12px; color: var(--accent-emerald);" id="verificationCodeBox">
-                    KOD WERYFIKACYJNY: —
+                <div class="report-section-title">1. Wyniki szczegółowe z poszczególnych części sprawdzianu</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Część sprawdzianu</th>
+                            <th style="width: 110px;">Punkty</th>
+                            <th style="width: 115px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="certBreakdownBody"></tbody>
+                </table>
+
+                <div class="report-section-title">2. Pełny zapis odpowiedzi ucznia (cały sprawdzian)</div>
+                <div id="examAnswersSheetBody"></div>
+
+                <div class="report-footer-line">
+                    <span>Wygenerowano automatycznie. <strong id="footerStudentInfo">—</strong></span>
+                    <span id="footerPageHint">Raport zaliczeniowy (do 4 stron A4 • druk dwustronny)</span>
                 </div>
 
-                <div id="autoDispatchStatus" class="feedback-banner" style="max-width: 640px; margin: 0 auto 16px; text-align: left;"></div>
-                <div class="no-print" style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                <div id="autoDispatchStatus" class="feedback-banner" style="margin: 12px 0 10px; text-align: left;"></div>
+                <div class="no-print" style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px;">
                     <button type="button" class="btn btn-success" onclick="triggerPdfAndEmailDispatch(true)">
                         📄 Pobierz PDF i wyślij ponownie
                     </button>
                     <button type="button" class="btn btn-primary" onclick="copyResultSummary()">
                         📋 Kopiuj raport dla nauczyciela
                     </button>
-                    <button type="button" class="btn btn-secondary" onclick="window.print()">
-                        🖨 Drukuj / Zapisz jako PDF
+                    <button type="button" class="btn btn-secondary" onclick="printDuplexExamSheet()">
+                        🖨 Drukuj dwustronnie / Zapisz PDF (max 4 str. A4)
                     </button>
                 </div>
-                <div id="copyFeedback" style="font-size: 13px; color: var(--accent-emerald); margin-top: 10px; font-weight: 600;"></div>
+                <div id="copyFeedback" style="font-size: 13px; color: #047857; margin-top: 10px; font-weight: 600;"></div>
             </div>
         </section>
 
     </main>
 
     <footer>
-        <span>Moduł edukacyjny: Organizacja prac magazynowych (Klasa 2) • Limit: 40 min • Wersja wielostanowiskowa (1–18)</span>
+        <span>Sprawdzian wiadomości "Wskaźniki, mierniki i koszty magazynowania" (Klasa 2) • Limit: 40 min • Wersja wielostanowiskowa (1–18)</span>
         &nbsp;•&nbsp;
         <a href="javascript:void(0)" onclick="openTeacherModal()" style="color: var(--text-secondary); text-decoration: underline;">Panel Nauczyciela (Klucz odpowiedzi)</a>
     </footer>
@@ -1397,7 +1521,7 @@
             maxUnlockedStep: 6,
             completedSteps: { 1: false, 2: false, 3: false, 4: false, 5: false },
             scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
-            maxScores: { 1: 8, 2: 8, 3: 6, 4: 7, 5: 5 },
+            maxScores: { 1: 14, 2: 8, 3: 6, 4: 7, 5: 5 },
             revealedHints: new Set(),
             totalHintsCount: 18,
             penaltyPerHint: 0.8,
@@ -1713,8 +1837,8 @@
                 uczen: APP_STATE.studentName,
                 emailUcznia: APP_STATE.studentEmail,
                 emailNauczyciela: APP_STATE.teacherEmail,
-                zadanie: 'KPI i Koszty Magazynowania (Klasa 2)',
-                punktyTekst: 'W trakcie (0/34 pkt)',
+                zadanie: 'Sprawdzian wiadomości "Wskaźniki, mierniki i koszty magazynowania" (Klasa 2)',
+                punktyTekst: 'W trakcie (0/40 pkt)',
                 procent: 0,
                 ocena: 'W TRAKCIE',
                 kodWeryfikacyjny: `START-ST${String(APP_STATE.station).padStart(2, '0')}-${Date.now().toString().slice(-6)}`,
@@ -1879,7 +2003,7 @@
                     clearInterval(APP_STATE.timerInterval);
                     if (noticeBanner) {
                         noticeBanner.className = 'feedback-banner error show';
-                        noticeBanner.innerHTML = '⏰ Czas 40 minut dobiegł końca. Trwa automatyczne generowanie podsumowania i certyfikatu...';
+                        noticeBanner.innerHTML = '⏰ Czas 40 minut dobiegł końca. Trwa automatyczne generowanie podsumowania i raportu zaliczeniowego...';
                     }
                     finishWorkshop('UPŁYNĄŁ CZAS');
                 }
@@ -1918,8 +2042,8 @@
             document.getElementById('progressFill').style.width = `${pct}%`;
             document.getElementById('progressPercent').textContent = `${pct}% ukończono`;
             document.getElementById('progressLabel').textContent = APP_STATE.currentStep <= 5
-                ? `Postęp warsztatu: Krok ${APP_STATE.currentStep} z 5`
-                : 'Postęp warsztatu: Ukończono wszystkie etapy!';
+                ? `Postęp sprawdzianu: Krok ${APP_STATE.currentStep} z 5`
+                : 'Postęp sprawdzianu: Ukończono wszystkie etapy!';
         }
 
         const STEP1_ITEMS = [
@@ -1928,7 +2052,13 @@
             { id: 's1_3', text: 'Zużycie folii stretch, etykiet oraz paliwa do wózków widłowych', answer: 'koszt_zmienny' },
             { id: 's1_4', text: 'Poziom terminowości i kompletności dostaw OTIF wynoszący 94%', answer: 'wskaznik' },
             { id: 's1_5', text: 'Czynsz za wynajem hali magazynowej oraz wynagrodzenie kierownika magazynu', answer: 'koszt_staly' },
-            { id: 's1_6', text: '185 palet przyjętych do magazynu w ciągu jednej zmiany', answer: 'miernik' }
+            { id: 's1_6', text: '185 palet przyjętych do magazynu w ciągu jednej zmiany', answer: 'miernik' },
+            { id: 's1_7', text: 'Wskaźnik rotacji zapasów równy 6,4 obrotu w skali roku', answer: 'wskaznik' },
+            { id: 's1_8', text: 'Liczba 420 pozycji kompletacyjnych wydanych w ciągu dnia', answer: 'miernik' },
+            { id: 's1_9', text: 'Roczny odpis amortyzacyjny regałów wysokiego składowania', answer: 'koszt_staly' },
+            { id: 's1_10', text: 'Koszt energii elektrycznej zużywanej przez wózki kompletacyjne proporcjonalnie do liczby zleceń', answer: 'koszt_zmienny' },
+            { id: 's1_11', text: 'Wskaźnik pokrycia zapotrzebowania zapasem wynoszący 18 dni', answer: 'wskaznik' },
+            { id: 's1_12', text: 'Łączna liczba 960 kartonów spakowanych w strefie pakowania podczas zmiany', answer: 'miernik' }
         ];
 
         function buildStep1UI() {
@@ -2007,11 +2137,11 @@
 
             APP_STATE.scores[1] = pts;
             APP_STATE.completedSteps[1] = true;
-            logStepProgressToWebApp(1, pts, 8);
+            logStepProgressToWebApp(1, pts, 14);
 
             const fb = document.getElementById('feedback-1');
             fb.className = 'feedback-banner success show';
-            fb.innerHTML = `✅ Krok 1 sprawdzony! Zdobyłeś <strong>${pts} / 8 pkt</strong> (brakujące odpowiedzi policzono jako 0 pkt). Możesz przejść do Kroku 2.`;
+            fb.innerHTML = `✅ Krok 1 sprawdzony! Zdobyłeś <strong>${pts} / 14 pkt</strong> (brakujące odpowiedzi policzono jako 0 pkt). Możesz przejść do Kroku 2.`;
             updateHUD();
         }
 
@@ -2570,7 +2700,7 @@
 
             const fb = document.getElementById('feedback-5');
             fb.className = 'feedback-banner success show';
-            fb.innerHTML = `✅ Krok 5 sprawdzony! Zdobyłeś <strong>${pts} / 5 pkt</strong> (brak odpowiedzi = 0 pkt). Możesz teraz odebrać certyfikat!`;
+            fb.innerHTML = `✅ Krok 5 sprawdzony! Zdobyłeś <strong>${pts} / 5 pkt</strong> (brak odpowiedzi = 0 pkt). Możesz teraz wyświetlić raport zaliczeniowy sprawdzianu!`;
             updateHUD();
         }
 
@@ -2657,8 +2787,39 @@
             }
         }
 
+        function renderExamAnswersTable() {
+            const container = document.getElementById('examAnswersSheetBody');
+            if (!container) return;
+            const qa = collectStudentAnswersSummary();
+            container.innerHTML = '';
+            qa.forEach((row, i) => {
+                const block = document.createElement('div');
+                block.className = 'answer-item-block';
+                block.innerHTML = `
+                    <div class="answer-item-q">${i + 1}. ${escapeHtml(row.pytanie)}</div>
+                    <div class="answer-item-a"><strong>Odpowiedź:</strong> ${escapeHtml(row.odpowiedz)}</div>
+                `;
+                container.appendChild(block);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function printDuplexExamSheet() {
+            const sheetEl = document.querySelector('#screen-6 .report-sheet');
+            if (sheetEl) sheetEl.classList.add('a4-duplex-max4');
+            window.print();
+        }
+
         function finishWorkshop(reason = 'ZAKOŃCZENIE UCZNIA') {
             if (APP_STATE.isFinished) {
+                renderExamAnswersTable();
                 goToStep(6);
                 return;
             }
@@ -2677,21 +2838,30 @@
             const totalPts = sum.netPts;
             const maxPts = sum.maxPts;
             const pct = sum.effectivePct;
+            const ocenaFinal = sum.grade;
 
             const timeSpentStr = formatMMSS(APP_STATE.elapsedSeconds);
+            const nowStr = new Date().toLocaleString('pl-PL');
+
+            const dateEl = document.getElementById('examDateLabel');
+            if (dateEl) dateEl.textContent = `Data: ${nowStr}`;
 
             document.getElementById('certStudentName').textContent = APP_STATE.studentName;
-            document.getElementById('certStation').textContent = `#${APP_STATE.station}`;
-            document.getElementById('certTime').textContent = `${timeSpentStr} / 40:00`;
-            document.getElementById('certPercent').textContent = `${pct}%`;
-            document.getElementById('certPoints').textContent = `${totalPts} / ${maxPts} pkt`;
+            document.getElementById('certStation').textContent = `Kl. 2 • Stanowisko #${APP_STATE.station}`;
+            document.getElementById('certTime').textContent = `${timeSpentStr} / 40:00 (${APP_STATE.finishReason})`;
+            document.getElementById('certPctGrade').textContent = `${pct}% | Ocena: ${ocenaFinal} (${getFullGradeName(ocenaFinal)})`;
+            document.getElementById('certPoints').textContent = `Punkty: ${totalPts} / ${maxPts} pkt`;
+            document.getElementById('certStudentEmail').textContent = APP_STATE.studentEmail;
+
+            const footerStud = document.getElementById('footerStudentInfo');
+            if (footerStud) footerStud.textContent = `${APP_STATE.studentName} (Kl. 2) • Stanowisko #${APP_STATE.station}`;
 
             const stepNames = [
-                'Krok 1: Teoria i klasyfikacja kosztów',
-                'Krok 2: Test wiedzy ABC',
-                'Krok 3: Wskaźniki KPI magazynu',
-                'Krok 4: Kalkulacja kosztów 3PL',
-                'Krok 5: Narzut, marża i procesy'
+                'Krok 1: Mierniki, wskaźniki i koszty magazynowe (12 przykładów + KPI)',
+                'Krok 2: Test jednokrotnego wyboru (ABC)',
+                'Krok 3: Ocena wskaźnikowa pracy magazynu (KPI)',
+                'Krok 4: Kalkulacja miesięcznych kosztów usług 3PL',
+                'Krok 5: Narzut, marża oraz ocena procesowa'
             ];
 
             const tbody = document.getElementById('certBreakdownBody');
@@ -2699,24 +2869,26 @@
             for (let i = 1; i <= 5; i++) {
                 const s = APP_STATE.scores[i];
                 const m = APP_STATE.maxScores[i];
+                const partPct = m > 0 ? Math.round((s / m) * 100) : 0;
+                const statusLabel = partPct === 100 ? '100%' : (partPct >= 39 ? 'Zaliczono' : 'Poniżej progu');
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td>${stepNames[i - 1]}</td>
                     <td><strong>${s} / ${m} pkt</strong></td>
-                    <td><span class="tag tag-emerald">${APP_STATE.completedSteps[i] ? 'Potwierdzono' : 'Zakończono'}</span></td>
+                    <td>${statusLabel}</td>
                 `;
                 tbody.appendChild(tr);
             }
 
-            const ocenaFinal = sum.grade;
             const penBox = document.getElementById('hintPenaltySummaryBox');
             if (penBox) {
-                penBox.innerHTML = `Odsłonięte podpowiedzi: <strong>${sum.hintsUsed}/${sum.totalHints}</strong> • Punkty karne: <strong>-${formatPL(sum.penaltyPts)} pkt</strong> (punkty surowe: ${sum.rawPts}/${maxPts}, po karach: <strong>${sum.netPts}/${maxPts}</strong>) • Ocena: <strong>${ocenaFinal}</strong>${sum.allHintsRevealed ? ' (limit max 3- za odsłonięcie wszystkich podpowiedzi)' : ''}.`;
+                penBox.innerHTML = `<strong>Podpowiedzi:</strong> ${sum.hintsUsed}/${sum.totalHints} (-${formatPL(sum.penaltyPts)} pkt) • Punkty surowe: ${sum.rawPts}/${maxPts} • Po karach: <strong>${sum.netPts}/${maxPts} pkt</strong>${sum.allHintsRevealed ? ' (limit max 3- za odsłonięcie wszystkich podpowiedzi)' : ''}.`;
             }
             const checksum = (APP_STATE.station * 37 + Math.round(totalPts * 10) * 13 + APP_STATE.studentName.length * 7) % 9973;
             const code = `LOG2-ST${String(APP_STATE.station).padStart(2, '0')}-${totalPts}PKT-${pct}PCT-GR${ocenaFinal.replace('+','P').replace('-','M')}-H${sum.hintsUsed}-CHK${String(checksum).padStart(4, '0')}`;
-            document.getElementById('verificationCodeBox').textContent = `KOD WERYFIKACYJNY: ${code}`;
-            document.getElementById('certStudentEmail').textContent = APP_STATE.studentEmail;
+            document.getElementById('verificationCodeBox').innerHTML = `<strong>Kod weryfikacyjny:</strong> ${code}`;
+
+            renderExamAnswersTable();
 
             APP_STATE.maxUnlockedStep = 6;
             goToStep(6);
@@ -2765,7 +2937,7 @@
 
             seededShuffle(STEP1_ITEMS, APP_STATE.station).forEach((item, idx) => {
                 const sel = document.getElementById(item.id);
-                const valText = sel && sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : '-';
+                const valText = sel && sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : 'Brak odpowiedzi';
                 qa.push({
                     pytanie: `Krok 1A.${idx + 1}: ${item.text}`,
                     odpowiedz: valText
@@ -2774,7 +2946,7 @@
             const openAns = (document.getElementById('step1OpenAnswer')?.value || '').trim();
             qa.push({
                 pytanie: 'Krok 1B: Definicja KPI i ich zastosowanie w magazynie',
-                odpowiedz: openAns || '-'
+                odpowiedz: openAns || 'Brak odpowiedzi'
             });
 
             getStationQuizQuestions().forEach((qItem, qIdx) => {
@@ -2797,7 +2969,7 @@
             step3Inputs.forEach(([id, qLabel]) => {
                 qa.push({
                     pytanie: qLabel,
-                    odpowiedz: (document.getElementById(`in_${id}`)?.value || '').trim() || '-'
+                    odpowiedz: (document.getElementById(`in_${id}`)?.value || '').trim() || 'Brak odpowiedzi'
                 });
             });
 
@@ -2813,7 +2985,7 @@
             step4Inputs.forEach(([id, qLabel]) => {
                 qa.push({
                     pytanie: qLabel,
-                    odpowiedz: (document.getElementById(`in_${id}`)?.value || '').trim() || '-'
+                    odpowiedz: (document.getElementById(`in_${id}`)?.value || '').trim() || 'Brak odpowiedzi'
                 });
             });
 
@@ -2826,7 +2998,7 @@
             step5Inputs.forEach(([id, qLabel]) => {
                 qa.push({
                     pytanie: qLabel,
-                    odpowiedz: (document.getElementById(`in_${id}`)?.value || '').trim() || '-'
+                    odpowiedz: (document.getElementById(`in_${id}`)?.value || '').trim() || 'Brak odpowiedzi'
                 });
             });
 
@@ -2835,7 +3007,7 @@
                 const desc = row.querySelector('span')?.innerText.trim() || '';
                 qa.push({
                     pytanie: `Krok 5B.${idx + 1}: ${desc}`,
-                    odpowiedz: sel && sel.value ? `Etap ${sel.value}` : 'Brak'
+                    odpowiedz: sel && sel.value ? `Etap ${sel.value}` : 'Brak odpowiedzi'
                 });
             });
 
@@ -2877,8 +3049,8 @@
 
         async function generateCertificatePdfBase64(fileName) {
             if (typeof html2pdf === 'undefined') return '';
-            const certEl = document.querySelector('#screen-6 .cert-box');
-            if (!certEl) return '';
+            const sheetEl = document.querySelector('#screen-6 .report-sheet');
+            if (!sheetEl) return '';
 
             const statusEl = document.getElementById('autoDispatchStatus');
             const copyFbEl = document.getElementById('copyFeedback');
@@ -2888,27 +3060,27 @@
             try {
                 if (statusEl) statusEl.style.display = 'none';
                 if (copyFbEl) copyFbEl.style.display = 'none';
-                certEl.classList.add('a4-single-page');
+                sheetEl.classList.add('a4-duplex-max4');
 
                 const pdfOpt = {
-                    margin: [4, 6, 4, 6],
+                    margin: [5, 6, 5, 6],
                     filename: fileName,
                     image: { type: 'jpeg', quality: 0.92 },
                     html2canvas: {
-                        scale: 1.4,
+                        scale: 1.35,
                         useCORS: true,
-                        backgroundColor: '#111827',
+                        backgroundColor: '#ffffff',
                         scrollY: 0,
                         windowWidth: 794,
                         ignoreElements: (el) => el && (el.classList?.contains('no-print') || el.id === 'autoDispatchStatus' || el.id === 'copyFeedback')
                     },
                     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
-                    pagebreak: { mode: ['avoid-all'] }
+                    pagebreak: { mode: ['css', 'legacy'] }
                 };
 
-                const worker = html2pdf().set(pdfOpt).from(certEl).toPdf();
+                const worker = html2pdf().set(pdfOpt).from(sheetEl).toPdf();
                 const pdf = await worker.get('pdf');
-                while (pdf.internal.getNumberOfPages() > 1) {
+                while (pdf.internal.getNumberOfPages() > 4) {
                     pdf.deletePage(pdf.internal.getNumberOfPages());
                 }
                 const dataUri = pdf.output('datauristring');
@@ -2936,9 +3108,9 @@
             const pct = sum.effectivePct;
             const ocena = sum.grade;
             const timeSpentStr = formatMMSS(APP_STATE.elapsedSeconds);
-            const codeText = document.getElementById('verificationCodeBox').textContent.replace('KOD WERYFIKACYJNY:', '').trim();
+            const codeText = document.getElementById('verificationCodeBox').innerText.replace('Kod weryfikacyjny:', '').trim();
             const safeName = normalizePolishFileName(APP_STATE.studentName);
-            const fileName = `Certyfikat_KPI_${safeName}_St${APP_STATE.station}.pdf`;
+            const fileName = `Raport_Zaliczeniowy_KPI_Koszty_${safeName}_St${APP_STATE.station}.pdf`;
 
             await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 350)));
 
@@ -2949,10 +3121,10 @@
 
             const statusBox = document.getElementById('autoDispatchStatus');
             statusBox.className = 'feedback-banner show';
-            statusBox.style.background = 'rgba(59, 130, 246, 0.14)';
+            statusBox.style.background = '#eff6ff';
             statusBox.style.border = '1px solid #3b82f6';
-            statusBox.style.color = '#bfdbfe';
-            statusBox.innerHTML = `⏳ Wygenerowano PDF (${pdfBase64 ? 'gotowy załącznik' : 'tryb awaryjny serwera'}). Trwa automatyczna wysyłka e-maila na <strong>${APP_STATE.teacherEmail}</strong> oraz <strong>${APP_STATE.studentEmail}</strong>...`;
+            statusBox.style.color = '#1e3a8a';
+            statusBox.innerHTML = `⏳ Wygenerowano raport zaliczeniowy PDF (${pdfBase64 ? 'gotowy załącznik, max 4 str. A4' : 'tryb awaryjny serwera'}). Trwa automatyczna wysyłka e-maila na <strong>${APP_STATE.teacherEmail}</strong> oraz <strong>${APP_STATE.studentEmail}</strong>...`;
 
             APP_STATE.takenStations.add(Number(APP_STATE.station));
             saveLocalTakenStations();
@@ -2968,7 +3140,7 @@
                 emailUcznia: APP_STATE.studentEmail,
                 emailNauczyciela: APP_STATE.teacherEmail,
                 wyslijPdfJakoZalacznik: true,
-                zadanie: 'KPI i Koszty Magazynowania (Klasa 2)',
+                zadanie: 'Sprawdzian wiadomości "Wskaźniki, mierniki i koszty magazynowania" (Klasa 2)',
                 punktyTekst: `${totalPts}/${maxPts} pkt (${timeSpentStr} / 40:00)`,
                 procent: pct,
                 ocena: ocena,
@@ -3020,11 +3192,11 @@
                     : ' (PDF wygenerowany w tle i załączony)';
 
                 statusBox.className = 'feedback-banner success show';
-                statusBox.style.background = '';
-                statusBox.style.border = '';
-                statusBox.style.color = '';
+                statusBox.style.background = '#ecfdf5';
+                statusBox.style.border = '1px solid #10b981';
+                statusBox.style.color = '#065f46';
                 statusBox.innerHTML =
-                    `✅ Wygenerowano certyfikat PDF (<strong>${fileName}</strong>${pdfModeLabel}, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano jako załącznik na e-mail nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
+                    `✅ Wygenerowano raport zaliczeniowy PDF (<strong>${fileName}</strong>${pdfModeLabel}, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano jako załącznik na e-mail nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
                     (forceDownload ? ' Plik PDF został również pobrany na urządzenie.' : '');
             } catch (corsOrNetErr) {
                 let fallbackSent = false;
@@ -3041,17 +3213,17 @@
 
                 if (fallbackSent) {
                     statusBox.className = 'feedback-banner success show';
-                    statusBox.style.background = '';
-                    statusBox.style.border = '';
-                    statusBox.style.color = '';
+                    statusBox.style.background = '#ecfdf5';
+                    statusBox.style.border = '1px solid #10b981';
+                    statusBox.style.color = '#065f46';
                     statusBox.innerHTML =
-                        `✅ Wygenerowano certyfikat PDF w tle (<strong>${fileName}</strong>, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano jako załącznik na e-mail nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
+                        `✅ Wygenerowano raport zaliczeniowy PDF w tle (<strong>${fileName}</strong>, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano jako załącznik na e-mail nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
                         (forceDownload ? ' Plik PDF został również pobrany na urządzenie.' : '');
                 } else {
                     statusBox.className = 'feedback-banner error show';
-                    statusBox.style.background = '';
-                    statusBox.style.border = '';
-                    statusBox.style.color = '';
+                    statusBox.style.background = '#fef2f2';
+                    statusBox.style.border = '1px solid #ef4444';
+                    statusBox.style.color = '#991b1b';
                     statusBox.innerHTML =
                         `⚠ Nie udało się wysłać automatycznego zgłoszenia przez sieć (${corsOrNetErr.message}). Użyj przycisku <strong>„Pobierz PDF i wyślij ponownie”</strong> lub <strong>„Kopiuj raport dla nauczyciela”</strong>.`;
                 }
@@ -3062,9 +3234,9 @@
 
         function copyResultSummary() {
             const sum = getEffectiveScoreSummary();
-            const codeText = document.getElementById('verificationCodeBox').textContent;
+            const codeText = document.getElementById('verificationCodeBox').innerText.trim();
 
-            const summary = `Uczeń: ${APP_STATE.studentName} | Stanowisko: #${APP_STATE.station} | Wynik: ${sum.netPts}/${sum.maxPts} pkt (${sum.effectivePct}%, ocena: ${sum.grade}) | ${codeText}`;
+            const summary = `RAPORT ZALICZENIOWY — Wskaźniki, mierniki i koszty magazynowania | Uczeń: ${APP_STATE.studentName} | Stanowisko: #${APP_STATE.station} | Wynik: ${sum.netPts}/${sum.maxPts} pkt (${sum.effectivePct}%, ocena: ${sum.grade}) | ${codeText}`;
 
             const tempInput = document.createElement('textarea');
             tempInput.value = summary;
