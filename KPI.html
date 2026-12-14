@@ -1,0 +1,3279 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPI & Koszty Magazynowania | Sprawdzian Logistyczny (Kl. 2)</title>
+    <style>
+        :root {
+            --bg-main: #0b1120;
+            --bg-card: #111827;
+            --bg-card-elevated: #1e293b;
+            --bg-input: #0f172a;
+            --border-color: #334155;
+            --border-focus: #f59e0b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-amber: #f59e0b;
+            --accent-amber-hover: #d97706;
+            --accent-amber-soft: rgba(245, 158, 11, 0.14);
+            --accent-emerald: #10b981;
+            --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+            --accent-red: #ef4444;
+            --accent-red-soft: rgba(239, 68, 68, 0.14);
+            --accent-blue: #3b82f6;
+            --accent-blue-soft: rgba(59, 130, 246, 0.14);
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+            --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(at 15% 15%, rgba(245, 158, 11, 0.06) 0px, transparent 50%),
+                radial-gradient(at 85% 85%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        input, textarea, select {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 20px 16px 48px;
+            flex: 1;
+        }
+
+        .wms-header {
+            background: rgba(17, 24, 39, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 12px 20px;
+        }
+
+        .wms-header-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-amber), #ea580c);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            color: #0b1120;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .brand-text h1 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            color: var(--text-primary);
+        }
+
+        .brand-text span {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: block;
+        }
+
+        .hud-stats {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hud-badge {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hud-badge.amber { border-color: rgba(245, 158, 11, 0.4); color: var(--accent-amber); }
+        .hud-badge.emerald { border-color: rgba(16, 185, 129, 0.4); color: var(--accent-emerald); }
+        .hud-badge.danger { border-color: rgba(239, 68, 68, 0.65); color: #fca5a5; background: rgba(239, 68, 68, 0.16); }
+
+        .stepper-wrapper {
+            margin: 20px 0 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-input);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-amber), var(--accent-emerald));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .stepper-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .stepper-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .step-pill {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 8px 10px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .step-pill.unlocked {
+            cursor: pointer;
+            color: var(--text-secondary);
+            border-color: #475569;
+        }
+
+        .step-pill.active {
+            background: var(--accent-amber-soft);
+            border-color: var(--accent-amber);
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .step-pill.completed {
+            background: var(--accent-emerald-soft);
+            border-color: var(--accent-emerald);
+            color: var(--accent-emerald);
+        }
+
+        .step-pill strong {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-amber { background: var(--accent-amber-soft); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .tag-emerald { background: var(--accent-emerald-soft); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .tag-blue { background: var(--accent-blue-soft); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .theory-box {
+            background: var(--bg-card-elevated);
+            border-left: 4px solid var(--accent-amber);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+        }
+
+        .theory-box.emerald { border-left-color: var(--accent-emerald); }
+        .theory-box.blue { border-left-color: var(--accent-blue); }
+
+        .theory-box h4 {
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .theory-box p, .theory-box ul {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .theory-box ul {
+            padding-left: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        input[type="password"],
+        select,
+        textarea {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+        }
+
+        input.correct, select.correct, textarea.correct {
+            border-color: var(--accent-emerald) !important;
+            background-color: rgba(16, 185, 129, 0.08) !important;
+        }
+
+        input.incorrect, select.incorrect, textarea.incorrect {
+            border-color: var(--accent-red) !important;
+            background-color: rgba(239, 68, 68, 0.08) !important;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-amber), #ea580c);
+            color: #0b1120;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--accent-emerald), #059669);
+            color: #0b1120;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #273549;
+            border-color: #64748b;
+        }
+
+        .btn-hint {
+            background: rgba(59, 130, 246, 0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-hint:hover {
+            background: rgba(59, 130, 246, 0.22);
+        }
+
+        .formula-drawer {
+            display: none;
+            margin-top: 10px;
+            background: #0f172a;
+            border: 1px dashed #3b82f6;
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            font-size: 13.5px;
+            color: #e2e8f0;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .formula-drawer.open {
+            display: block;
+        }
+
+        .math-expr {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            font-size: 16px;
+            background: rgba(30, 41, 59, 0.8);
+            padding: 8px 14px;
+            border-radius: 8px;
+            margin: 6px 0;
+            color: #fbbf24;
+            flex-wrap: wrap;
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .frac .num {
+            border-bottom: 1.5px solid #fbbf24;
+            padding: 0 6px 2px;
+        }
+
+        .frac .den {
+            padding: 2px 6px 0;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin: 14px 0;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--bg-card-elevated);
+            color: var(--accent-amber);
+            font-weight: 700;
+            font-size: 12.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(30, 41, 59, 0.35);
+        }
+
+        .quiz-question {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .quiz-question h4 {
+            font-size: 15px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.15s;
+        }
+
+        .quiz-option:hover {
+            border-color: #64748b;
+        }
+
+        .quiz-option input[type="radio"] {
+            margin-top: 3px;
+            accent-color: var(--accent-amber);
+            width: 16px;
+            height: 16px;
+        }
+
+        .quiz-option.opt-correct {
+            background: var(--accent-emerald-soft);
+            border-color: var(--accent-emerald);
+            color: #a7f3d0;
+        }
+
+        .quiz-option.opt-wrong {
+            background: var(--accent-red-soft);
+            border-color: var(--accent-red);
+            color: #fecaca;
+        }
+
+        .calc-item {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .calc-row {
+            display: grid;
+            grid-template-columns: 1fr 200px;
+            gap: 14px;
+            align-items: center;
+        }
+
+        @media (max-width: 640px) {
+            .calc-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-with-unit {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-with-unit input {
+            padding-right: 68px;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .unit-badge {
+            position: absolute;
+            right: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .data-panel {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .data-panel h3 {
+            font-size: 15px;
+            color: var(--accent-amber);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 10px;
+        }
+
+        .data-kpi {
+            background: rgba(11, 17, 32, 0.7);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .data-kpi .lbl {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .data-kpi .val {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-top: 2px;
+        }
+
+        .feedback-banner {
+            display: none;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            margin-top: 16px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .feedback-banner.show { display: block; animation: fadeIn 0.25s ease; }
+        .feedback-banner.success {
+            background: var(--accent-emerald-soft);
+            border: 1px solid var(--accent-emerald);
+            color: #a7f3d0;
+        }
+        .feedback-banner.error {
+            background: var(--accent-red-soft);
+            border: 1px solid var(--accent-red);
+            color: #fecaca;
+        }
+        .feedback-banner.warning {
+            background: var(--accent-amber-soft);
+            border: 1px solid var(--accent-amber);
+            color: #fde68a;
+        }
+
+        .step-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .order-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+        }
+
+        .order-row select {
+            width: 85px;
+            flex-shrink: 0;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .cert-box {
+            background: linear-gradient(135deg, #111827 0%, #1e293b 100%);
+            border: 2px solid var(--accent-amber);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cert-score-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 6px solid var(--accent-emerald);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 18px auto;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .cert-score-circle .pct {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--accent-emerald);
+            line-height: 1;
+        }
+
+        .cert-score-circle .pts {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .source-guard-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #0b1120;
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .source-guard-overlay.active {
+            display: flex;
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            max-width: 760px;
+            width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .hidden { display: none !important; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 18px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(51, 65, 85, 0.5);
+        }
+
+        @media print {
+            body { background: #fff; color: #000; }
+            .wms-header, .stepper-wrapper, .no-print, footer, .source-guard-overlay { display: none !important; }
+            .card, .cert-box { border: 2px solid #000; box-shadow: none; background: #fff; color: #000; }
+            .text-secondary, .lbl { color: #333 !important; }
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 6mm;
+        }
+
+        .cert-box.a4-single-page {
+            width: 196mm !important;
+            min-height: 274mm !important;
+            max-height: 274mm !important;
+            margin: 0 auto !important;
+            padding: 10mm 14mm !important;
+            box-sizing: border-box !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        .cert-box.a4-single-page h2 {
+            font-size: 20px !important;
+            margin-top: 6px !important;
+        }
+
+        .cert-box.a4-single-page .cert-score-circle {
+            width: 86px !important;
+            height: 86px !important;
+            margin: 8px auto !important;
+            border-width: 4px !important;
+        }
+
+        .cert-box.a4-single-page .cert-score-circle .pct {
+            font-size: 22px !important;
+        }
+
+        .cert-box.a4-single-page table th,
+        .cert-box.a4-single-page table td {
+            padding: 5px 8px !important;
+            font-size: 11.5px !important;
+            line-height: 1.25 !important;
+        }
+
+        .cert-box.a4-single-page #verificationCodeBox {
+            padding: 7px 10px !important;
+            font-size: 11px !important;
+            margin-bottom: 8px !important;
+        }
+
+        @media print {
+            body {
+                background: #fff !important;
+                color: #000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .container {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .wms-header, .stepper-wrapper, .no-print, #autoDispatchStatus, #copyFeedback, footer {
+                display: none !important;
+            }
+            .cert-box,
+            .cert-box.a4-single-page {
+                width: 196mm !important;
+                min-height: 280mm !important;
+                max-height: 280mm !important;
+                padding: 10mm 14mm !important;
+                margin: 0 auto !important;
+                border: 2px solid #111827 !important;
+                box-shadow: none !important;
+                background: #fff !important;
+                color: #000 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+            }
+            .cert-box .text-secondary,
+            .cert-box .lbl,
+            .cert-box div,
+            .cert-box span,
+            .cert-box td,
+            .cert-box th {
+                color: #111827 !important;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
+</head>
+<body oncontextmenu="return false;" ondragstart="return false;">
+
+    <div class="source-guard-overlay" id="sourceGuardOverlay">
+        <div class="card" style="max-width: 480px; border-color: var(--accent-red);">
+            <span class="tag tag-amber">Ochrona Sprawdzianu</span>
+            <h2 class="card-title" style="justify-content: center; margin-top: 10px; color: #fca5a5;">Podgląd kodu źródłowego jest zablokowany</h2>
+            <p style="color: var(--text-secondary); font-size: 14px; margin: 12px 0 18px;">
+                Podczas sprawdzianu podgląd kodu źródłowego strony oraz narzędzia deweloperskie są wyłączone. Zamknij okno inspektora i wróć do rozwiązywania zadań.
+            </p>
+            <button type="button" class="btn btn-primary" onclick="dismissSourceGuard()">Wróć do sprawdzianu</button>
+        </div>
+    </div>
+
+    <header class="wms-header">
+        <div class="wms-header-inner">
+            <div class="brand">
+                <div class="brand-icon">WMS</div>
+                <div class="brand-text">
+                    <h1>Laboratorium KPI i Kosztów Magazynowania</h1>
+                    <span>Organizacja prac magazynowych • Klasa 2 Technikum Logistycznego • Limit: 40 min</span>
+                </div>
+            </div>
+            <div class="hud-stats" id="hudStats">
+                <div class="hud-badge amber" id="hudStation">Stanowisko: —</div>
+                <div class="hud-badge emerald" id="hudScore">Punkty: 0 / 34</div>
+                <div class="hud-badge" id="hudHintsPenalty" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Podpowiedzi: 0/17 (-0,0 pkt)</div>
+                <div class="hud-badge" id="hudTimer">⏱ 40:00</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <div id="timeNoticeBanner" class="feedback-banner warning" style="margin-bottom: 16px;"></div>
+
+        <div class="stepper-wrapper hidden" id="stepperWrapper">
+            <div class="progress-meta">
+                <span id="progressLabel">Postęp warsztatu: Etap 1 z 5</span>
+                <span id="progressPercent">0% ukończono</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="stepper-grid" id="stepperGrid">
+                <div class="step-pill active unlocked" data-step="1" onclick="goToStep(1)">
+                    <strong>Krok 1</strong>
+                    <span>Teoria i pojęcia</span>
+                </div>
+                <div class="step-pill" data-step="2" onclick="goToStep(2)">
+                    <strong>Krok 2</strong>
+                    <span>Test wiedzy ABC</span>
+                </div>
+                <div class="step-pill" data-step="3" onclick="goToStep(3)">
+                    <strong>Krok 3</strong>
+                    <span>Wskaźniki KPI</span>
+                </div>
+                <div class="step-pill" data-step="4" onclick="goToStep(4)">
+                    <strong>Krok 4</strong>
+                    <span>Koszty 3PL</span>
+                </div>
+                <div class="step-pill" data-step="5" onclick="goToStep(5)">
+                    <strong>Krok 5</strong>
+                    <span>Marża i procesy</span>
+                </div>
+                <div class="step-pill" data-step="6" onclick="goToStep(6)">
+                    <strong>Finał</strong>
+                    <span>Certyfikat</span>
+                </div>
+            </div>
+        </div>
+
+        <section id="screen-0" class="card">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-amber">Moduł Ćwiczeniowy • 18 Stanowisk • Czas: 40 min</span>
+                    <h2 class="card-title" style="margin-top: 8px;">Witaj w systemie oceny pracy magazynu i kalkulacji kosztów!</h2>
+                </div>
+            </div>
+
+            <p style="color: var(--text-secondary); margin-bottom: 18px;">
+                Przed Tobą <strong>5 praktycznych kroków</strong> (limit czasu: <strong>40 minut</strong>) opartych na tematach: <em>„Ocena wskaźnikowa i procesowa pracy magazynu”</em> oraz <em>„Koszty magazynowania i ceny usług magazynowych”</em>.
+                Aby przejść dalej, musisz wykonać zadania w bieżącym kroku i <strong>potwierdzić ich wykonanie</strong>. W zadaniach obliczeniowych możesz korzystać z podpowiedzi ze wzorami.
+            </p>
+
+            <div class="theory-grid">
+                <div class="theory-box">
+                    <h4>🎯 Indywidualne dane</h4>
+                    <p>Wybierz swój numer stanowiska (od 1 do 18). System wygeneruje dla Ciebie unikalny zestaw danych liczbowych o tym samym poziomie trudności.</p>
+                </div>
+                <div class="theory-box emerald">
+                    <h4>💡 Wzory pod ręką</h4>
+                    <p>W każdym zadaniu obliczeniowym znajdziesz przycisk <strong>„Pokaż wzór”</strong> z dokładnym zapisem z lekcji oraz objaśnieniem zmiennych. Uwaga: każde odsłonięcie podpowiedzi nalicza <strong>0,8 pkt karnego</strong> obniżającego wynik końcowy, a odsłonięcie wszystkich wskazówek ogranicza ocenę maksymalnie do <strong>3-</strong>.</p>
+                </div>
+                <div class="theory-box blue">
+                    <h4>🏆 Raport dla nauczyciela</h4>
+                    <p>Po ukończeniu wszystkich 5 kroków (lub upływie 40 minut) wygenerujesz certyfikat z kodem weryfikacyjnym, który zapisuje się w rejestrze i wysyła jako PDF.</p>
+                </div>
+            </div>
+
+            <div style="max-width: 520px; margin: 24px auto 8px; background: var(--bg-card-elevated); padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <div class="form-group">
+                    <label for="studentName">Imię i Nazwisko ucznia *</label>
+                    <input type="text" id="studentName" placeholder="np. Jan Kowalski" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="stationSelect">Numer stanowiska / wariantu (1–18) *</label>
+                    <div style="display: flex; gap: 10px;">
+                        <select id="stationSelect">
+                            <option value="">-- Wybierz swój numer z dziennika / stanowiska --</option>
+                        </select>
+                        <button type="button" class="btn btn-secondary" onclick="randomStation()" title="Losuj numer stanowiska">🎲 Losuj</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentEmail">Twój adres e-mail (do automatycznej wysyłki PDF) *</label>
+                    <input type="email" id="studentEmail" placeholder="np. jan.kowalski@szkola.pl" autocomplete="email">
+                </div>
+
+                <div id="startError" class="feedback-banner error" style="margin-bottom: 14px;"></div>
+
+                <button type="button" class="btn btn-primary" style="width: 100%; font-size: 16px;" onclick="startWorkshop()">
+                    Rozpocznij pracę na stanowisku (40 min) →
+                </button>
+            </div>
+        </section>
+
+        <section id="screen-1" class="card hidden">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-blue">Krok 1 z 5 • Teoria i klasyfikacja</span>
+                    <h2 class="card-title" style="margin-top: 6px;">Mierniki, wskaźniki oraz struktura kosztów magazynowych</h2>
+                </div>
+                <span class="tag tag-amber">Maks. 8 pkt</span>
+            </div>
+
+            <div class="theory-grid">
+                <div class="theory-box">
+                    <h4>📏 Miernik vs Wskaźnik</h4>
+                    <p><strong>Miernik</strong> to konkretna wielkość liczbowa (np. 180 palet, 1200 zł, 5 godzin).<br>
+                    <strong>Wskaźnik</strong> to relacja/stosunek (często w %), pozwalający ocenić zjawisko (np. OTIF = 92%).</p>
+                </div>
+                <div class="theory-box emerald">
+                    <h4>💰 Koszty stałe vs zmienne</h4>
+                    <p><strong>Koszty stałe</strong> nie zależą od wielkości obrotu (czynsz, pensja kierownika, amortyzacja).<br>
+                    <strong>Koszty zmienne</strong> rosną wraz z liczbą operacji (paliwo, folia stretch, energia urządzeń).</p>
+                </div>
+                <div class="theory-box blue">
+                    <h4>🔍 Ocena wskaźnikowa vs procesowa</h4>
+                    <p><strong>Wskaźnikowa</strong> analizuje liczby i KPI (co osiągnęliśmy).<br>
+                    <strong>Procesowa</strong> bada przebieg czynności, kolejność, BHP, ergonomię i przyczyny błędów (jak pracujemy).</p>
+                </div>
+            </div>
+
+            <h3 style="font-size: 16px; margin-bottom: 10px; color: var(--accent-amber);">Zadanie 1A. Przyporządkuj pojęcia do właściwej kategorii (6 pkt)</h3>
+            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px;">
+                Dla każdego z poniższych przykładów wybierz z listy, czy jest to <strong>miernik</strong>, <strong>wskaźnik</strong>, <strong>koszt stały</strong> czy <strong>koszt zmienny</strong>:
+            </p>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 55%;">Przykład z praktyki magazynowej</th>
+                            <th style="width: 45%;">Klasyfikacja</th>
+                        </tr>
+                    </thead>
+                    <tbody id="step1TableBody"></tbody>
+                </table>
+            </div>
+
+            <h3 style="font-size: 16px; margin: 22px 0 8px; color: var(--accent-amber);">Zadanie 1B. Definicja i rola KPI w magazynie — pytanie otwarte (2 pkt)</h3>
+            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                Sformułuj własnymi słowami <strong>definicję KPI (Key Performance Indicators)</strong> oraz wyjaśnij, <strong>do czego wskaźniki KPI służą w magazynie</strong>.
+            </p>
+            <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 12px; font-size: 13px; color: #dbeafe;">
+                <strong>Definicja odniesienia:</strong> KPI (Key Performance Indicators) – kluczowe wskaźniki efektywności to mierzalne wartości wykorzystywane do oceny, czy przedsiębiorstwo, dział lub pracownik realizuje założone cele. W magazynie KPI służą do monitorowania efektywności procesów magazynowych, jakości obsługi towarów, wydajności pracy, terminowości realizacji zamówień oraz kosztów magazynowania.
+            </div>
+            <textarea id="step1OpenAnswer" rows="4" placeholder="Wpisz definicję KPI oraz ich zastosowanie w magazynie (min. 45 znaków)..."></textarea>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;" id="charCounter">Liczba znaków: 0 / min. 45</div>
+
+            <div id="modelAnswerBox" class="formula-drawer" style="border-color: var(--accent-emerald); margin-top: 14px;">
+                <strong style="color: var(--accent-emerald);">✅ Wzorcowa odpowiedź do porównania:</strong>
+                <p style="margin-top: 6px; font-size: 13.5px;">
+                    <strong>KPI (Key Performance Indicators) – kluczowe wskaźniki efektywności</strong> to mierzalne wartości wykorzystywane do oceny, czy przedsiębiorstwo, dział lub pracownik realizuje założone cele. W magazynie KPI służą do monitorowania efektywności procesów magazynowych, jakości obsługi towarów, wydajności pracy, terminowości realizacji zamówień oraz kosztów magazynowania.
+                </p>
+            </div>
+
+            <div id="feedback-1" class="feedback-banner"></div>
+
+            <div class="step-footer">
+                <button type="button" class="btn btn-primary" onclick="validateStep1()">
+                    ✔ Sprawdź i potwierdź wykonanie Kroku 1
+                </button>
+                <button type="button" class="btn btn-success" id="next-1" disabled onclick="goToStep(2)">
+                    Przejdź do Kroku 2 (Test ABC) →
+                </button>
+            </div>
+        </section>
+
+        <section id="screen-2" class="card hidden">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-blue">Krok 2 z 5 • Test wiedzy</span>
+                    <h2 class="card-title" style="margin-top: 6px;">Test jednokrotnego wyboru (ABC)</h2>
+                </div>
+                <span class="tag tag-amber">Maks. 8 pkt</span>
+            </div>
+
+            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 18px;">
+                Zaznacz po jednej poprawnej odpowiedzi w każdym z 8 pytań dotyczących wskaźników KPI, oceny pracy magazynu oraz kosztów usług magazynowych.
+            </p>
+
+            <div id="quizContainer"></div>
+
+            <div id="feedback-2" class="feedback-banner"></div>
+
+            <div class="step-footer">
+                <button type="button" class="btn btn-primary" onclick="validateStep2()">
+                    ✔ Zatwierdź odpowiedzi i sprawdź wynik
+                </button>
+                <button type="button" class="btn btn-success" id="next-2" disabled onclick="goToStep(3)">
+                    Przejdź do Kroku 3 (Obliczenia KPI) →
+                </button>
+            </div>
+        </section>
+
+        <section id="screen-3" class="card hidden">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-blue">Krok 3 z 5 • Zadanie obliczeniowe cz. 1</span>
+                    <h2 class="card-title" style="margin-top: 6px;">Ocena wskaźnikowa pracy magazynu wysokiego składowania</h2>
+                </div>
+                <span class="tag tag-amber">Maks. 6 pkt</span>
+            </div>
+
+            <div class="data-panel">
+                <h3>📦 Dane operacyjne dla Stanowiska #<span class="station-num-label">1</span> (okres: 25 dni roboczych)</h3>
+                <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px;" id="step3StoryText"></p>
+                <div class="data-grid" id="step3DataGrid"></div>
+            </div>
+
+            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px;">
+                Oblicz poniższe wskaźniki i mierniki. Wyniki wpisz z dokładnością do <strong>dwóch miejsc po przecinku</strong> (możesz użyć przecinka lub kropki). Kliknij <em>„💡 Pokaż wzór”</em>, jeśli potrzebujesz podpowiedzi.
+            </p>
+
+            <div id="step3TasksContainer"></div>
+
+            <div id="feedback-3" class="feedback-banner"></div>
+
+            <div class="step-footer">
+                <button type="button" class="btn btn-primary" onclick="validateStep3()">
+                    ✔ Sprawdź obliczenia i potwierdź Krok 3
+                </button>
+                <button type="button" class="btn btn-success" id="next-3" disabled onclick="goToStep(4)">
+                    Przejdź do Kroku 4 (Koszty 3PL) →
+                </button>
+            </div>
+        </section>
+
+        <section id="screen-4" class="card hidden">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-blue">Krok 4 z 5 • Zadanie obliczeniowe cz. 2</span>
+                    <h2 class="card-title" style="margin-top: 6px;">Kalkulacja miesięcznych kosztów usług u operatora 3PL</h2>
+                </div>
+                <span class="tag tag-amber">Maks. 7 pkt</span>
+            </div>
+
+            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 14px;">
+                Firma handlowa korzysta z usług zewnętrznego operatora logistycznego (3PL). Na podstawie cennika netto oraz zestawienia zdarzeń w miesiącu (<strong>30 dni</strong>) oblicz poszczególne pozycje faktury oraz kwotę końcową netto i brutto (VAT 23%).
+            </p>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 20px;">
+                <div class="data-panel" style="margin-bottom: 0;">
+                    <h3>📋 Wyciąg z cennika operatora 3PL (netto)</h3>
+                    <div class="table-responsive" style="margin: 8px 0 0;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Usługa magazynowa</th>
+                                    <th>Stawka netto</th>
+                                </tr>
+                            </thead>
+                            <tbody id="step4PriceTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="data-panel" style="margin-bottom: 0; border-color: rgba(16, 185, 129, 0.35);">
+                    <h3 style="color: var(--accent-emerald);">📊 Zdarzenia w miesiącu (30 dni) — Stanowisko #<span class="station-num-label">1</span></h3>
+                    <ul id="step4EventsList" style="padding-left: 18px; font-size: 13.5px; color: var(--text-primary); display: flex; flex-direction: column; gap: 8px; margin-top: 10px;"></ul>
+                </div>
+            </div>
+
+            <h3 style="font-size: 16px; margin-bottom: 10px; color: var(--accent-amber);">Karta kalkulacyjna kosztów magazynowania (wpisz kwoty w zł):</h3>
+            <div id="step4TasksContainer"></div>
+
+            <div id="feedback-4" class="feedback-banner"></div>
+
+            <div class="step-footer">
+                <button type="button" class="btn btn-primary" onclick="validateStep4()">
+                    ✔ Sprawdź kalkulację 3PL i potwierdź Krok 4
+                </button>
+                <button type="button" class="btn btn-success" id="next-4" disabled onclick="goToStep(5)">
+                    Przejdź do Kroku 5 (Marża i procesy) →
+                </button>
+            </div>
+        </section>
+
+        <section id="screen-5" class="card hidden">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-blue">Krok 5 z 5 • Kalkulacja cen i ocena procesowa</span>
+                    <h2 class="card-title" style="margin-top: 6px;">Narzut, marża oraz doskonalenie procesów magazynowych</h2>
+                </div>
+                <span class="tag tag-amber">Maks. 5 pkt</span>
+            </div>
+
+            <div class="data-panel">
+                <h3>🧮 Część A: Kalkulacja ceny usługi magazynowej (Stanowisko #<span class="station-num-label">1</span>)</h3>
+                <p style="font-size: 14px; color: var(--text-primary);" id="step5ScenarioText"></p>
+            </div>
+
+            <div id="step5CalcContainer"></div>
+
+            <div class="data-panel" style="margin-top: 24px; border-color: rgba(59, 130, 246, 0.4);">
+                <h3 style="color: #60a5fa;">🔄 Część B: Studium przypadku — Ocena procesowa i doskonalenie</h3>
+                <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px;">
+                    W magazynie wskaźnik OTIF spadł do 84%, a koszty manipulacyjne wzrosły o 15%. Kierownik postanowił wdrożyć <strong>4-etapowy schemat oceny i doskonalenia pracy magazynu</strong>. Ustal właściwą kolejność etapów (od 1 do 4):
+                </p>
+
+                <div id="processOrderContainer"></div>
+            </div>
+
+            <div id="feedback-5" class="feedback-banner"></div>
+
+            <div class="step-footer">
+                <button type="button" class="btn btn-primary" onclick="validateStep5()">
+                    ✔ Zakończ i potwierdź ostatni Krok 5
+                </button>
+                <button type="button" class="btn btn-success" id="next-5" disabled onclick="finishWorkshop('ZAKOŃCZENIE UCZNIA')">
+                    🏆 Odbierz certyfikat i podsumowanie →
+                </button>
+            </div>
+        </section>
+
+        <section id="screen-6" class="card hidden">
+            <div class="cert-box a4-single-page">
+                <span class="tag tag-emerald">Warsztat Ukończony Pomyślnie</span>
+                <h2 style="font-size: 26px; margin-top: 12px; color: var(--text-primary);">Certyfikat Ukończenia Ćwiczeń Logistycznych</h2>
+                <p style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">
+                    Ocena wskaźnikowa i procesowa pracy magazynu • Koszty magazynowania i ceny usług
+                </p>
+
+                <div style="margin: 20px auto; max-width: 520px; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px;">
+                    <div style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Uczestnik warsztatu</div>
+                    <div style="font-size: 22px; font-weight: 800; color: var(--accent-amber); margin: 4px 0;" id="certStudentName">—</div>
+                    <div style="font-size: 13px; color: var(--text-secondary);">
+                        Stanowisko nr: <strong style="color: var(--text-primary);" id="certStation">—</strong> &nbsp;|&nbsp;
+                        Czas pracy: <strong style="color: var(--text-primary);" id="certTime">—</strong>
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-secondary); margin-top: 6px;">
+                        E-mail ucznia: <strong style="color: var(--accent-blue);" id="certStudentEmail">—</strong> &nbsp;|&nbsp;
+                        Nauczyciel: <strong style="color: var(--text-primary);">logistyka.robert.c@gmail.com</strong>
+                    </div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
+                        Rejestr zbiorczy: <a href="https://docs.google.com/spreadsheets/d/19kr-V4TPQUwL5dWrAi4aQH-aqHb4PzeAjtLwANMLHTE/edit?usp=sharing" target="_blank" style="color: #34d399; text-decoration: underline;">Rejestr Sprawdzianu KPI i Koszty Magazynowania (Kl. 2)</a>
+                    </div>
+                </div>
+
+                <div class="cert-score-circle">
+                    <span class="pct" id="certPercent">0%</span>
+                    <span class="pts" id="certPoints">0 / 34 pkt</span>
+                </div>
+
+                <div style="max-width: 600px; margin: 0 auto 20px; text-align: left;">
+                    <h4 style="font-size: 14px; color: var(--text-secondary); margin-bottom: 8px;">Wyniki szczegółowe z poszczególnych etapów:</h4>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Etap / Moduł</th>
+                                    <th>Zdobyte punkty</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="certBreakdownBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div style="max-width: 600px; margin: 0 auto 12px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.35); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 12px; color: #fecaca;" id="hintPenaltySummaryBox">
+                    Odsłonięte podpowiedzi: 0 / 17 • Punkty karne: -0,00 pkt • Ocena wyliczana z uwzględnieniem kar (odsłonięcie wszystkich podpowiedzi = ocena max 3-).
+                </div>
+                <div style="max-width: 600px; margin: 0 auto 14px; background: var(--bg-input); border: 1px dashed var(--border-color); padding: 10px; border-radius: var(--radius-sm); font-family: monospace; font-size: 12px; color: var(--accent-emerald);" id="verificationCodeBox">
+                    KOD WERYFIKACYJNY: —
+                </div>
+
+                <div id="autoDispatchStatus" class="feedback-banner" style="max-width: 640px; margin: 0 auto 16px; text-align: left;"></div>
+                <div class="no-print" style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-success" onclick="triggerPdfAndEmailDispatch(true)">
+                        📄 Pobierz PDF i wyślij ponownie
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="copyResultSummary()">
+                        📋 Kopiuj raport dla nauczyciela
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">
+                        🖨 Drukuj / Zapisz jako PDF
+                    </button>
+                </div>
+                <div id="copyFeedback" style="font-size: 13px; color: var(--accent-emerald); margin-top: 10px; font-weight: 600;"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <span>Moduł edukacyjny: Organizacja prac magazynowych (Klasa 2) • Limit: 40 min • Wersja wielostanowiskowa (1–18)</span>
+        &nbsp;•&nbsp;
+        <a href="javascript:void(0)" onclick="openTeacherModal()" style="color: var(--text-secondary); text-decoration: underline;">Panel Nauczyciela (Klucz odpowiedzi)</a>
+    </footer>
+
+    <div class="modal-backdrop" id="teacherModal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                <h3 style="font-size: 18px; color: var(--accent-amber);">🔐 Klucz odpowiedzi dla Nauczyciela</h3>
+                <button type="button" class="btn btn-secondary" style="padding: 6px 12px;" onclick="closeTeacherModal()">✕ Zamknij</button>
+            </div>
+
+            <div id="teacherPinGate">
+                <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">
+                    Podaj kod PIN nauczyciela, aby wyświetlić wygenerowane wyniki dla wybranego stanowiska (1–18) oraz zarządzać blokadą stanowisk.
+                </p>
+                <div style="display: flex; gap: 10px; max-width: 320px;">
+                    <input type="password" id="teacherPinInput" placeholder="Kod PIN" maxlength="6" onkeydown="if(event.key==='Enter') unlockTeacherKey()">
+                    <button type="button" class="btn btn-primary" onclick="unlockTeacherKey()">Odblokuj</button>
+                </div>
+                <div id="teacherPinError" style="color: var(--accent-red); font-size: 13px; margin-top: 8px;"></div>
+            </div>
+
+            <div id="teacherKeyContent" class="hidden">
+                <div class="form-group" style="max-width: 280px;">
+                    <label for="teacherStationPicker">Podgląd obliczeń dla stanowiska:</label>
+                    <select id="teacherStationPicker" onchange="renderTeacherKeyTable()"></select>
+                </div>
+                <div id="teacherKeyDetails"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function triggerSourceGuard() {
+            const overlay = document.getElementById('sourceGuardOverlay');
+            if (overlay) overlay.classList.add('active');
+        }
+
+        function dismissSourceGuard() {
+            const overlay = document.getElementById('sourceGuardOverlay');
+            if (overlay) overlay.classList.remove('active');
+        }
+
+        document.addEventListener('keydown', function (e) {
+            const key = (e.key || '').toLowerCase();
+            if (
+                e.key === 'F12' ||
+                (e.ctrlKey && e.shiftKey && ['i', 'j', 'c', 'k'].includes(key)) ||
+                (e.metaKey && e.altKey && ['i', 'j', 'c', 'u'].includes(key)) ||
+                ((e.ctrlKey || e.metaKey) && ['u', 's'].includes(key))
+            ) {
+                e.preventDefault();
+                e.stopPropagation();
+                triggerSourceGuard();
+                return false;
+            }
+        }, true);
+
+        setInterval(function () {
+            const widthDiff = window.outerWidth - window.innerWidth > 170;
+            const heightDiff = window.outerHeight - window.innerHeight > 170;
+            if (widthDiff || heightDiff) {
+                triggerSourceGuard();
+            }
+        }, 1200);
+
+        const APP_STATE = {
+            studentName: '',
+            studentEmail: '',
+            teacherEmail: 'logistyka.robert.c@gmail.com',
+            sheetId: '19kr-V4TPQUwL5dWrAi4aQH-aqHb4PzeAjtLwANMLHTE',
+            sheetUrl: 'https://docs.google.com/spreadsheets/d/19kr-V4TPQUwL5dWrAi4aQH-aqHb4PzeAjtLwANMLHTE/edit?usp=sharing',
+            sheetTab: 'OCENY KPI',
+            stationsTab: 'Rejestr Stanowisk',
+            webappUrl: 'https://script.google.com/macros/s/AKfycbweC-lwr6Mguf3M9j1fmfYkhSjOi-8mmolj8sr6j5n4fmEjCWAG-yiQqdRkFuQ5E9XO/exec',
+            takenStations: new Set(),
+            station: 1,
+            currentStep: 0,
+            maxUnlockedStep: 0,
+            completedSteps: { 1: false, 2: false, 3: false, 4: false, 5: false },
+            scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+            maxScores: { 1: 8, 2: 8, 3: 6, 4: 7, 5: 5 },
+            revealedHints: new Set(),
+            totalHintsCount: 17,
+            penaltyPerHint: 0.8,
+            startTime: null,
+            timerInterval: null,
+            elapsedSeconds: 0,
+            timeLimitSeconds: 40 * 60,
+            timeWarningShown: false,
+            isFinished: false,
+            finishReason: 'ZAKOŃCZENIE UCZNIA',
+            dispatchInProgress: false,
+            variantData: null
+        };
+
+        const TAKEN_STORAGE_KEY = 'wms_kpi_taken_stations_7559';
+
+        function loadLocalTakenStations() {
+            try {
+                const raw = localStorage.getItem(TAKEN_STORAGE_KEY);
+                if (!raw) return;
+                const arr = JSON.parse(raw);
+                if (Array.isArray(arr)) {
+                    arr.forEach(n => {
+                        const num = Number(n);
+                        if (num >= 1 && num <= 18) APP_STATE.takenStations.add(num);
+                    });
+                }
+            } catch (_) {}
+        }
+
+        function saveLocalTakenStations() {
+            try {
+                localStorage.setItem(
+                    TAKEN_STORAGE_KEY,
+                    JSON.stringify(Array.from(APP_STATE.takenStations))
+                );
+            } catch (_) {}
+        }
+
+        function seededShuffle(array, seed) {
+            const arr = array.slice();
+            let s = (Number(seed) || 1) * 9301 + 49297;
+            for (let i = arr.length - 1; i > 0; i--) {
+                s = (s * 1664525 + 1013904223) % 4294967296;
+                const j = s % (i + 1);
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function initStationSelectors() {
+            loadLocalTakenStations();
+            const sel = document.getElementById('stationSelect');
+            const teacherSel = document.getElementById('teacherStationPicker');
+            sel.innerHTML = '<option value="">-- Wybierz swój numer z dziennika / stanowiska --</option>';
+            teacherSel.innerHTML = '';
+
+            for (let i = 1; i <= 18; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `Stanowisko nr ${i} (Wariant #${i})`;
+                sel.appendChild(opt);
+
+                const tOpt = document.createElement('option');
+                tOpt.value = i;
+                tOpt.textContent = `Stanowisko nr ${i}`;
+                teacherSel.appendChild(tOpt);
+            }
+            refreshStationSelectAvailability();
+        }
+
+        function refreshStationSelectAvailability() {
+            const sel = document.getElementById('stationSelect');
+            if (!sel) return;
+            for (let i = 0; i < sel.options.length; i++) {
+                const opt = sel.options[i];
+                const num = Number(opt.value);
+                if (!num) continue;
+                const isTaken = APP_STATE.takenStations.has(num);
+                opt.disabled = isTaken;
+                opt.textContent = isTaken
+                    ? `Stanowisko nr ${num} (Wariant #${num}) — ZAJĘTE w rejestrze`
+                    : `Stanowisko nr ${num} (Wariant #${num})`;
+            }
+            if (sel.value && APP_STATE.takenStations.has(Number(sel.value))) {
+                sel.value = '';
+            }
+        }
+
+        function randomStation() {
+            const available = [];
+            for (let i = 1; i <= 18; i++) {
+                if (!APP_STATE.takenStations.has(i)) available.push(i);
+            }
+            const errBox = document.getElementById('startError');
+            if (available.length === 0) {
+                errBox.textContent = '⚠ Wszystkie stanowiska (1–18) są już oznaczone jako ZAJĘTE w rejestrze!';
+                errBox.classList.add('show');
+                return;
+            }
+            errBox.classList.remove('show');
+            const rnd = available[Math.floor(Math.random() * available.length)];
+            const sel = document.getElementById('stationSelect');
+            sel.value = String(rnd);
+            sel.dispatchEvent(new Event('change'));
+        }
+
+        function parseTakenStationsFromPayload(data) {
+            if (!data) return;
+            const list = Array.isArray(data.zajeteStanowiska)
+                ? data.zajeteStanowiska
+                : (Array.isArray(data.takenStations) ? data.takenStations : []);
+            list.forEach(item => {
+                const match = String(item).match(/(\d+)/);
+                if (match) {
+                    const n = Number(match[1]);
+                    if (n >= 1 && n <= 18) APP_STATE.takenStations.add(n);
+                }
+            });
+            saveLocalTakenStations();
+            refreshStationSelectAvailability();
+        }
+
+        function generateVariantData(stationNum) {
+            const s = Number(stationNum);
+
+            const totalPalletSpaces = 2400 + (s % 5) * 150;
+            const occupiedRatio = 0.74 + ((s * 2) % 18) * 0.01;
+            const occupiedPalletSpaces = Math.round(totalPalletSpaces * occupiedRatio);
+
+            const totalOrders = 1250 + (s % 6) * 120;
+            const onTimeOrders = Math.round(totalOrders * (0.89 + (s % 5) * 0.015));
+            const incompleteAmongOnTime = 12 + (s % 4) * 6;
+            const otifOrders = onTimeOrders - incompleteAmongOnTime;
+
+            const annualOutflowValue = (640 + s * 30) * 1000;
+            const avgStockValue = (120 + (s % 5) * 25) * 1000;
+
+            const avgStockUnits = 15000 + s * 500;
+            const avgDailyDemand = 1250 + (s % 6) * 125;
+
+            const inboundUnits = 1500 + s * 50;
+            const outboundUnits = 1750 + s * 75;
+            const employeesCount = 14 + (s % 5);
+
+            const wk = (occupiedPalletSpaces / totalPalletSpaces) * 100;
+            const otif = (otifOrders / totalOrders) * 100;
+            const rz = annualOutflowValue / avgStockValue;
+            const coverageDays = avgStockUnits / avgDailyDemand;
+            const avgDailyOut = outboundUnits / 25;
+            const laborProductivity = (inboundUnits + outboundUnits) / employeesCount;
+
+            const rates = {
+                storage: 1.80,
+                inPallet: 12.00,
+                outPallet: 11.00,
+                pickBase: 6.00,
+                pickExtra: 1.20,
+                vasLabel: 0.60,
+                wrapPallet: 14.00
+            };
+
+            const avgPalletsStored = 120 + s * 6;
+            const palletsIn = 35 + s * 2;
+            const palletsOut = 28 + s * 2;
+            const palletsWrapped = 9 + (s % 7);
+            const courierOrders = 220 + s * 12;
+            const itemsPerOrder = (s % 2 === 0) ? 4 : 3;
+            const labeledItems = 450 + s * 30;
+
+            const costStorage = avgPalletsStored * 30 * rates.storage;
+            const costInOut = (palletsIn * rates.inPallet) + (palletsOut * rates.outPallet);
+            const costWrap = palletsWrapped * rates.wrapPallet;
+            const costPickBase = courierOrders * rates.pickBase;
+            const costPickExtra = courierOrders * (itemsPerOrder - 1) * rates.pickExtra;
+            const costPickTotal = costPickBase + costPickExtra;
+            const costVas = labeledItems * rates.vasLabel;
+            const total3plNet = costStorage + costInOut + costWrap + costPickTotal + costVas;
+            const total3plGross = total3plNet * 1.23;
+
+            const unitCost = 30 + (s % 8) * 3;
+            const markupPct = 15 + (s % 4) * 5;
+            const targetMarginPct = [20, 25, 30][s % 3];
+
+            const markupValue = unitCost * (markupPct / 100);
+            const netPrice = unitCost + markupValue;
+            const grossPrice = netPrice * 1.23;
+            const equivalentMarkupFromMargin = (targetMarginPct / (100 - targetMarginPct)) * 100;
+
+            return {
+                station: s,
+                step3: {
+                    totalPalletSpaces, occupiedPalletSpaces,
+                    totalOrders, onTimeOrders, incompleteAmongOnTime, otifOrders,
+                    annualOutflowValue, avgStockValue,
+                    avgStockUnits, avgDailyDemand,
+                    inboundUnits, outboundUnits, employeesCount,
+                    answers: {
+                        wk: round2(wk),
+                        otif: round2(otif),
+                        rz: round2(rz),
+                        coverage: round2(coverageDays),
+                        dailyOut: round2(avgDailyOut),
+                        productivity: round2(laborProductivity)
+                    }
+                },
+                step4: {
+                    rates,
+                    avgPalletsStored, palletsIn, palletsOut, palletsWrapped,
+                    courierOrders, itemsPerOrder, labeledItems,
+                    answers: {
+                        storage: round2(costStorage),
+                        inout: round2(costInOut),
+                        wrap: round2(costWrap),
+                        pick: round2(costPickTotal),
+                        vas: round2(costVas),
+                        net: round2(total3plNet),
+                        gross: round2(total3plGross)
+                    }
+                },
+                step5: {
+                    unitCost, markupPct, targetMarginPct,
+                    answers: {
+                        markupVal: round2(markupValue),
+                        netPrice: round2(netPrice),
+                        grossPrice: round2(grossPrice),
+                        equivMarkup: round2(equivalentMarkupFromMargin)
+                    }
+                }
+            };
+        }
+
+        function round2(num) {
+            return Math.round((num + Number.EPSILON) * 100) / 100;
+        }
+
+        function formatPL(num) {
+            return Number(num).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function parseUserNumber(str) {
+            if (!str || typeof str !== 'string') return NaN;
+            const cleaned = str.trim().replace(/\s+/g, '').replace(',', '.');
+            return parseFloat(cleaned);
+        }
+
+        function isCloseEnough(userVal, expectedVal, tolerance = 0.05) {
+            if (isNaN(userVal)) return false;
+            return Math.abs(userVal - expectedVal) <= tolerance;
+        }
+
+        function getHintPenaltyPoints() {
+            return round2(APP_STATE.revealedHints.size * APP_STATE.penaltyPerHint);
+        }
+
+        function getEffectiveScoreSummary() {
+            const rawPts = Object.values(APP_STATE.scores).reduce((a, b) => a + b, 0);
+            const maxPts = Object.values(APP_STATE.maxScores).reduce((a, b) => a + b, 0);
+            const penaltyPts = getHintPenaltyPoints();
+            const netPts = Math.max(0, round2(rawPts - penaltyPts));
+            const rawPct = Math.round((rawPts / maxPts) * 100);
+            let effectivePct = Math.round((netPts / maxPts) * 100);
+
+            const allHintsRevealed = APP_STATE.revealedHints.size >= APP_STATE.totalHintsCount;
+            if (allHintsRevealed && effectivePct > 62) {
+                effectivePct = 62;
+            }
+
+            let grade = computeGradeFromPct(effectivePct);
+            const gradeOrder = ['1', '2-', '2', '2+', '3-', '3', '3+', '4-', '4', '4+', '5-', '5', '5+', '6'];
+            if (allHintsRevealed) {
+                const maxAllowedIdx = gradeOrder.indexOf('3-');
+                if (gradeOrder.indexOf(grade) > maxAllowedIdx) {
+                    grade = '3-';
+                }
+            }
+
+            return {
+                rawPts,
+                maxPts,
+                penaltyPts,
+                netPts,
+                rawPct,
+                effectivePct,
+                grade,
+                hintsUsed: APP_STATE.revealedHints.size,
+                totalHints: APP_STATE.totalHintsCount,
+                allHintsRevealed
+            };
+        }
+
+        function toggleFormula(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const willOpen = !el.classList.contains('open');
+            el.classList.toggle('open');
+            if (willOpen && !APP_STATE.revealedHints.has(id)) {
+                APP_STATE.revealedHints.add(id);
+                updateHUD();
+            }
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        async function registerStationStartInWebApp() {
+            const payload = {
+                action: 'occupyStation',
+                stanowisko: `Stanowisko #${APP_STATE.station}`,
+                numerStanowiska: Number(APP_STATE.station),
+                statusStanowiska: 'ZAJĘTE',
+                uczen: APP_STATE.studentName,
+                emailUcznia: APP_STATE.studentEmail,
+                emailNauczyciela: APP_STATE.teacherEmail,
+                zadanie: 'KPI i Koszty Magazynowania (Klasa 2)',
+                punktyTekst: 'W trakcie (0/34 pkt)',
+                procent: 0,
+                ocena: 'W TRAKCIE',
+                kodWeryfikacyjny: `START-ST${String(APP_STATE.station).padStart(2, '0')}-${Date.now().toString().slice(-6)}`,
+                zajeteStanowiska: Array.from(APP_STATE.takenStations).sort((a, b) => a - b),
+                arkuszDocelowyId: APP_STATE.sheetId,
+                arkuszDocelowyUrl: APP_STATE.sheetUrl,
+                arkuszZakladka: APP_STATE.sheetTab,
+                zakladkaStanowisk: APP_STATE.stationsTab,
+                rejestrujWszystkichUczestnikow: true,
+                idUcznia: `ST${String(APP_STATE.station).padStart(2, '0')}-${new Date().toISOString().slice(0,10)}`,
+                imieINazwisko: APP_STATE.studentName,
+                klasaGrupa: `Kl. 2 • Stanowisko #${APP_STATE.station}`,
+                dataTestu: new Date().toLocaleDateString('pl-PL'),
+                statusZaliczenia: 'ROZPOCZĘTY'
+            };
+
+            try {
+                await fetch(APP_STATE.webappUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (_) {}
+        }
+
+        async function logStepProgressToWebApp(stepNum, stepPts, stepMax) {
+            const sum = getEffectiveScoreSummary();
+            const timeSpentStr = formatMMSS(APP_STATE.elapsedSeconds);
+            const payload = {
+                action: 'logProgress',
+                stanowisko: `Stanowisko #${APP_STATE.station}`,
+                numerStanowiska: Number(APP_STATE.station),
+                statusStanowiska: 'ZAJĘTE',
+                uczen: APP_STATE.studentName,
+                emailUcznia: APP_STATE.studentEmail,
+                emailNauczyciela: APP_STATE.teacherEmail,
+                zadanie: `Krok ${stepNum}/5 (${stepPts}/${stepMax} pkt)`,
+                punktyTekst: `${sum.netPts}/${sum.maxPts} pkt (po Kroku ${stepNum}/5, czas: ${timeSpentStr})`,
+                procent: sum.effectivePct,
+                ocena: `W TRAKCIE (Krok ${stepNum}/5)`,
+                kodWeryfikacyjny: `STEP${stepNum}-ST${String(APP_STATE.station).padStart(2, '0')}-${sum.netPts}PKT`,
+                punktySurowe: sum.rawPts,
+                punktyKarne: sum.penaltyPts,
+                odslonietePodpowiedzi: `${sum.hintsUsed}/${sum.totalHints}`,
+                zajeteStanowiska: Array.from(APP_STATE.takenStations).sort((a, b) => a - b),
+                arkuszDocelowyId: APP_STATE.sheetId,
+                arkuszDocelowyUrl: APP_STATE.sheetUrl,
+                arkuszZakladka: APP_STATE.sheetTab,
+                zakladkaStanowisk: APP_STATE.stationsTab,
+                idUcznia: `ST${String(APP_STATE.station).padStart(2, '0')}-${new Date().toISOString().slice(0,10)}`,
+                imieINazwisko: APP_STATE.studentName,
+                klasaGrupa: `Kl. 2 • Stanowisko #${APP_STATE.station}`,
+                dataTestu: new Date().toLocaleDateString('pl-PL'),
+                punktyZdobyte: sum.netPts,
+                punktyMax: sum.maxPts,
+                wynikProcent: sum.effectivePct,
+                ocenaSzkolna: `Krok ${stepNum}/5`,
+                statusZaliczenia: `KROK ${stepNum}/5 ZATWIERDZONY`
+            };
+
+            try {
+                await fetch(APP_STATE.webappUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (_) {}
+        }
+
+        async function startWorkshop() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            const stationVal = document.getElementById('stationSelect').value;
+            const emailInput = document.getElementById('studentEmail').value.trim();
+            const errBox = document.getElementById('startError');
+
+            if (nameInput.length < 3) {
+                errBox.textContent = '⚠ Wpisz swoje pełne Imię i Nazwisko (minimum 3 znaki).';
+                errBox.classList.add('show');
+                return;
+            }
+            if (!stationVal) {
+                errBox.textContent = '⚠ Wybierz swój numer stanowiska (od 1 do 18) lub kliknij „Losuj”.';
+                errBox.classList.add('show');
+                return;
+            }
+            await syncTakenStationsFromWebApp();
+            if (APP_STATE.takenStations.has(Number(stationVal))) {
+                errBox.textContent = `⚠ Stanowisko nr ${stationVal} zostało właśnie zajęte w rejestrze przez innego ucznia. Wybierz wolny numer lub kliknij „Losuj”.`;
+                errBox.classList.add('show');
+                return;
+            }
+            if (!isValidEmail(emailInput)) {
+                errBox.textContent = '⚠ Podaj poprawny adres e-mail ucznia (np. imie.nazwisko@domena.pl), na który ma zostać wysłany PDF.';
+                errBox.classList.add('show');
+                return;
+            }
+
+            errBox.classList.remove('show');
+            APP_STATE.studentName = nameInput;
+            APP_STATE.studentEmail = emailInput;
+            APP_STATE.station = Number(stationVal);
+            APP_STATE.variantData = generateVariantData(APP_STATE.station);
+            APP_STATE.maxUnlockedStep = 1;
+            APP_STATE.takenStations.add(APP_STATE.station);
+            saveLocalTakenStations();
+            refreshStationSelectAvailability();
+            registerStationStartInWebApp();
+            APP_STATE.elapsedSeconds = 0;
+            APP_STATE.timeWarningShown = false;
+
+            document.getElementById('hudStation').textContent = `Stanowisko #${APP_STATE.station} (${APP_STATE.studentName})`;
+            document.querySelectorAll('.station-num-label').forEach(el => el.textContent = APP_STATE.station);
+
+            buildStep1UI();
+            buildStep2UI();
+            buildStep3UI();
+            buildStep4UI();
+            buildStep5UI();
+
+            document.getElementById('screen-0').classList.add('hidden');
+            document.getElementById('stepperWrapper').classList.remove('hidden');
+
+            startTimer();
+            goToStep(1);
+        }
+
+        function formatMMSS(totalSeconds) {
+            const safeSec = Math.max(0, Math.floor(totalSeconds));
+            const mins = String(Math.floor(safeSec / 60)).padStart(2, '0');
+            const secs = String(safeSec % 60).padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        function startTimer() {
+            if (APP_STATE.timerInterval) clearInterval(APP_STATE.timerInterval);
+            APP_STATE.startTime = Date.now();
+            const timerBadge = document.getElementById('hudTimer');
+            const noticeBanner = document.getElementById('timeNoticeBanner');
+            timerBadge.classList.remove('danger');
+            timerBadge.textContent = `⏱ ${formatMMSS(APP_STATE.timeLimitSeconds)}`;
+
+            APP_STATE.timerInterval = setInterval(() => {
+                APP_STATE.elapsedSeconds = Math.min(
+                    APP_STATE.timeLimitSeconds,
+                    Math.floor((Date.now() - APP_STATE.startTime) / 1000)
+                );
+                const remaining = APP_STATE.timeLimitSeconds - APP_STATE.elapsedSeconds;
+                timerBadge.textContent = `⏱ ${formatMMSS(remaining)}`;
+
+                if (remaining <= 300 && remaining > 0) {
+                    timerBadge.classList.add('danger');
+                    if (!APP_STATE.timeWarningShown && noticeBanner) {
+                        APP_STATE.timeWarningShown = true;
+                        noticeBanner.className = 'feedback-banner warning show';
+                        noticeBanner.innerHTML = '⏳ Pozostało mniej niż <strong>5 minut</strong> do końca limitu 40 minut! Upewnij się, że zatwierdziłeś bieżące kroki.';
+                    }
+                }
+
+                if (remaining <= 0) {
+                    clearInterval(APP_STATE.timerInterval);
+                    if (noticeBanner) {
+                        noticeBanner.className = 'feedback-banner error show';
+                        noticeBanner.innerHTML = '⏰ Czas 40 minut dobiegł końca. Trwa automatyczne generowanie podsumowania i certyfikatu...';
+                    }
+                    finishWorkshop('UPŁYNĄŁ CZAS');
+                }
+            }, 1000);
+        }
+
+        function goToStep(stepNum) {
+            if (stepNum > APP_STATE.maxUnlockedStep) return;
+
+            APP_STATE.currentStep = stepNum;
+            for (let i = 1; i <= 6; i++) {
+                const sec = document.getElementById(`screen-${i}`);
+                if (sec) sec.classList.toggle('hidden', i !== stepNum);
+            }
+
+            document.querySelectorAll('.step-pill').forEach(pill => {
+                const pStep = Number(pill.dataset.step);
+                pill.classList.remove('active', 'unlocked', 'completed');
+                if (pStep <= APP_STATE.maxUnlockedStep) pill.classList.add('unlocked');
+                if (APP_STATE.completedSteps[pStep]) pill.classList.add('completed');
+                if (pStep === stepNum) pill.classList.add('active');
+            });
+
+            updateHUD();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateHUD() {
+            const s = getEffectiveScoreSummary();
+            document.getElementById('hudScore').textContent = `Punkty: ${s.netPts} / ${s.maxPts} (surowe: ${s.rawPts})`;
+            const penEl = document.getElementById('hudHintsPenalty');
+            if (penEl) {
+                penEl.textContent = `Podpowiedzi: ${s.hintsUsed}/${s.totalHints} (-${formatPL(s.penaltyPts)} pkt)`;
+            }
+
+            const completedCount = Object.values(APP_STATE.completedSteps).filter(Boolean).length;
+            const pct = Math.round((completedCount / 5) * 100);
+            document.getElementById('progressFill').style.width = `${pct}%`;
+            document.getElementById('progressPercent').textContent = `${pct}% ukończono`;
+            document.getElementById('progressLabel').textContent = APP_STATE.currentStep <= 5
+                ? `Postęp warsztatu: Krok ${APP_STATE.currentStep} z 5`
+                : 'Postęp warsztatu: Ukończono wszystkie etapy!';
+        }
+
+        const STEP1_ITEMS = [
+            { id: 's1_1', text: 'Czas kompletacji pojedynczego zamówienia równy 14 minut', answer: 'miernik' },
+            { id: 's1_2', text: 'Stopień wykorzystania pojemności magazynowej równy 86%', answer: 'wskaznik' },
+            { id: 's1_3', text: 'Zużycie folii stretch, etykiet oraz paliwa do wózków widłowych', answer: 'koszt_zmienny' },
+            { id: 's1_4', text: 'Poziom terminowości i kompletności dostaw OTIF wynoszący 94%', answer: 'wskaznik' },
+            { id: 's1_5', text: 'Czynsz za wynajem hali magazynowej oraz wynagrodzenie kierownika magazynu', answer: 'koszt_staly' },
+            { id: 's1_6', text: '185 palet przyjętych do magazynu w ciągu jednej zmiany', answer: 'miernik' }
+        ];
+
+        function buildStep1UI() {
+            const tbody = document.getElementById('step1TableBody');
+            tbody.innerHTML = '';
+            seededShuffle(STEP1_ITEMS, APP_STATE.station).forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${idx + 1}.</strong> ${item.text}</td>
+                    <td>
+                        <select id="${item.id}">
+                            <option value="">-- Wybierz kategorię --</option>
+                            <option value="miernik">Miernik magazynowy</option>
+                            <option value="wskaznik">Wskaźnik magazynowy</option>
+                            <option value="koszt_staly">Koszt stały magazynowania</option>
+                            <option value="koszt_zmienny">Koszt zmienny magazynowania</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const textarea = document.getElementById('step1OpenAnswer');
+            textarea.addEventListener('input', () => {
+                const len = textarea.value.trim().length;
+                document.getElementById('charCounter').textContent = `Liczba znaków: ${len} / min. 45`;
+            });
+        }
+
+        function scoreStep1OpenAnswer(openText) {
+            const lower = openText.toLowerCase();
+            if (openText.trim().length < 45) return 0;
+            const hasDefinition =
+                lower.includes('kpi') ||
+                lower.includes('kluczowe wskaźniki') ||
+                lower.includes('mierzalne') ||
+                lower.includes('ocen') ||
+                lower.includes('cele');
+            const hasWarehouseUse =
+                lower.includes('magazyn') ||
+                lower.includes('efektywnoś') ||
+                lower.includes('jakoś') ||
+                lower.includes('wydajność') ||
+                lower.includes('terminowoś') ||
+                lower.includes('koszt') ||
+                lower.includes('zamówień');
+            if (hasDefinition && hasWarehouseUse) return 2;
+            return 1;
+        }
+
+        function validateStep1() {
+            let pts = 0;
+            let allSelected = true;
+
+            STEP1_ITEMS.forEach(item => {
+                const sel = document.getElementById(item.id);
+                sel.classList.remove('correct', 'incorrect');
+                if (!sel.value) {
+                    allSelected = false;
+                } else if (sel.value === item.answer) {
+                    pts++;
+                    sel.classList.add('correct');
+                } else {
+                    sel.classList.add('incorrect');
+                }
+            });
+
+            const openText = document.getElementById('step1OpenAnswer').value.trim();
+            const openBox = document.getElementById('step1OpenAnswer');
+            openBox.classList.remove('correct', 'incorrect');
+
+            const fb = document.getElementById('feedback-1');
+
+            if (!allSelected) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Uzupełnij wszystkie 6 pozycji w tabeli przyporządkowania przed potwierdzeniem kroku.';
+                return;
+            }
+
+            if (openText.length < 45) {
+                openBox.classList.add('incorrect');
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Twoja odpowiedź w Zadaniu 1B jest zbyt krótka (wymagane min. 45 znaków). Rozwiń definicję KPI oraz ich zastosowanie w magazynie!';
+                return;
+            }
+
+            const openPts = scoreStep1OpenAnswer(openText);
+            pts += openPts;
+            openBox.classList.add('correct');
+            document.getElementById('modelAnswerBox').classList.add('open');
+
+            APP_STATE.scores[1] = pts;
+            APP_STATE.completedSteps[1] = true;
+            logStepProgressToWebApp(1, pts, 8);
+            APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 2);
+            document.getElementById('next-1').disabled = false;
+
+            fb.className = 'feedback-banner success show';
+            fb.innerHTML = `✅ Krok 1 potwierdzony! Zdobyłeś <strong>${pts} / 8 pkt</strong>. Porównaj swoją definicję KPI z odpowiedzią wzorcową powyżej i przejdź do Kroku 2.`;
+            updateHUD();
+        }
+
+        const QUIZ_QUESTIONS = [
+            {
+                q: '1. Jaką informację dostarcza wskaźnik pokrycia zapotrzebowania zapasem?',
+                options: [
+                    'Ile razy w roku zapas został sprzedany lub zużyty',
+                    'Jaki procent powierzchni hali zajmują regały wysokiego składowania',
+                    'Na ile dni wystarczy średni zapas zgromadzony w magazynie przy obecnym średnim dziennym popycie'
+                ],
+                correct: 2
+            },
+            {
+                q: '2. Co oznacza skrót OTIF (On-Time In-Full) w ocenie jakości pracy magazynu?',
+                options: [
+                    'Procent zamówień dostarczonych w wymaganym terminie ORAZ w pełnej zamówionej ilości',
+                    'Liczbę palet przyjętych do magazynu w ciągu jednej zmiany roboczej',
+                    'Stosunek kosztów stałych magazynu do wartości zapasu bezpieczeństwa'
+                ],
+                correct: 0
+            },
+            {
+                q: '3. W jaki sposób obliczamy cenę brutto usługi magazynowej przy standardowej stawce podatku VAT 23%?',
+                options: [
+                    'Cb = Cn ÷ 1,23',
+                    'Cb = Cn × 1,23',
+                    'Cb = Cn + 23 zł'
+                ],
+                correct: 1
+            },
+            {
+                q: '4. Które z poniższych zestawień zawiera 4 główne obszary kosztów procesów logistycznych?',
+                options: [
+                    'Koszty reklamy, koszty podatków, koszty biurowe, koszty transportu morskiego',
+                    'Uzupełnianie zapasu, utrzymanie zapasu, koszty braku w zapasie, koszty nadmiaru zapasu',
+                    'Koszty amortyzacji, koszty szkoleń BHP, koszty delegacji, koszty marketingu'
+                ],
+                correct: 1
+            },
+            {
+                q: '5. Co analizuje się podczas oceny procesowej pracy magazynu?',
+                options: [
+                    'Kolejność wykonywania czynności, czas realizacji, przepływ towarów, błędy, wykorzystanie wyposażenia, BHP i ergonomię',
+                    'Wyłącznie bilans księgowy oraz roczny zysk netto spółki giełdowej',
+                    'Tylko ceny paliw na stacjach benzynowych w całym kraju'
+                ],
+                correct: 0
+            },
+            {
+                q: '6. Który zestaw wskaźników należy do zestawienia TOP 5 KPI w magazynie?',
+                options: [
+                    'Liczba zamówień wysyłanych tego samego dnia, poziom błędów w wysyłkach, terminowość dostaw, koszt obsługi zamówienia, liczba pozycji kompletowanych na godzinę',
+                    'Powierzchnia dachu magazynu, liczba okien w hali, wiek wózków widłowych',
+                    'Liczba faktur papierowych, liczba pracowników administracji, stawka podatku VAT'
+                ],
+                correct: 0
+            },
+            {
+                q: '7. Czym różnią się koszty manipulacyjne od kosztów przechowywania zapasów?',
+                options: [
+                    'Koszty manipulacyjne są związane z fizycznym przepływem towaru lub zmianą postaci ładunków, a koszty przechowywania z fazą składowania',
+                    'Koszty manipulacyjne to wyłącznie czynsz, a koszty przechowywania to wyłącznie paliwo',
+                    'Nie ma żadnej różnicy – są to pojęcia całkowicie tożsame'
+                ],
+                correct: 0
+            },
+            {
+                q: '8. Jaka jest prawidłowa kolejność etapów w schemacie oceny i doskonalenia pracy magazynu?',
+                options: [
+                    'Wprowadzenie zmian → Wykrycie błędów → Ocena funkcjonowania → Likwidacja magazynu',
+                    'Ocena funkcjonowania magazynu → Wykrycie nieprawidłowości → Wprowadzenie działań usprawniających → Ponowna ocena magazynu',
+                    'Ponowna ocena → Wprowadzenie działań → Wykrycie błędów → Ocena wstępna'
+                ],
+                correct: 1
+            }
+        ];
+
+        function getStationQuizQuestions() {
+            return seededShuffle(QUIZ_QUESTIONS, APP_STATE.station + 100);
+        }
+
+        function buildStep2UI() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            getStationQuizQuestions().forEach((item, qIdx) => {
+                const div = document.createElement('div');
+                div.className = 'quiz-question';
+                let optsHtml = '';
+                item.options.forEach((optText, oIdx) => {
+                    const letter = ['A', 'B', 'C'][oIdx];
+                    optsHtml += `
+                        <label class="quiz-option" id="qopt_${qIdx}_${oIdx}">
+                            <input type="radio" name="quiz_${qIdx}" value="${oIdx}">
+                            <span><strong>${letter}.</strong> ${optText}</span>
+                        </label>
+                    `;
+                });
+                div.innerHTML = `<h4>${item.q.replace(/^\d+\.\s*/, `${qIdx + 1}. `)}</h4><div class="quiz-options">${optsHtml}</div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function validateStep2() {
+            let pts = 0;
+            let unanswered = 0;
+            const stationQuestions = getStationQuizQuestions();
+
+            stationQuestions.forEach((item, qIdx) => {
+                const selected = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
+                if (!selected) unanswered++;
+            });
+
+            const fb = document.getElementById('feedback-2');
+            if (unanswered > 0) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = `⚠ Odpowiedz na wszystkie pytania! Pozostało pytań bez zaznaczonej odpowiedzi: <strong>${unanswered}</strong>.`;
+                return;
+            }
+
+            stationQuestions.forEach((item, qIdx) => {
+                const selected = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
+                const chosenIdx = Number(selected.value);
+
+                item.options.forEach((_, oIdx) => {
+                    const lbl = document.getElementById(`qopt_${qIdx}_${oIdx}`);
+                    lbl.classList.remove('opt-correct', 'opt-wrong');
+                    if (oIdx === item.correct) {
+                        lbl.classList.add('opt-correct');
+                    } else if (oIdx === chosenIdx && chosenIdx !== item.correct) {
+                        lbl.classList.add('opt-wrong');
+                    }
+                });
+
+                if (chosenIdx === item.correct) pts++;
+            });
+
+            APP_STATE.scores[2] = pts;
+            APP_STATE.completedSteps[2] = true;
+            logStepProgressToWebApp(2, pts, 8);
+            APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 3);
+            document.getElementById('next-2').disabled = false;
+
+            fb.className = 'feedback-banner success show';
+            fb.innerHTML = `✅ Test wiedzy ABC sprawdzony! Twój wynik to <strong>${pts} / 8 pkt</strong>. Poprawne odpowiedzi podświetlono na zielono. Możesz przejść do Kroku 3.`;
+            updateHUD();
+        }
+
+        function buildStep3UI() {
+            const d = APP_STATE.variantData.step3;
+
+            document.getElementById('step3StoryText').innerHTML = `
+                W centrum logistycznym przeprowadzono miesięczną (<strong>25 dni roboczych</strong>) analizę funkcjonowania magazynu wysokiego składowania.
+                Całkowita pojemność magazynu wynosi <strong>${d.totalPalletSpaces} miejsc paletowych</strong>, z czego średnio zajętych było <strong>${d.occupiedPalletSpaces} miejsc</strong>.
+                Zrealizowano łącznie <strong>${d.totalOrders} zamówień</strong> klientów: <strong>${d.onTimeOrders}</strong> dotarło terminowo, jednak w <strong>${d.incompleteAmongOnTime}</strong> z tych terminowych zamówień wystąpiły braki ilościowe (nie były kompletne).
+            `;
+
+            const grid = document.getElementById('step3DataGrid');
+            grid.innerHTML = `
+                <div class="data-kpi"><div class="lbl">Zajęte miejsca / Pojemność</div><div class="val">${d.occupiedPalletSpaces} / ${d.totalPalletSpaces} m.pal.</div></div>
+                <div class="data-kpi"><div class="lbl">Zamówienia (Wszystkie / Terminowe / Braki)</div><div class="val">${d.totalOrders} / ${d.onTimeOrders} / -${d.incompleteAmongOnTime}</div></div>
+                <div class="data-kpi"><div class="lbl">Roczny rozchód / Średni zapas (wartość)</div><div class="val">${d.annualOutflowValue.toLocaleString('pl-PL')} / ${d.avgStockValue.toLocaleString('pl-PL')} zł</div></div>
+                <div class="data-kpi"><div class="lbl">Śr. zapas / Śr. dzienny popyt (ilość)</div><div class="val">${d.avgStockUnits.toLocaleString('pl-PL')} / ${d.avgDailyDemand.toLocaleString('pl-PL')} op. zb.</div></div>
+                <div class="data-kpi"><div class="lbl">Przyjęcia / Wydania (25 dni)</div><div class="val">${d.inboundUnits} / ${d.outboundUnits} pjł</div></div>
+                <div class="data-kpi"><div class="lbl">Zatrudnienie operacyjne</div><div class="val">${d.employeesCount} pracowników</div></div>
+            `;
+
+            const tasks = [
+                {
+                    id: 'kpi_otif',
+                    title: '1. Wskaźnik jakości obsługi zamówień OTIF (On-Time In-Full)',
+                    unit: '%',
+                    formula: `
+                        <div class="math-expr">
+                            OTIF =
+                            <div class="frac"><span class="num">zamówienia terminowe i kompletne</span><span class="den">wszystkie zamówienia</span></div>
+                            × 100%
+                        </div>
+                        <div style="font-size: 12.5px; color: #94a3b8; margin-top: 4px;">
+                            💡 Uwaga: od zamówień terminowych (${d.onTimeOrders}) należy odjąć te, w których wystąpiły braki ilościowe (${d.incompleteAmongOnTime})!
+                        </div>
+                    `
+                },
+                {
+                    id: 'kpi_prod',
+                    title: '2. Wydajność pracy na jednego zatrudnionego pracownika',
+                    unit: 'pjł/prac.',
+                    formula: `
+                        <div class="math-expr">
+                            Wydajność pracy =
+                            <div class="frac"><span class="num">wielkość obrotu magazynowego (przyjęcia + wydania)</span><span class="den">średnia liczba pracowników</span></div>
+                        </div>
+                    `
+                },
+                {
+                    id: 'kpi_cov',
+                    title: '3. Wskaźnik pokrycia zapotrzebowania zapasem',
+                    unit: 'dni',
+                    formula: `
+                        <div class="math-expr">
+                            Wskaźnik pokrycia =
+                            <div class="frac"><span class="num">zapas średni</span><span class="den">średni dzienny popyt</span></div>
+                            &nbsp;[dni]
+                        </div>
+                    `
+                },
+                {
+                    id: 'kpi_wk',
+                    title: '4. Wskaźnik wykorzystania pojemności magazynowej (Wk)',
+                    unit: '%',
+                    formula: `
+                        <div class="math-expr">
+                            W<sub>k</sub> =
+                            <div class="frac"><span class="num">zajęte miejsca składowania</span><span class="den">całkowita liczba miejsc</span></div>
+                            × 100%
+                        </div>
+                    `
+                },
+                {
+                    id: 'kpi_rz',
+                    title: '5. Wskaźnik rotacji zapasów (Rz — ujęcie wartościowe)',
+                    unit: 'razy',
+                    formula: `
+                        <div class="math-expr">
+                            R<sub>z</sub> =
+                            <div class="frac"><span class="num">wartość rozchodu w okresie</span><span class="den">średnia wartość zapasu</span></div>
+                        </div>
+                    `
+                },
+                {
+                    id: 'kpi_out',
+                    title: '6. Średnie dzienne wydanie (w okresie 25 dni roboczych)',
+                    unit: 'pjł/dzień',
+                    formula: `
+                        <div class="math-expr">
+                            Średnie dzienne wydanie =
+                            <div class="frac"><span class="num">suma wydań</span><span class="den">liczba dni w badanym okresie</span></div>
+                        </div>
+                    `
+                }
+            ];
+
+            const container = document.getElementById('step3TasksContainer');
+            container.innerHTML = '';
+            seededShuffle(tasks, APP_STATE.station + 200).forEach((t, idx) => {
+                t.title = t.title.replace(/^\d+\.\s*/, `${idx + 1}. `);
+                const div = document.createElement('div');
+                div.className = 'calc-item';
+                div.innerHTML = `
+                    <div class="calc-row">
+                        <div>
+                            <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 6px;">${t.title}</div>
+                            <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_${t.id}')">💡 Podpowiedź: Pokaż wzór</button>
+                        </div>
+                        <div class="input-with-unit">
+                            <input type="text" id="in_${t.id}" placeholder="0,00" inputmode="decimal">
+                            <span class="unit-badge">${t.unit}</span>
+                        </div>
+                    </div>
+                    <div class="formula-drawer" id="hint_${t.id}">${t.formula}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function validateStep3() {
+            const ans = APP_STATE.variantData.step3.answers;
+            const fields = [
+                { id: 'kpi_wk', expected: ans.wk },
+                { id: 'kpi_otif', expected: ans.otif },
+                { id: 'kpi_rz', expected: ans.rz },
+                { id: 'kpi_cov', expected: ans.coverage },
+                { id: 'kpi_out', expected: ans.dailyOut },
+                { id: 'kpi_prod', expected: ans.productivity }
+            ];
+
+            let pts = 0;
+            let emptyCount = 0;
+
+            fields.forEach(f => {
+                const inp = document.getElementById(`in_${f.id}`);
+                inp.classList.remove('correct', 'incorrect');
+                const val = parseUserNumber(inp.value);
+                if (inp.value.trim() === '') {
+                    emptyCount++;
+                } else if (isCloseEnough(val, f.expected, 0.06)) {
+                    pts++;
+                    inp.classList.add('correct');
+                } else {
+                    inp.classList.add('incorrect');
+                }
+            });
+
+            const fb = document.getElementById('feedback-3');
+            if (emptyCount > 0) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = `⚠ Uzupełnij wszystkie 6 pól obliczeniowych przed potwierdzeniem kroku (pozostało pustych: ${emptyCount}).`;
+                return;
+            }
+
+            APP_STATE.scores[3] = pts;
+            APP_STATE.completedSteps[3] = true;
+            logStepProgressToWebApp(3, pts, 6);
+            APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 4);
+            document.getElementById('next-3').disabled = false;
+
+            if (pts === 6) {
+                fb.className = 'feedback-banner success show';
+                fb.innerHTML = `🎉 Bezbłędnie! Zdobyłeś komplet <strong>6 / 6 pkt</strong> za obliczenia wskaźników KPI. Możesz przejść do Kroku 4.`;
+            } else {
+                fb.className = 'feedback-banner success show';
+                fb.innerHTML = `✅ Krok 3 potwierdzony! Zdobyłeś <strong>${pts} / 6 pkt</strong>. Pola podświetlone na czerwono wymagają korekty (możesz je poprawić i ponownie kliknąć „Sprawdź” lub przejść dalej).`;
+            }
+            updateHUD();
+        }
+
+        function buildStep4UI() {
+            const d = APP_STATE.variantData.step4;
+            const r = d.rates;
+
+            document.getElementById('step4PriceTable').innerHTML = `
+                <tr><td>Składowanie palety EURO</td><td><strong>${formatPL(r.storage)} zł</strong> / paleta / doba</td></tr>
+                <tr><td>Przyjęcie palety na magazyn (IN)</td><td><strong>${formatPL(r.inPallet)} zł</strong> / paleta</td></tr>
+                <tr><td>Wydanie palety z magazynu (OUT)</td><td><strong>${formatPL(r.outPallet)} zł</strong> / paleta</td></tr>
+                <tr><td>Kompletacja (Pick & Pack)</td><td><strong>${formatPL(r.pickBase)} zł</strong> / zam. (1. szt.) + <strong>${formatPL(r.pickExtra)} zł</strong> / kolejna szt.</td></tr>
+                <tr><td>Etykietowanie towaru (VAS)</td><td><strong>${formatPL(r.vasLabel)} zł</strong> / sztuka</td></tr>
+                <tr><td>Foliowanie palety przed wysyłką</td><td><strong>${formatPL(r.wrapPallet)} zł</strong> / paleta</td></tr>
+            `;
+
+            document.getElementById('step4EventsList').innerHTML = `
+                <li>Średni stan zapasów wynosił <strong>${d.avgPalletsStored} palet</strong> przez cały miesiąc (<strong>30 dni</strong>).</li>
+                <li>W ciągu miesiąca przyjęto na magazyn (IN) <strong>${d.palletsIn} palet</strong> z towarem.</li>
+                <li>Wydano pełnymi paletami (OUT) <strong>${d.palletsOut} palet</strong>, z czego <strong>${d.palletsWrapped} palet</strong> wymagało dodatkowego ofoliowania przed wysyłką.</li>
+                <li>Zrealizowano <strong>${d.courierOrders} zamówień drobnicowych</strong> (kurierskich), z których każde składało się średnio z <strong>${d.itemsPerOrder} sztuk</strong> towaru (czyli <strong>1. sztuka podstawowa + ${d.itemsPerOrder - 1} dodatkowe sztuki</strong> w każdym zamówieniu).</li>
+                <li>Na zlecenie klienta oklejono nowymi etykietami (VAS) <strong>${d.labeledItems} sztuk</strong> produktów.</li>
+            `;
+
+            const rows = [
+                {
+                    id: 'c3pl_pick',
+                    title: '1. Koszt kompletacji zamówień kurierskich (Pick & Pack) netto',
+                    hint: `Opłata podstawowa za 1. szt.: ${d.courierOrders} zam. × ${formatPL(r.pickBase)} zł + dopłata za kolejne/dodatkowe sztuki (${d.itemsPerOrder} szt. łącznie − 1. szt. podstawowa = <strong>${d.itemsPerOrder - 1} dodatkowe szt.</strong> w każdym zam.): ${d.courierOrders} × ${d.itemsPerOrder - 1} × ${formatPL(r.pickExtra)} zł`
+                },
+                {
+                    id: 'c3pl_storage',
+                    title: '2. Koszt składowania palet netto (30 dni)',
+                    hint: `Wzór: ${d.avgPalletsStored} palet × 30 dni × ${formatPL(r.storage)} zł/paleta/doba`
+                },
+                {
+                    id: 'c3pl_vas',
+                    title: '3. Koszt usługi dodatkowej etykietowania (VAS) netto',
+                    hint: `Wzór: ${d.labeledItems} szt. × ${formatPL(r.vasLabel)} zł/szt.`
+                },
+                {
+                    id: 'c3pl_inout',
+                    title: '4. Łączny koszt przyjęć (IN) i wydań paletowych (OUT) netto',
+                    hint: `Wzór: (${d.palletsIn} palet × ${formatPL(r.inPallet)} zł) + (${d.palletsOut} palet × ${formatPL(r.outPallet)} zł)`
+                },
+                {
+                    id: 'c3pl_wrap',
+                    title: '5. Koszt dodatkowego foliowania palet netto',
+                    hint: `Wzór: ${d.palletsWrapped} palet × ${formatPL(r.wrapPallet)} zł/paleta`
+                },
+                {
+                    id: 'c3pl_gross',
+                    title: '6. RAZEM miesięczny koszt usług magazynowych BRUTTO (+23% VAT)',
+                    hint: 'Wzór: C<sub>b</sub> = C<sub>n</sub> × 1,23 (po obliczeniu sumy netto)'
+                },
+                {
+                    id: 'c3pl_net',
+                    title: '7. RAZEM miesięczny koszt usług magazynowych NETTO',
+                    hint: 'Suma pozycji składowania, IN/OUT, foliowania, kompletacji i etykietowania.'
+                }
+            ];
+
+            const container = document.getElementById('step4TasksContainer');
+            container.innerHTML = '';
+            seededShuffle(rows, APP_STATE.station + 300).forEach((item, idx) => {
+                item.title = item.title.replace(/^\d+\.\s*/, `${idx + 1}. `);
+                const div = document.createElement('div');
+                div.className = 'calc-item';
+                div.innerHTML = `
+                    <div class="calc-row">
+                        <div>
+                            <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 6px;">${item.title}</div>
+                            <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_${item.id}')">💡 Podpowiedź: Pokaż sposób obliczenia</button>
+                        </div>
+                        <div class="input-with-unit">
+                            <input type="text" id="in_${item.id}" placeholder="0,00" inputmode="decimal">
+                            <span class="unit-badge">zł</span>
+                        </div>
+                    </div>
+                    <div class="formula-drawer" id="hint_${item.id}">${item.hint}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function validateStep4() {
+            const ans = APP_STATE.variantData.step4.answers;
+            const fields = [
+                { id: 'c3pl_storage', expected: ans.storage },
+                { id: 'c3pl_inout', expected: ans.inout },
+                { id: 'c3pl_wrap', expected: ans.wrap },
+                { id: 'c3pl_pick', expected: ans.pick },
+                { id: 'c3pl_vas', expected: ans.vas },
+                { id: 'c3pl_net', expected: ans.net },
+                { id: 'c3pl_gross', expected: ans.gross }
+            ];
+
+            let pts = 0;
+            let emptyCount = 0;
+
+            fields.forEach(f => {
+                const inp = document.getElementById(`in_${f.id}`);
+                inp.classList.remove('correct', 'incorrect');
+                const val = parseUserNumber(inp.value);
+                if (inp.value.trim() === '') {
+                    emptyCount++;
+                } else if (isCloseEnough(val, f.expected, 0.1)) {
+                    pts++;
+                    inp.classList.add('correct');
+                } else {
+                    inp.classList.add('incorrect');
+                }
+            });
+
+            const fb = document.getElementById('feedback-4');
+            if (emptyCount > 0) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = `⚠ Wypełnij wszystkie 7 wierszy karty kalkulacyjnej 3PL (pozostało pustych: ${emptyCount}).`;
+                return;
+            }
+
+            APP_STATE.scores[4] = pts;
+            APP_STATE.completedSteps[4] = true;
+            logStepProgressToWebApp(4, pts, 7);
+            APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 5);
+            document.getElementById('next-4').disabled = false;
+
+            fb.className = 'feedback-banner success show';
+            fb.innerHTML = `✅ Krok 4 (Kalkulacja 3PL) potwierdzony! Zdobyłeś <strong>${pts} / 7 pkt</strong>. Możesz teraz przejść do ostatniego, 5. etapu.`;
+            updateHUD();
+        }
+
+        function buildStep5UI() {
+            const d = APP_STATE.variantData.step5;
+
+            document.getElementById('step5ScenarioText').innerHTML = `
+                Magazyn ponosi koszt jednostkowy składowania jednej palety w wysokości <strong>${formatPL(d.unitCost)} zł</strong>.
+                Przedsiębiorstwo chce zastosować <strong>narzut w wysokości ${d.markupPct}%</strong>.
+                Dodatkowo dział handlowy rozważa ofertę dla innego klienta, w której zakładana <strong>marża wynosi ${d.targetMarginPct}%</strong>.
+            `;
+
+            const calcTasks = [
+                {
+                    id: 'm_conv',
+                    title: `1. Przelicz zadaną marżę M = ${d.targetMarginPct}% na odpowiadający jej narzut procentowy (N)`,
+                    unit: '%',
+                    formula: `
+                        <div class="math-expr">
+                            N =
+                            <div class="frac"><span class="num">M</span><span class="den">100% − M</span></div>
+                            × 100%
+                        </div>
+                    `
+                },
+                {
+                    id: 'm_gross',
+                    title: '2. Oblicz cenę sprzedaży brutto usługi (Cb przy VAT 23%)',
+                    unit: 'zł',
+                    formula: `
+                        <div class="math-expr">
+                            C<sub>b</sub> = C<sub>n</sub> × 1,23
+                        </div>
+                    `
+                },
+                {
+                    id: 'm_val',
+                    title: `3. Oblicz kwotową wartość narzutu (${d.markupPct}% od kosztu ${formatPL(d.unitCost)} zł)`,
+                    unit: 'zł',
+                    formula: `
+                        <div class="math-expr">
+                            Wartość narzutu = K<sub>j</sub> ×
+                            <div class="frac"><span class="num">N</span><span class="den">100</span></div>
+                        </div>
+                    `
+                },
+                {
+                    id: 'm_net',
+                    title: '4. Oblicz cenę sprzedaży netto usługi (Cn)',
+                    unit: 'zł',
+                    formula: `
+                        <div class="math-expr">
+                            C<sub>n</sub> = K<sub>j</sub> +
+                            <div class="frac"><span class="num">K<sub>j</sub> · N</span><span class="den">100</span></div>
+                        </div>
+                    `
+                }
+            ];
+
+            const calcContainer = document.getElementById('step5CalcContainer');
+            calcContainer.innerHTML = '';
+            seededShuffle(calcTasks, APP_STATE.station + 400).forEach((t, idx) => {
+                t.title = t.title.replace(/^\d+\.\s*/, `${idx + 1}. `);
+                const div = document.createElement('div');
+                div.className = 'calc-item';
+                div.innerHTML = `
+                    <div class="calc-row">
+                        <div>
+                            <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 6px;">${t.title}</div>
+                            <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_${t.id}')">💡 Podpowiedź: Pokaż wzór</button>
+                        </div>
+                        <div class="input-with-unit">
+                            <input type="text" id="in_${t.id}" placeholder="0,00" inputmode="decimal">
+                            <span class="unit-badge">${t.unit}</span>
+                        </div>
+                    </div>
+                    <div class="formula-drawer" id="hint_${t.id}">${t.formula}</div>
+                `;
+                calcContainer.appendChild(div);
+            });
+
+            const stages = [
+                { id: 'proc_4', text: 'Ponowna ocena magazynu (sprawdzenie efektów wprowadzonych zmian)', correctOrder: '4' },
+                { id: 'proc_2', text: 'Wykrycie nieprawidłowości (ustalenie obszarów wymagających poprawy)', correctOrder: '2' },
+                { id: 'proc_3', text: 'Wprowadzenie działań usprawniających (zmiana organizacji, rozmieszczenia towarów, procedur)', correctOrder: '3' },
+                { id: 'proc_1', text: 'Ocena funkcjonowania magazynu (pomiar wyników i analiza przebiegu procesów)', correctOrder: '1' }
+            ];
+
+            const procContainer = document.getElementById('processOrderContainer');
+            procContainer.innerHTML = '';
+            seededShuffle(stages, APP_STATE.station + 500).forEach(st => {
+                const row = document.createElement('div');
+                row.className = 'order-row';
+                row.innerHTML = `
+                    <select id="${st.id}" data-correct="${st.correctOrder}">
+                        <option value="">Etap...</option>
+                        <option value="1">1.</option>
+                        <option value="2">2.</option>
+                        <option value="3">3.</option>
+                        <option value="4">4.</option>
+                    </select>
+                    <span style="font-size: 14px;">${st.text}</span>
+                `;
+                procContainer.appendChild(row);
+            });
+        }
+
+        function validateStep5() {
+            const ans = APP_STATE.variantData.step5.answers;
+            const fields = [
+                { id: 'm_val', expected: ans.markupVal },
+                { id: 'm_net', expected: ans.netPrice },
+                { id: 'm_gross', expected: ans.grossPrice },
+                { id: 'm_conv', expected: ans.equivMarkup }
+            ];
+
+            let pts = 0;
+            let emptyCount = 0;
+
+            fields.forEach(f => {
+                const inp = document.getElementById(`in_${f.id}`);
+                inp.classList.remove('correct', 'incorrect');
+                const val = parseUserNumber(inp.value);
+                if (inp.value.trim() === '') {
+                    emptyCount++;
+                } else if (isCloseEnough(val, f.expected, 0.06)) {
+                    pts++;
+                    inp.classList.add('correct');
+                } else {
+                    inp.classList.add('incorrect');
+                }
+            });
+
+            const procSelects = document.querySelectorAll('#processOrderContainer select');
+            let allProcSelected = true;
+            let allProcCorrect = true;
+
+            procSelects.forEach(sel => {
+                sel.classList.remove('correct', 'incorrect');
+                if (!sel.value) {
+                    allProcSelected = false;
+                } else if (sel.value === sel.dataset.correct) {
+                    sel.classList.add('correct');
+                } else {
+                    sel.classList.add('incorrect');
+                    allProcCorrect = false;
+                }
+            });
+
+            const fb = document.getElementById('feedback-5');
+            if (emptyCount > 0 || !allProcSelected) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Uzupełnij wszystkie obliczenia w Części A oraz wybierz numer etapu (1–4) dla każdego punktu w Części B.';
+                return;
+            }
+
+            if (allProcCorrect) pts += 1;
+
+            APP_STATE.scores[5] = pts;
+            APP_STATE.completedSteps[5] = true;
+            logStepProgressToWebApp(5, pts, 5);
+            APP_STATE.maxUnlockedStep = 6;
+            document.getElementById('next-5').disabled = false;
+
+            fb.className = 'feedback-banner success show';
+            fb.innerHTML = `✅ Krok 5 potwierdzony! Zdobyłeś <strong>${pts} / 5 pkt</strong>. Wszystkie etapy warsztatu zostały zaliczone — kliknij przycisk obok, aby odebrać certyfikat!`;
+            updateHUD();
+        }
+
+        function autoGradeUnconfirmedSteps() {
+            if (!APP_STATE.completedSteps[1]) {
+                let pts1 = 0;
+                STEP1_ITEMS.forEach(item => {
+                    const sel = document.getElementById(item.id);
+                    if (sel && sel.value === item.answer) pts1++;
+                });
+                const openText = (document.getElementById('step1OpenAnswer')?.value || '').trim();
+                pts1 += scoreStep1OpenAnswer(openText);
+                APP_STATE.scores[1] = pts1;
+            }
+
+            if (!APP_STATE.completedSteps[2]) {
+                let pts2 = 0;
+                getStationQuizQuestions().forEach((item, qIdx) => {
+                    const selected = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
+                    if (selected && Number(selected.value) === item.correct) pts2++;
+                });
+                APP_STATE.scores[2] = pts2;
+            }
+
+            if (!APP_STATE.completedSteps[3] && APP_STATE.variantData) {
+                const ans3 = APP_STATE.variantData.step3.answers;
+                const fields3 = [
+                    { id: 'kpi_wk', expected: ans3.wk },
+                    { id: 'kpi_otif', expected: ans3.otif },
+                    { id: 'kpi_rz', expected: ans3.rz },
+                    { id: 'kpi_cov', expected: ans3.coverage },
+                    { id: 'kpi_out', expected: ans3.dailyOut },
+                    { id: 'kpi_prod', expected: ans3.productivity }
+                ];
+                let pts3 = 0;
+                fields3.forEach(f => {
+                    const inp = document.getElementById(`in_${f.id}`);
+                    if (inp && inp.value.trim() !== '' && isCloseEnough(parseUserNumber(inp.value), f.expected, 0.06)) pts3++;
+                });
+                APP_STATE.scores[3] = pts3;
+            }
+
+            if (!APP_STATE.completedSteps[4] && APP_STATE.variantData) {
+                const ans4 = APP_STATE.variantData.step4.answers;
+                const fields4 = [
+                    { id: 'c3pl_storage', expected: ans4.storage },
+                    { id: 'c3pl_inout', expected: ans4.inout },
+                    { id: 'c3pl_wrap', expected: ans4.wrap },
+                    { id: 'c3pl_pick', expected: ans4.pick },
+                    { id: 'c3pl_vas', expected: ans4.vas },
+                    { id: 'c3pl_net', expected: ans4.net },
+                    { id: 'c3pl_gross', expected: ans4.gross }
+                ];
+                let pts4 = 0;
+                fields4.forEach(f => {
+                    const inp = document.getElementById(`in_${f.id}`);
+                    if (inp && inp.value.trim() !== '' && isCloseEnough(parseUserNumber(inp.value), f.expected, 0.1)) pts4++;
+                });
+                APP_STATE.scores[4] = pts4;
+            }
+
+            if (!APP_STATE.completedSteps[5] && APP_STATE.variantData) {
+                const ans5 = APP_STATE.variantData.step5.answers;
+                const fields5 = [
+                    { id: 'm_val', expected: ans5.markupVal },
+                    { id: 'm_net', expected: ans5.netPrice },
+                    { id: 'm_gross', expected: ans5.grossPrice },
+                    { id: 'm_conv', expected: ans5.equivMarkup }
+                ];
+                let pts5 = 0;
+                fields5.forEach(f => {
+                    const inp = document.getElementById(`in_${f.id}`);
+                    if (inp && inp.value.trim() !== '' && isCloseEnough(parseUserNumber(inp.value), f.expected, 0.06)) pts5++;
+                });
+                const procSelects = document.querySelectorAll('#processOrderContainer select');
+                let allProcFilled = procSelects.length > 0;
+                let allProcOk = procSelects.length > 0;
+                procSelects.forEach(sel => {
+                    if (!sel.value) allProcFilled = false;
+                    if (sel.value !== sel.dataset.correct) allProcOk = false;
+                });
+                if (allProcFilled && allProcOk) pts5 += 1;
+                APP_STATE.scores[5] = pts5;
+            }
+        }
+
+        function finishWorkshop(reason = 'ZAKOŃCZENIE UCZNIA') {
+            if (APP_STATE.isFinished) return;
+            APP_STATE.isFinished = true;
+            APP_STATE.finishReason = reason === 'UPŁYNĄŁ CZAS' ? 'UPŁYNĄŁ CZAS' : 'ZAKOŃCZENIE UCZNIA';
+            if (APP_STATE.timerInterval) clearInterval(APP_STATE.timerInterval);
+
+            autoGradeUnconfirmedSteps();
+
+            APP_STATE.elapsedSeconds = Math.min(
+                APP_STATE.timeLimitSeconds,
+                APP_STATE.startTime ? Math.floor((Date.now() - APP_STATE.startTime) / 1000) : APP_STATE.elapsedSeconds
+            );
+
+            const sum = getEffectiveScoreSummary();
+            const totalPts = sum.netPts;
+            const maxPts = sum.maxPts;
+            const pct = sum.effectivePct;
+
+            const timeSpentStr = formatMMSS(APP_STATE.elapsedSeconds);
+
+            document.getElementById('certStudentName').textContent = APP_STATE.studentName;
+            document.getElementById('certStation').textContent = `#${APP_STATE.station}`;
+            document.getElementById('certTime').textContent = `${timeSpentStr} / 40:00`;
+            document.getElementById('certPercent').textContent = `${pct}%`;
+            document.getElementById('certPoints').textContent = `${totalPts} / ${maxPts} pkt`;
+
+            const stepNames = [
+                'Krok 1: Teoria i klasyfikacja kosztów',
+                'Krok 2: Test wiedzy ABC',
+                'Krok 3: Wskaźniki KPI magazynu',
+                'Krok 4: Kalkulacja kosztów 3PL',
+                'Krok 5: Narzut, marża i procesy'
+            ];
+
+            const tbody = document.getElementById('certBreakdownBody');
+            tbody.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const s = APP_STATE.scores[i];
+                const m = APP_STATE.maxScores[i];
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${stepNames[i - 1]}</td>
+                    <td><strong>${s} / ${m} pkt</strong></td>
+                    <td><span class="tag tag-emerald">${APP_STATE.completedSteps[i] ? 'Potwierdzono' : 'Zakończono'}</span></td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            const ocenaFinal = sum.grade;
+            const penBox = document.getElementById('hintPenaltySummaryBox');
+            if (penBox) {
+                penBox.innerHTML = `Odsłonięte podpowiedzi: <strong>${sum.hintsUsed}/${sum.totalHints}</strong> • Punkty karne: <strong>-${formatPL(sum.penaltyPts)} pkt</strong> (punkty surowe: ${sum.rawPts}/${maxPts}, po karach: <strong>${sum.netPts}/${maxPts}</strong>) • Ocena: <strong>${ocenaFinal}</strong>${sum.allHintsRevealed ? ' (limit max 3- za odsłonięcie wszystkich podpowiedzi)' : ''}.`;
+            }
+            const checksum = (APP_STATE.station * 37 + Math.round(totalPts * 10) * 13 + APP_STATE.studentName.length * 7) % 9973;
+            const code = `LOG2-ST${String(APP_STATE.station).padStart(2, '0')}-${totalPts}PKT-${pct}PCT-GR${ocenaFinal.replace('+','P').replace('-','M')}-H${sum.hintsUsed}-CHK${String(checksum).padStart(4, '0')}`;
+            document.getElementById('verificationCodeBox').textContent = `KOD WERYFIKACYJNY: ${code}`;
+            document.getElementById('certStudentEmail').textContent = APP_STATE.studentEmail;
+
+            APP_STATE.maxUnlockedStep = 6;
+            goToStep(6);
+            triggerPdfAndEmailDispatch(false);
+        }
+
+        function computeGradeFromPct(pct) {
+            if (pct < 39) return '1';
+            if (pct >= 100) return '6';
+            if (pct >= 98) return '5+';
+            if (pct >= 95) return '5';
+            if (pct >= 91) return '5-';
+            if (pct >= 88) return '4+';
+            if (pct >= 82) return '4';
+            if (pct >= 75) return '4-';
+            if (pct >= 70) return '3+';
+            if (pct >= 63) return '3';
+            if (pct >= 55) return '3-';
+            if (pct >= 51) return '2+';
+            if (pct >= 45) return '2';
+            return '2-';
+        }
+
+        function getFullGradeName(grade) {
+            const map = {
+                '6': 'celujący (6)',
+                '5+': 'bardzo dobry z plusem (5+)',
+                '5': 'bardzo dobry (5)',
+                '5-': 'bardzo dobry z minusem (5-)',
+                '4+': 'dobry z plusem (4+)',
+                '4': 'dobry (4)',
+                '4-': 'dobry z minusem (4-)',
+                '3+': 'dostateczny z plusem (3+)',
+                '3': 'dostateczny (3)',
+                '3-': 'dostateczny z minusem (3-)',
+                '2+': 'dopuszczający z plusem (2+)',
+                '2': 'dopuszczający (2)',
+                '2-': 'dopuszczający z minusem (2-)',
+                '1': 'niedostateczny (1)'
+            };
+            return map[grade] || grade;
+        }
+
+        function collectStudentAnswersSummary() {
+            const qa = [];
+
+            seededShuffle(STEP1_ITEMS, APP_STATE.station).forEach((item, idx) => {
+                const sel = document.getElementById(item.id);
+                const valText = sel && sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : '-';
+                qa.push({
+                    pytanie: `Krok 1A.${idx + 1}: ${item.text}`,
+                    odpowiedz: valText
+                });
+            });
+            const openAns = (document.getElementById('step1OpenAnswer')?.value || '').trim();
+            qa.push({
+                pytanie: 'Krok 1B: Definicja KPI i ich zastosowanie w magazynie',
+                odpowiedz: openAns || '-'
+            });
+
+            getStationQuizQuestions().forEach((qItem, qIdx) => {
+                const chosen = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
+                const labelText = chosen ? chosen.parentElement.innerText.trim() : 'Brak odpowiedzi';
+                qa.push({
+                    pytanie: `Krok 2 — ${qItem.q}`,
+                    odpowiedz: labelText
+                });
+            });
+
+            const step3Inputs = [
+                ['kpi_otif', 'Krok 3.1: Wskaźnik OTIF [%]'],
+                ['kpi_prod', 'Krok 3.2: Wydajność pracy [pjł/prac.]'],
+                ['kpi_cov', 'Krok 3.3: Pokrycie zapotrzebowania [dni]'],
+                ['kpi_wk', 'Krok 3.4: Wykorzystanie pojemności (Wk) [%]'],
+                ['kpi_rz', 'Krok 3.5: Rotacja zapasów (Rz) [razy]'],
+                ['kpi_out', 'Krok 3.6: Średnie dzienne wydanie [pjł/dzień]']
+            ];
+            step3Inputs.forEach(([id, qLabel]) => {
+                qa.push({
+                    pytanie: qLabel,
+                    odpowiedz: (document.getElementById(`in_${id}`)?.value || '').trim() || '-'
+                });
+            });
+
+            const step4Inputs = [
+                ['c3pl_pick', 'Krok 4.1: Koszt kompletacji netto [zł]'],
+                ['c3pl_storage', 'Krok 4.2: Koszt składowania netto [zł]'],
+                ['c3pl_vas', 'Krok 4.3: Koszt etykietowania netto [zł]'],
+                ['c3pl_inout', 'Krok 4.4: Koszt przyjęć i wydań netto [zł]'],
+                ['c3pl_wrap', 'Krok 4.5: Koszt foliowania netto [zł]'],
+                ['c3pl_gross', 'Krok 4.6: Razem brutto [zł]'],
+                ['c3pl_net', 'Krok 4.7: Razem netto [zł]']
+            ];
+            step4Inputs.forEach(([id, qLabel]) => {
+                qa.push({
+                    pytanie: qLabel,
+                    odpowiedz: (document.getElementById(`in_${id}`)?.value || '').trim() || '-'
+                });
+            });
+
+            const step5Inputs = [
+                ['m_conv', 'Krok 5.1: Narzut z marży [%]'],
+                ['m_gross', 'Krok 5.2: Cena sprzedaży brutto [zł]'],
+                ['m_val', 'Krok 5.3: Wartość narzutu [zł]'],
+                ['m_net', 'Krok 5.4: Cena sprzedaży netto [zł]']
+            ];
+            step5Inputs.forEach(([id, qLabel]) => {
+                qa.push({
+                    pytanie: qLabel,
+                    odpowiedz: (document.getElementById(`in_${id}`)?.value || '').trim() || '-'
+                });
+            });
+
+            document.querySelectorAll('#processOrderContainer .order-row').forEach((row, idx) => {
+                const sel = row.querySelector('select');
+                const desc = row.querySelector('span')?.innerText.trim() || '';
+                qa.push({
+                    pytanie: `Krok 5B.${idx + 1}: ${desc}`,
+                    odpowiedz: sel && sel.value ? `Etap ${sel.value}` : 'Brak'
+                });
+            });
+
+            return qa;
+        }
+
+        function normalizePolishFileName(str) {
+            const map = {
+                'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z',
+                'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ó': 'O', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'
+            };
+            return String(str || '')
+                .replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, ch => map[ch] || ch)
+                .replace(/[^a-zA-Z0-9_-]+/g, '_')
+                .replace(/^_+|_+$/g, '') || 'Uczen';
+        }
+
+        function downloadPdfFromBase64(base64Data, fileName) {
+            if (!base64Data) return;
+            try {
+                const byteChars = atob(base64Data);
+                const byteNumbers = new Array(byteChars.length);
+                for (let i = 0; i < byteChars.length; i++) {
+                    byteNumbers[i] = byteChars.charCodeAt(i);
+                }
+                const blob = new Blob([new Uint8Array(byteNumbers)], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+            } catch (e) {
+                console.warn('Blob download fallback failed:', e);
+            }
+        }
+
+        async function generateCertificatePdfBase64(fileName) {
+            if (typeof html2pdf === 'undefined') return '';
+            const certEl = document.querySelector('#screen-6 .cert-box');
+            if (!certEl) return '';
+
+            const statusEl = document.getElementById('autoDispatchStatus');
+            const copyFbEl = document.getElementById('copyFeedback');
+            const prevStatusDisplay = statusEl ? statusEl.style.display : '';
+            const prevCopyDisplay = copyFbEl ? copyFbEl.style.display : '';
+
+            try {
+                if (statusEl) statusEl.style.display = 'none';
+                if (copyFbEl) copyFbEl.style.display = 'none';
+                certEl.classList.add('a4-single-page');
+
+                const pdfOpt = {
+                    margin: [4, 6, 4, 6],
+                    filename: fileName,
+                    image: { type: 'jpeg', quality: 0.92 },
+                    html2canvas: {
+                        scale: 1.4,
+                        useCORS: true,
+                        backgroundColor: '#111827',
+                        scrollY: 0,
+                        windowWidth: 794,
+                        ignoreElements: (el) => el && (el.classList?.contains('no-print') || el.id === 'autoDispatchStatus' || el.id === 'copyFeedback')
+                    },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
+                    pagebreak: { mode: ['avoid-all'] }
+                };
+
+                const worker = html2pdf().set(pdfOpt).from(certEl).toPdf();
+                const pdf = await worker.get('pdf');
+                while (pdf.internal.getNumberOfPages() > 1) {
+                    pdf.deletePage(pdf.internal.getNumberOfPages());
+                }
+                const dataUri = pdf.output('datauristring');
+                if (dataUri && dataUri.includes('base64,')) {
+                    return dataUri.split('base64,')[1];
+                }
+                return '';
+            } catch (pdfErr) {
+                console.warn('PDF generation fallback:', pdfErr);
+                return '';
+            } finally {
+                if (statusEl) statusEl.style.display = prevStatusDisplay;
+                if (copyFbEl) copyFbEl.style.display = prevCopyDisplay;
+            }
+        }
+
+        async function triggerPdfAndEmailDispatch(forceDownload) {
+            if (APP_STATE.dispatchInProgress && !forceDownload) return;
+            APP_STATE.dispatchInProgress = true;
+
+            const finishReason = APP_STATE.finishReason || 'ZAKOŃCZENIE UCZNIA';
+            const sum = getEffectiveScoreSummary();
+            const totalPts = sum.netPts;
+            const maxPts = sum.maxPts;
+            const pct = sum.effectivePct;
+            const ocena = sum.grade;
+            const timeSpentStr = formatMMSS(APP_STATE.elapsedSeconds);
+            const codeText = document.getElementById('verificationCodeBox').textContent.replace('KOD WERYFIKACYJNY:', '').trim();
+            const safeName = normalizePolishFileName(APP_STATE.studentName);
+            const fileName = `Certyfikat_KPI_${safeName}_St${APP_STATE.station}.pdf`;
+
+            await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 350)));
+
+            const pdfBase64 = await generateCertificatePdfBase64(fileName);
+            if (forceDownload && pdfBase64) {
+                downloadPdfFromBase64(pdfBase64, fileName);
+            }
+
+            const statusBox = document.getElementById('autoDispatchStatus');
+            statusBox.className = 'feedback-banner show';
+            statusBox.style.background = 'rgba(59, 130, 246, 0.14)';
+            statusBox.style.border = '1px solid #3b82f6';
+            statusBox.style.color = '#bfdbfe';
+            statusBox.innerHTML = `⏳ Wygenerowano PDF (${pdfBase64 ? 'gotowy załącznik' : 'tryb awaryjny serwera'}). Trwa automatyczna wysyłka e-maila na <strong>${APP_STATE.teacherEmail}</strong> oraz <strong>${APP_STATE.studentEmail}</strong>...`;
+
+            APP_STATE.takenStations.add(Number(APP_STATE.station));
+            saveLocalTakenStations();
+            refreshStationSelectAvailability();
+
+            const payload = {
+                action: finishReason === 'UPŁYNĄŁ CZAS' ? 'timeExpired' : 'submitFinal',
+                powodZakonczenia: finishReason,
+                stanowisko: `Stanowisko #${APP_STATE.station}`,
+                numerStanowiska: Number(APP_STATE.station),
+                statusStanowiska: 'ZAJĘTE',
+                uczen: APP_STATE.studentName,
+                emailUcznia: APP_STATE.studentEmail,
+                emailNauczyciela: APP_STATE.teacherEmail,
+                wyslijPdfJakoZalacznik: true,
+                zadanie: 'KPI i Koszty Magazynowania (Klasa 2)',
+                punktyTekst: `${totalPts}/${maxPts} pkt (${timeSpentStr} / 40:00)`,
+                procent: pct,
+                ocena: ocena,
+                kodWeryfikacyjny: codeText,
+                pdfBase64: pdfBase64,
+                pdfMimeType: 'application/pdf',
+                nazwaPlikuPdf: fileName,
+                punktySurowe: sum.rawPts,
+                punktyKarne: sum.penaltyPts,
+                odslonietePodpowiedzi: `${sum.hintsUsed}/${sum.totalHints}`,
+                zajeteStanowiska: Array.from(APP_STATE.takenStations).sort((a, b) => a - b),
+                arkuszDocelowyId: APP_STATE.sheetId,
+                arkuszDocelowyUrl: APP_STATE.sheetUrl,
+                arkuszZakladka: APP_STATE.sheetTab,
+                zakladkaStanowisk: APP_STATE.stationsTab,
+                rejestrujWszystkichUczestnikow: true,
+                idUcznia: `ST${String(APP_STATE.station).padStart(2, '0')}-${new Date().toISOString().slice(0,10)}`,
+                imieINazwisko: APP_STATE.studentName,
+                klasaGrupa: `Kl. 2 • Stanowisko #${APP_STATE.station}`,
+                dataTestu: new Date().toLocaleDateString('pl-PL'),
+                punktyZdobyte: totalPts,
+                punktyMax: maxPts,
+                wynikProcent: pct,
+                ocenaSzkolna: ocena,
+                pelnaNazwaOceny: getFullGradeName(ocena),
+                statusZaliczenia: pct >= 39 ? 'ZALICZONY' : 'NIEZALICZONY',
+                qa: collectStudentAnswersSummary()
+            };
+
+            try {
+                const payloadStr = JSON.stringify(payload);
+                const resp = await fetch(APP_STATE.webappUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: payloadStr
+                });
+
+                let serverJson = null;
+                try {
+                    serverJson = await resp.json();
+                } catch (_) {}
+
+                if (serverJson && serverJson.ok === false) {
+                    throw new Error(serverJson.error || serverJson.message || 'Błąd po stronie skryptu Apps Script');
+                }
+
+                const pdfModeLabel = (serverJson && serverJson.pdfSource === 'server_generated') || !pdfBase64
+                    ? ' (PDF wygenerowany przez serwer i załączony)'
+                    : ' (PDF wygenerowany w tle i załączony)';
+
+                statusBox.className = 'feedback-banner success show';
+                statusBox.style.background = '';
+                statusBox.style.border = '';
+                statusBox.style.color = '';
+                statusBox.innerHTML =
+                    `✅ Wygenerowano certyfikat PDF (<strong>${fileName}</strong>${pdfModeLabel}, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano jako załącznik na e-mail nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
+                    (forceDownload ? ' Plik PDF został również pobrany na urządzenie.' : '');
+            } catch (corsOrNetErr) {
+                let fallbackSent = false;
+                try {
+                    const payloadStr = JSON.stringify(payload);
+                    await fetch(APP_STATE.webappUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: payloadStr
+                    });
+                    fallbackSent = true;
+                } catch (_) {}
+
+                if (fallbackSent) {
+                    statusBox.className = 'feedback-banner success show';
+                    statusBox.style.background = '';
+                    statusBox.style.border = '';
+                    statusBox.style.color = '';
+                    statusBox.innerHTML =
+                        `✅ Wygenerowano certyfikat PDF w tle (<strong>${fileName}</strong>, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano jako załącznik na e-mail nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
+                        (forceDownload ? ' Plik PDF został również pobrany na urządzenie.' : '');
+                } else {
+                    statusBox.className = 'feedback-banner error show';
+                    statusBox.style.background = '';
+                    statusBox.style.border = '';
+                    statusBox.style.color = '';
+                    statusBox.innerHTML =
+                        `⚠ Nie udało się wysłać automatycznego zgłoszenia przez sieć (${corsOrNetErr.message}). Użyj przycisku <strong>„Pobierz PDF i wyślij ponownie”</strong> lub <strong>„Kopiuj raport dla nauczyciela”</strong>.`;
+                }
+            } finally {
+                APP_STATE.dispatchInProgress = false;
+            }
+        }
+
+        function copyResultSummary() {
+            const sum = getEffectiveScoreSummary();
+            const codeText = document.getElementById('verificationCodeBox').textContent;
+
+            const summary = `Uczeń: ${APP_STATE.studentName} | Stanowisko: #${APP_STATE.station} | Wynik: ${sum.netPts}/${sum.maxPts} pkt (${sum.effectivePct}%, ocena: ${sum.grade}) | ${codeText}`;
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = summary;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            document.getElementById('copyFeedback').textContent = '✔ Skopiowano raport do schowka! Możesz go teraz wkleić nauczycielowi (np. na czacie / Teams / Classroom).';
+        }
+
+        function openTeacherModal() {
+            document.getElementById('teacherModal').classList.add('open');
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacherModal').classList.remove('open');
+        }
+
+        function unlockTeacherKey() {
+            const pin = document.getElementById('teacherPinInput').value.trim();
+            if (pin === '7559') {
+                document.getElementById('teacherPinGate').classList.add('hidden');
+                document.getElementById('teacherKeyContent').classList.remove('hidden');
+                document.getElementById('teacherStationPicker').value = APP_STATE.station || 1;
+                renderTeacherKeyTable();
+            } else {
+                document.getElementById('teacherPinError').textContent = 'Nieprawidłowy kod PIN nauczyciela.';
+            }
+        }
+
+        async function toggleStationTakenManual(st) {
+            const willBeTaken = !APP_STATE.takenStations.has(st);
+            if (willBeTaken) {
+                APP_STATE.takenStations.add(st);
+            } else {
+                APP_STATE.takenStations.delete(st);
+            }
+            saveLocalTakenStations();
+            refreshStationSelectAvailability();
+            renderTeacherKeyTable();
+
+            try {
+                await fetch(APP_STATE.webappUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: willBeTaken ? 'occupyStation' : 'releaseStation',
+                        stanowisko: `Stanowisko #${st}`,
+                        numerStanowiska: Number(st),
+                        statusStanowiska: willBeTaken ? 'ZAJĘTE' : 'WOLNE',
+                        zajeteStanowiska: Array.from(APP_STATE.takenStations).sort((a, b) => a - b),
+                        arkuszDocelowyId: APP_STATE.sheetId,
+                        zakladkaStanowisk: APP_STATE.stationsTab
+                    })
+                });
+            } catch (_) {}
+        }
+
+        function renderTeacherKeyTable() {
+            const st = Number(document.getElementById('teacherStationPicker').value);
+            const isTaken = APP_STATE.takenStations.has(st);
+            const v = generateVariantData(st);
+
+            document.getElementById('teacherKeyDetails').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; background:var(--bg-card-elevated); padding:10px 14px; border-radius:8px; flex-wrap:wrap;">
+                    <span style="font-size:13px;">Status stanowiska #${st} w losowaniu: <strong style="color:${isTaken ? '#f87171' : '#34d399'};">${isTaken ? 'ZAJĘTE (wykluczone)' : 'WOLNE (dostępne)'}</strong></span>
+                    <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="toggleStationTakenManual(${st})">
+                        ${isTaken ? 'Oznacz jako WOLNE' : 'Oznacz jako ZAJĘTE'}
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr><th>Zadanie / Wskaźnik</th><th>Poprawna wartość (Stanowisko #${st})</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="2" style="background: rgba(245,158,11,0.12); color: #fbbf24; font-weight: 700;">KROK 3: Wskaźniki pracy magazynu (25 dni)</td></tr>
+                            <tr><td>1. Wskaźnik OTIF</td><td><strong>${formatPL(v.step3.answers.otif)} %</strong> ((${v.step3.onTimeOrders}-${v.step3.incompleteAmongOnTime})/${v.step3.totalOrders})</td></tr>
+                            <tr><td>2. Wydajność pracy</td><td><strong>${formatPL(v.step3.answers.productivity)} pjł/prac.</strong></td></tr>
+                            <tr><td>3. Pokrycie zapotrzebowania</td><td><strong>${formatPL(v.step3.answers.coverage)} dni</strong></td></tr>
+                            <tr><td>4. Wykorzystanie pojemności (Wk)</td><td><strong>${formatPL(v.step3.answers.wk)} %</strong> (${v.step3.occupiedPalletSpaces}/${v.step3.totalPalletSpaces})</td></tr>
+                            <tr><td>5. Rotacja zapasów (Rz)</td><td><strong>${formatPL(v.step3.answers.rz)} razy</strong></td></tr>
+                            <tr><td>6. Średnie dzienne wydanie</td><td><strong>${formatPL(v.step3.answers.dailyOut)} pjł/dzień</strong></td></tr>
+
+                            <tr><td colspan="2" style="background: rgba(16,185,129,0.12); color: #34d399; font-weight: 700;">KROK 4: Koszty usług u operatora 3PL</td></tr>
+                            <tr><td>1. Koszt kompletacji (Pick & Pack)</td><td><strong>${formatPL(v.step4.answers.pick)} zł</strong></td></tr>
+                            <tr><td>2. Koszt składowania (30 dni)</td><td><strong>${formatPL(v.step4.answers.storage)} zł</strong></td></tr>
+                            <tr><td>3. Koszt etykietowania (VAS)</td><td><strong>${formatPL(v.step4.answers.vas)} zł</strong></td></tr>
+                            <tr><td>4. Koszt przyjęć (IN) i wydań (OUT)</td><td><strong>${formatPL(v.step4.answers.inout)} zł</strong></td></tr>
+                            <tr><td>5. Koszt foliowania palet</td><td><strong>${formatPL(v.step4.answers.wrap)} zł</strong></td></tr>
+                            <tr><td>6. RAZEM BRUTTO (+23% VAT)</td><td><strong>${formatPL(v.step4.answers.gross)} zł</strong></td></tr>
+                            <tr><td>7. RAZEM NETTO</td><td><strong>${formatPL(v.step4.answers.net)} zł</strong></td></tr>
+
+                            <tr><td colspan="2" style="background: rgba(59,130,246,0.12); color: #60a5fa; font-weight: 700;">KROK 5: Narzut, marża i procesy</td></tr>
+                            <tr><td>1. Narzut z marży M = ${v.step5.targetMarginPct}%</td><td><strong>${formatPL(v.step5.answers.equivMarkup)} %</strong></td></tr>
+                            <tr><td>2. Cena sprzedaży brutto (Cb)</td><td><strong>${formatPL(v.step5.answers.grossPrice)} zł</strong></td></tr>
+                            <tr><td>3. Wartość narzutu (${v.step5.markupPct}% z ${formatPL(v.step5.unitCost)} zł)</td><td><strong>${formatPL(v.step5.answers.markupVal)} zł</strong></td></tr>
+                            <tr><td>4. Cena sprzedaży netto (Cn)</td><td><strong>${formatPL(v.step5.answers.netPrice)} zł</strong></td></tr>
+                            <tr><td>5. Kolejność etapów doskonalenia</td><td><strong>1. Ocena → 2. Wykrycie → 3. Usprawnienia → 4. Ponowna ocena</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function parseStationsGetResponse(data) {
+            if (!data || typeof data !== 'object') return;
+            if (Array.isArray(data.occupiedStations)) {
+                data.occupiedStations.forEach(n => {
+                    const num = Number(n);
+                    if (num >= 1 && num <= 18) {
+                        APP_STATE.takenStations.add(num);
+                    }
+                });
+            }
+            if (Array.isArray(data.stations)) {
+                data.stations.forEach(st => {
+                    const num = Number(st && st.station);
+                    const status = String((st && st.status) || '').trim().toUpperCase();
+                    if (num >= 1 && num <= 18 && ['ZAJĘTE', 'ZAJETE', 'ZABLOKOWANE'].includes(status)) {
+                        APP_STATE.takenStations.add(num);
+                    }
+                });
+            }
+            parseTakenStationsFromPayload(data);
+            saveLocalTakenStations();
+            refreshStationSelectAvailability();
+        }
+
+        async function syncTakenStationsFromWebApp() {
+            try {
+                const resp = await fetch(`${APP_STATE.webappUrl}?action=getTakenStations`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    parseStationsGetResponse(data);
+                }
+            } catch (_) {
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initStationSelectors();
+            syncTakenStationsFromWebApp();
+            setInterval(() => {
+                if (APP_STATE.currentStep === 0) {
+                    syncTakenStationsFromWebApp();
+                }
+            }, 8000);
+        });
+    </script>
+</body>
+</html>
