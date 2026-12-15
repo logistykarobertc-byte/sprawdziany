@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>Rejestr i blokowanie stanowisk (1-18) + Trasy, Mapa i Kalkulator Frachtu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-body: #0b1120;
+      --bg-card: #111827;
+      --bg-card-elevated: #1e293b;
+      --bg-input: #0f172a;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-blue: #3b82f6;
+      --accent-blue-soft: rgba(59, 130, 246, 0.14);
+      --accent-red: #ef4444;
+      --accent-red-soft: rgba(239, 68, 68, 0.16);
+      --border-color: #334155;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --zoom-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: calc(16px * var(--zoom-scale));
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Nagłówek główny */
+    .wms-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .wms-header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-amber), #d97706);
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-badge {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .hud-badge.emerald {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+      background: var(--accent-emerald-soft);
+    }
+
+    .hud-badge.danger {
+      border-color: rgba(239, 68, 68, 0.65);
+      color: #fca5a5;
+      background: var(--accent-red-soft);
+    }
+
+    .hud-badge.amber {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+      background: var(--accent-amber-soft);
+    }
+
+    .hud-badge.clickable {
+      cursor: pointer;
+    }
+
+    .hud-badge.clickable:hover {
+      filter: brightness(1.12);
+    }
+
+    .zoom-toolbar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-input);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .zoom-btn {
+      background: var(--bg-card-elevated);
+      color: #93c5fd;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .zoom-btn:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .zoom-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #bfdbfe;
+      min-width: 42px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 22px 18px 60px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .card-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .notice-bar {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: var(--radius-md);
+      padding: 12px 15px;
+      margin-bottom: 18px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .notice-bar.ok {
+      border-left-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.08);
+      color: #d1fae5;
+    }
+
+    .notice-bar.warn {
+      border-left-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.1);
+      color: #fde68a;
+    }
+
+    .notice-bar.err {
+      border-left-color: var(--accent-red);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+    }
+
+    /* KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-box {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .kpi-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text-primary);
+    }
+
+    .kpi-val.emerald { color: #34d399; }
+    .kpi-val.amber { color: #fbbf24; }
+    .kpi-val.red { color: #f87171; }
+    .kpi-val.blue { color: #60a5fa; }
+
+    .kpi-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Formularze i przyciski */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.76rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-amber), #d97706);
+      color: #0b1120;
+    }
+
+    .btn-primary:hover { filter: brightness(1.07); }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--accent-emerald), #059669);
+      color: #06281e;
+    }
+
+    .btn-success:hover { filter: brightness(1.07); }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--accent-red), #dc2626);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover { filter: brightness(1.07); }
+
+    .btn-blue {
+      background: var(--accent-blue-soft);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .btn-blue:hover { background: rgba(59, 130, 246, 0.25); }
+
+    .btn-secondary {
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .btn-secondary:hover { background: #334155; }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Siatka 18 stanowisk */
+    .stations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 14px;
+    }
+
+    .station-card {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-emerald);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .station-card.zajete {
+      border-left-color: var(--accent-red);
+      background: rgba(239, 68, 68, 0.06);
+    }
+
+    .station-card.active-task {
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55);
+    }
+
+    .station-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .station-num {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .status-pill.wolne {
+      background: var(--accent-emerald-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .status-pill.zajete {
+      background: var(--accent-red-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+    }
+
+    .station-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .station-note {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      word-break: break-word;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .check-inline input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent-amber);
+      cursor: pointer;
+    }
+
+    /* Tabela rejestru */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-card-elevated);
+      color: var(--accent-amber);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Karta zadania transportowego */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .info-box {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .info-box.origin { border-left-color: var(--accent-emerald); }
+    .info-box.dest { border-left-color: var(--accent-blue); }
+    .info-box.cargo { border-left-color: var(--accent-amber); }
+    .info-box.alert { border-left-color: var(--accent-red); }
+
+    .info-lbl {
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .info-val {
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Mapa i wybór trasy */
+    .map-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+      margin: 14px 0 16px;
+    }
+
+    @media (max-width: 980px) {
+      .map-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .map-box {
+      background: #070d19;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .map-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .route-svg {
+      width: 100%;
+      height: 295px;
+      display: block;
+      cursor: grab;
+    }
+
+    .route-svg:active {
+      cursor: grabbing;
+    }
+
+    .route-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .route-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .route-btn:hover {
+      border-color: #64748b;
+      background: #253449;
+    }
+
+    .route-btn.active {
+      border-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.14);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Pola ucznia i kalkulator frachtu */
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 920px) {
+      .fields-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .fields-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-card {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .field-card.ok-field {
+      border-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .field-card.bad-field {
+      border-color: var(--accent-red);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .unit-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .unit-input-wrap input {
+      padding-right: 68px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .unit-tag {
+      position: absolute;
+      right: 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+      pointer-events: none;
+    }
+
+    .calc-summary-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .calc-kv {
+      background: var(--bg-card-elevated);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .calc-kv .k {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .calc-kv .v {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    /* Modal PIN Nauczyciela */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      max-width: 900px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-head h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GÓRNY PASEK NAWIGACJI -->
+  <header class="wms-header">
+    <div class="wms-header-inner">
+      <div class="brand">
+        <div class="brand-icon">1–18</div>
+        <div class="brand-text">
+          <h1>Rejestr i blokowanie stanowisk (1-18) + Trasy, Mapa i Kalkulator Frachtu</h1>
+          <span>Stanowiska 1–18 • Krajowy / CMR • Załadunek i dostawa • Prowizja 15% + VAT 23% • PIN: 7559</span>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="zoom-toolbar" title="Powiększanie widoku strony (A− / A+ / 100%)">
+          <button type="button" class="zoom-btn" onclick="changeZoom(-0.1)" aria-label="Pomniejsz">A−</button>
+          <span class="zoom-label" id="zoomValueLabel">100%</span>
+          <button type="button" class="zoom-btn" onclick="changeZoom(0.1)" aria-label="Powiększ">A+</button>
+          <button type="button" class="zoom-btn" onclick="resetZoom()" title="Resetuj powiększenie">100%</button>
+        </div>
+        <div class="hud-badge emerald" id="hudFree">Wolne: 18</div>
+        <div class="hud-badge danger" id="hudBlocked">Zablokowane: 0</div>
+        <div class="hud-badge amber" id="hudActiveSt">Stanowisko: #1</div>
+        <div class="hud-badge clickable" id="hudPinBadge" onclick="handlePinBadgeClick()" title="Kliknij, aby otworzyć panel PIN nauczyciela">
+          🔒 PIN wymagany (7559)
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- PASEK KOMUNIKATÓW -->
+    <div id="statusNotice" class="notice-bar">
+      Rejestr gotowy. Możesz zarządzać blokadami stanowisk 1–18, przełączać karty zadań, wybierać najlepszą trasę na interaktywnej mapie i obliczać fracht z prowizją 15% oraz VAT 23%.
+    </div>
+
+    <!-- KPI STANOWISK 1–18 -->
+    <section class="card">
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-title">Łącznie stanowisk</div>
+          <div class="kpi-val blue" id="kpiTotal">18</div>
+          <div class="kpi-desc">Warianty od #1 do #18</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">Stanowiska WOLNE</div>
+          <div class="kpi-val emerald" id="kpiFree">18</div>
+          <div class="kpi-desc">Dostępne do przydziału</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">Stanowiska ZAJĘTE / ZABLOKOWANE</div>
+          <div class="kpi-val red" id="kpiBlocked">0</div>
+          <div class="kpi-desc">Wyłączone lub przypisane</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">Aktywne stanowisko zadania</div>
+          <div class="kpi-val amber" id="kpiActiveStation">#1</div>
+          <div class="kpi-desc" id="kpiActiveDocType">Krajowy list przewozowy</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KARTA ZADANIA TRANSPORTOWEGO, MAPA TRAS I KALKULATOR FRACHTU -->
+    <section class="card" id="taskSection">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="taskHeading">Stanowisko #1 — Krajowy list przewozowy</h2>
+          <div class="card-subtitle" id="taskSubheading">Rozdzielone dane nadawcy/miejsca załadunku oraz odbiorcy/miejsca dostawy • Mapa tras • Prowizja 15% + VAT 23%</div>
+        </div>
+        <div class="toolbar-group">
+          <label for="taskStationSelector" style="margin: 0; font-size: 0.78rem;">Wybierz stanowisko:</label>
+          <select id="taskStationSelector" style="width: auto; min-width: 195px;" onchange="selectTaskStation(this.value)"></select>
+          <a
+            href="https://logistykarobertc-byte.github.io/rob-log-kalkulator/CMR.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-sm"
+          >
+            📄 Generator dokumentów (CMR.html) ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Rozdzielone: Nadawca i Miejsce załadunku / Odbiorca i Miejsce dostawy -->
+      <div class="split-grid">
+        <div class="info-box origin">
+          <div class="info-lbl">Nadawca (nazwa, adres, NIP/VAT)</div>
+          <div class="info-val" id="taskSender">—</div>
+          <div class="info-lbl" style="margin-top: 10px; color: #34d399;">Miejsce załadunku (adres, rampa / kod punktu)</div>
+          <div class="info-val" id="taskLoadingPlace">—</div>
+        </div>
+
+        <div class="info-box dest">
+          <div class="info-lbl">Odbiorca (nazwa, adres, NIP/VAT)</div>
+          <div class="info-val" id="taskReceiver">—</div>
+          <div class="info-lbl" style="margin-top: 10px; color: #93c5fd;">Miejsce dostawy (adres, magazyn / kod punktu)</div>
+          <div class="info-val" id="taskDeliveryPlace">—</div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="info-box cargo">
+          <div class="info-lbl">Pełne dane ładunku i nośników (do samodzielnego obliczenia masy brutto i objętości)</div>
+          <div class="info-val" id="taskCargo">—</div>
+          <div id="taskCargoSpecs" style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; font-size: 0.78rem;"></div>
+        </div>
+        <div class="info-box alert">
+          <div class="info-lbl">Relacja podmiot ↔ miejsce operacji oraz warunki drogowe</div>
+          <div class="info-val" id="taskDifferenceNote">—</div>
+        </div>
+      </div>
+
+      <!-- Interaktywna mapa tras (SVG) + samodzielny wybór wariantu przez ucznia -->
+      <div class="map-layout">
+        <div class="map-box">
+          <div class="map-bar">
+            <span>🗺️ Kliknij trasę na mapie • Przeciągaj mapę lub powiększaj</span>
+            <div style="display: flex; align-items: center; gap: 4px;">
+              <button type="button" class="zoom-btn" onclick="adjustMapZoom(-0.2)" title="Oddal mapę">−</button>
+              <span id="mapZoomText" style="min-width: 40px; text-align: center; font-weight: 700;">100%</span>
+              <button type="button" class="zoom-btn" onclick="adjustMapZoom(0.2)" title="Przybliż mapę">+</button>
+              <button type="button" class="zoom-btn" onclick="resetMapZoom()" title="Resetuj mapę">Reset</button>
+            </div>
+          </div>
+          <svg id="mapSvg" class="route-svg" viewBox="0 0 640 295" aria-label="Interaktywna mapa tras transportowych">
+            <g id="mapViewport"></g>
+          </svg>
+        </div>
+
+        <div>
+          <div style="font-size: 0.82rem; font-weight: 800; color: var(--accent-amber); margin-bottom: 8px;">
+            Warianty tras dla stanowiska — samodzielnie oceń parametry i wybierz trasę:
+          </div>
+          <div id="routeOptionsList" class="route-list"></div>
+          <div id="routeChoiceBox" class="notice-bar" style="margin-top: 10px; font-size: 0.8rem;"></div>
+        </div>
+      </div>
+
+      <!-- Pola ucznia: masa brutto, objętość (m³), dystans (km), waluta, stawka oraz kalkulator frachtu -->
+      <div class="fields-grid">
+        <div class="field-card" id="fcard-mass">
+          <label for="stuMassGross">Masa brutto ładunku (kg)</label>
+          <div class="unit-input-wrap">
+            <input type="text" id="stuMassGross" inputmode="decimal" placeholder="Wpisz obliczoną masę brutto (kg)" />
+            <span class="unit-tag">kg</span>
+          </div>
+        </div>
+
+        <div class="field-card" id="fcard-vol">
+          <label for="stuVolumeM3">Objętość ładunku (m³)</label>
+          <div class="unit-input-wrap">
+            <input type="text" id="stuVolumeM3" inputmode="decimal" placeholder="Wpisz obliczoną objętość (m³)" />
+            <span class="unit-tag">m³</span>
+          </div>
+        </div>
+
+        <div class="field-card" id="fcard-km">
+          <label for="stuDistanceKm">Wybrany dystans trasy (km)</label>
+          <div class="unit-input-wrap">
+            <input type="text" id="stuDistanceKm" inputmode="decimal" placeholder="0" oninput="recalculateFreightLive()" />
+            <span class="unit-tag">km</span>
+          </div>
+        </div>
+
+        <div class="field-card" id="fcard-curr">
+          <label for="stuCurrency">Waluta rozliczenia</label>
+          <select id="stuCurrency" onchange="onCurrencyOrRateChanged()">
+            <option value="PLN">PLN (zł)</option>
+            <option value="EUR">EUR (Euro)</option>
+          </select>
+        </div>
+
+        <div class="field-card" id="fcard-rate">
+          <label for="stuRatePerKm">Stawka za 1 km (5,80 zł lub 1,20 EUR)</label>
+          <div class="unit-input-wrap">
+            <input type="text" id="stuRatePerKm" inputmode="decimal" placeholder="5,80" oninput="recalculateFreightLive()" />
+            <span class="unit-tag" id="rateUnitTag">zł/km</span>
+          </div>
+        </div>
+
+        <div class="field-card" id="fcard-base">
+          <label for="stuBaseFreight">Fracht netto przed prowizją (km × stawka)</label>
+          <div class="unit-input-wrap">
+            <input type="text" id="stuBaseFreight" inputmode="decimal" placeholder="0,00" oninput="recalculateFreightLive()" />
+            <span class="unit-tag" id="baseUnitTag">zł</span>
+          </div>
+        </div>
+
+        <div class="field-card" id="fcard-net">
+          <label for="stuNetAfterComm">Kwota po prowizji przewoźnika (15%)</label>
+          <div class="unit-input-wrap">
+            <input type="text" id="stuNetAfterComm" inputmode="decimal" placeholder="0,00" oninput="recalculateFreightLive()" />
+            <span class="unit-tag" id="netUnitTag">zł</span>
+          </div>
+        </div>
+
+        <div class="field-card" id="fcard-vat">
+          <label for="stuVat23">Podatek VAT 23% (od kwoty po prowizji)</label>
+          <div class="unit-input-wrap">
+            <input type="text" id="stuVat23" inputmode="decimal" placeholder="0,00" oninput="recalculateFreightLive()" />
+            <span class="unit-tag" id="vatUnitTag">zł</span>
+          </div>
+        </div>
+
+        <div class="field-card" id="fcard-gross">
+          <label for="stuGrossTotal">Kwota brutto (po prowizji 15% + VAT 23%)</label>
+          <div class="unit-input-wrap">
+            <input type="text" id="stuGrossTotal" inputmode="decimal" placeholder="0,00" oninput="recalculateFreightLive()" />
+            <span class="unit-tag" id="grossUnitTag">zł</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Podgląd wyliczeń kalkulatora frachtu -->
+      <div class="calc-summary-box" id="freightPreviewBox">
+        <div class="calc-kv">
+          <div class="k">Fracht netto przed prowizją (km × stawka)</div>
+          <div class="v" id="pvBase">—</div>
+        </div>
+        <div class="calc-kv">
+          <div class="k">Prowizja przewoźnika (15%)</div>
+          <div class="v" id="pvComm">—</div>
+        </div>
+        <div class="calc-kv">
+          <div class="k">Kwota z prowizją 15% (podstawa VAT)</div>
+          <div class="v" id="pvAfterComm">—</div>
+        </div>
+        <div class="calc-kv">
+          <div class="k">VAT 23%</div>
+          <div class="v" id="pvVat">—</div>
+        </div>
+        <div class="calc-kv">
+          <div class="k">Kwota brutto (z prowizją 15% i VAT 23%)</div>
+          <div class="v" id="pvGross" style="color: #34d399;">—</div>
+        </div>
+      </div>
+
+      <div class="toolbar-row" style="margin-top: 14px; margin-bottom: 0;">
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-primary" onclick="fillSuggestedTaskValues()">⚡ Uzupełnij wyliczenia dla wybranej trasy</button>
+          <button type="button" class="btn btn-success" onclick="checkStudentTaskSolution()">✔ Sprawdź obliczenia stanowiska</button>
+          <button type="button" class="btn btn-secondary" onclick="clearStudentTaskInputs()">↺ Wyczyść pola</button>
+        </div>
+      </div>
+
+      <div id="taskCheckFeedback" class="notice-bar hidden" style="margin-top: 12px; margin-bottom: 0;"></div>
+    </section>
+
+    <!-- PANEL BLOKOWANIA / ODBLOKOWYWANIA I NARZĘDZIA REJESTRU -->
+    <section class="card" id="lockControlSection">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Zarządzanie rejestrem i blokowaniem stanowisk 1–18</h2>
+          <div class="card-subtitle">Pojedyncze i masowe blokowanie/odblokowywanie, losowanie wolnego stanowiska, zapis w localStorage, eksport/import JSON/CSV oraz synchronizacja Google Sheets</div>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-blue btn-sm" onclick="drawFreeStation()">🎲 Losuj wolne stanowisko</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="syncFromServer(true)">☁️ Pobierz z rejestru</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="pushAllToServer()">⬆ Wyślij do rejestru</button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="lockSingleSelect">Stanowisko (1–18)</label>
+          <select id="lockSingleSelect"></select>
+        </div>
+        <div>
+          <label for="lockStudentInput">Przypisany uczeń / grupa</label>
+          <input type="text" id="lockStudentInput" placeholder="np. Jan Kowalski (4TL)" />
+        </div>
+        <div>
+          <label for="lockNoteInput">Notatka / powód blokady</label>
+          <input type="text" id="lockNoteInput" placeholder="np. Zablokowane — awaria komputera / egzamin" />
+        </div>
+        <div>
+          <label for="lockScoreInput">Punkty / status w arkuszu</label>
+          <input type="text" id="lockScoreInput" placeholder="np. 0/40 pkt lub W trakcie" />
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-danger" onclick="applySingleStationAction('ZABLOKOWANE')">🔒 Zablokuj wybrane stanowisko</button>
+          <button type="button" class="btn btn-success" onclick="applySingleStationAction('WOLNE')">🔓 Odblokuj wybrane stanowisko</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="applyBulkAction('ZABLOKOWANE')">🔒 Zablokuj zaznaczone</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="applyBulkAction('WOLNE')">🔓 Odblokuj zaznaczone</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSelectAll(true)">☑ Zaznacz wszystkie</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSelectAll(false)">☐ Odznacz</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportJson()">⬇ Eksport JSON</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportCsv()">⬇ Eksport CSV</button>
+          <label class="btn btn-secondary btn-sm" style="margin: 0; cursor: pointer;">
+            ⬆ Import JSON
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;" onchange="importJsonFile(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Wyszukiwarka i filtr statusu -->
+      <div class="toolbar-row" style="margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border-color);">
+        <div class="toolbar-group" style="flex: 1; min-width: 240px;">
+          <input type="text" id="searchStationInput" placeholder="Szukaj po numerze stanowiska, uczniu lub notatce..." oninput="renderRegistryViews()" style="max-width: 380px;" />
+          <select id="filterStatusSelect" onchange="renderRegistryViews()" style="width: auto; min-width: 170px;">
+            <option value="ALL">Wszystkie statusy (18)</option>
+            <option value="WOLNE">Tylko WOLNE</option>
+            <option value="ZAJĘTE">Tylko ZAJĘTE / ZABLOKOWANE</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-blue btn-sm" id="btnViewGrid" onclick="setRegistryViewMode('grid')">⊞ Siatka 18 kart</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnViewTable" onclick="setRegistryViewMode('table')">☰ Tabela rejestru</button>
+        </div>
+      </div>
+
+      <!-- Siatka 18 stanowisk -->
+      <div id="stationsGridContainer" class="stations-grid"></div>
+
+      <!-- Alternatywny widok tabeli -->
+      <div id="stationsTableContainer" class="table-responsive hidden">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 44px;">Wyb.</th>
+              <th style="width: 115px;">Stanowisko</th>
+              <th style="width: 120px;">Status</th>
+              <th>Uczeń</th>
+              <th>Notatka / powód blokady</th>
+              <th style="width: 125px;">Punkty / stan</th>
+              <th style="width: 220px;">Akcje</th>
+            </tr>
+          </thead>
+          <tbody id="stationsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>Rejestr i blokowanie stanowisk (1–18) • Trasy, Mapa i Kalkulator Frachtu • PIN nauczyciela: 7559</span>
+    &nbsp;•&nbsp;
+    <a href="javascript:void(0)" onclick="openTeacherModal()" style="color: var(--accent-amber); font-weight: 700; text-decoration: underline;">
+      Panel Nauczyciela (Klucz i Blokady)
+    </a>
+  </footer>
+
+  <!-- MODAL NAUCZYCIELA (PIN 7559 + KLUCZ OBLICZENIOWY 1–18 + PRZEŁĄCZENIE PODGLĄDU) -->
+  <div class="modal-backdrop" id="teacherModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🔐 Panel Nauczyciela — Weryfikacja PIN (7559) i Klucz Obliczeniowy 1–18</h3>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeTeacherModal()">✕ Zamknij</button>
+      </div>
+
+      <div id="pinGateBox">
+        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 12px;">
+          Wprowadź 4-cyfrowy kod PIN nauczyciela (<strong>7559</strong>), aby odblokować pełny klucz obliczeniowy dla stanowisk 1–18 oraz zarządzać blokadami.
+        </p>
+        <div style="display: flex; gap: 10px; max-width: 340px; flex-wrap: wrap;">
+          <input type="password" id="teacherPinInput" maxlength="6" placeholder="Wpisz PIN (7559)" onkeydown="if(event.key==='Enter') verifyTeacherPin()" />
+          <button type="button" class="btn btn-primary" onclick="verifyTeacherPin()">Odblokuj PIN</button>
+        </div>
+        <div id="pinErrorMsg" style="color: #fca5a5; font-size: 0.82rem; margin-top: 8px;"></div>
+      </div>
+
+      <div id="teacherUnlockedBox" class="hidden">
+        <div class="toolbar-row">
+          <div class="toolbar-group">
+            <label for="keyStationSelect" style="margin: 0;">Stanowisko w kluczu:</label>
+            <select id="keyStationSelect" style="width: auto; min-width: 170px;" onchange="renderTeacherKeyContent()"></select>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-secondary btn-sm" id="togglePreviewModeBtn" onclick="toggleTeacherPreviewMode()">
+              👁 Przełącz tryb podglądu (Uczeń / Nauczyciel)
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="lockTeacherSession()">🔒 Zablokuj PIN</button>
+          </div>
+        </div>
+
+        <div id="teacherKeyContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ===== KONFIGURACJA REJESTRU I ARKUSZA GOOGLE ===== */
+    const CONFIG = {
+      pin: '7559',
+      sheetId: '1xDhFKyj0C2nHtpCRcLPbJxcUQHwDjGiJteR2as6MMjM',
+      sheetTab: 'OCENY TRANSPORT',
+      stationsTab: 'Rejestr Stanowisk',
+      webappUrl: 'https://script.google.com/macros/s/AKfycbx-Spf3OYeqFux0bnPxPwcakwJPpAa6_iPeLS4AJWusTEZrIyVHZUjQwg3tlC_A0g4S/exec',
+      generatorUrl: 'https://logistykarobertc-byte.github.io/rob-log-kalkulator/CMR.html',
+      storageKey: 'rejestr_stanowisk_1_18_v1',
+      pinStorageKey: 'rejestr_stanowisk_pin_unlocked_v1',
+      zoomStorageKey: 'rejestr_stanowisk_zoom_v1'
+    };
+
+    /* ===== PEŁNE DANE 18 STANOWISK (ODDRĘBNY NADAWCA/ZAŁADUNEK ORAZ ODBIORCA/DOSTAWA + PEŁNE DANE ŁADUNKU) ===== */
+    const STATIONS_DATA = [
+      {
+        station: 1,
+        docType: 'Krajowy list przewozowy',
+        currency: 'PLN',
+        ratePerKm: 5.80,
+        sender: 'Kujawski Młyn Sp. z o.o., ul. Młyńska 14, 87-100 Toruń, NIP: 879-123-45-67',
+        loadingPlace: 'Młyn główny w Toruniu — Rampa załadunkowa nr 2 (Kod: TRN-R2), ul. Młyńska 14, 87-100 Toruń',
+        receiver: 'Piekarnia „Złoty Kłos” Jan Kowalski (siedziba: ul. Piekarska 8, 80-231 Gdańsk, NIP: 583-210-98-76)',
+        deliveryPlace: 'Punkt odbioru mąki w Bydgoszczy — Magazyn A (Kod: BDG-MA), ul. Przemysłowa 19, 85-758 Bydgoszcz',
+        differenceNote: 'Odbiorca ma siedzibę w Gdańsku, a miejscem dostawy jest punkt w Bydgoszczy. Porównaj dystans, czas przejazdu oraz ograniczenia drogowe między wariantami tras.',
+        cargo: 'Mąka pszenna typ 500 w workach po 25 kg na 12 europaletach (1,20 m × 0,80 m), po 36 worków na palecie. Masa własna 1 pustej europalety: 25 kg. Wysokość ładunku: 1,40 m.',
+        cargoSpecs: {
+          carrierType: 'Europaleta EPAL (1,20 × 0,80 m)',
+          carriersCount: 12,
+          unitsPerCarrier: 36,
+          unitNetMassKg: 25,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 25,
+          lengthM: 1.20,
+          widthM: 0.80,
+          heightM: 1.40
+        },
+        expectedMassKg: 12 * (36 * 25 + 25),
+        expectedVolumeM3: round2(12 * 1.20 * 0.80 * 1.40),
+        nodes: [
+          { label: 'Załadunek: Toruń', x: 340, y: 118, kind: 'origin' },
+          { label: 'Dostawa: Bydgoszcz', x: 255, y: 126, kind: 'dest' },
+          { label: 'Węzeł S10', x: 298, y: 156, kind: 'via' },
+          { label: 'Wariant północny', x: 295, y: 86, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — S10 / DK10 (przez Solc Kujawski)', km: 52, time: '55 min', toll: 'Brak opłat dodatkowych • Pełna nośność osi', best: true, path: 'M 340 118 Q 298 156 255 126' },
+          { id: 'r2', name: 'Trasa B — Objazd północny (przez Chełmno / Unisław)', km: 64, time: '75 min', toll: 'Dłuższy dystans o 12 km • Więcej skrzyżowań', best: false, path: 'M 340 118 Q 295 86 255 126' },
+          { id: 'r3', name: 'Trasa C — Droga z ograniczeniem tonażu', km: 46, time: '65 min', toll: 'Ograniczenie tonażowe na moście / zakaz > 12 t', best: false, path: 'M 340 118 L 255 126' }
+        ]
+      },
+      {
+        station: 2,
+        docType: 'List przewozowy CMR',
+        currency: 'EUR',
+        ratePerKm: 1.20,
+        sender: 'Pomorska Fabryka Mebli S.A. (siedziba: ul. Przemysłowa 21, 76-200 Słupsk, VAT: PL8390001122)',
+        loadingPlace: 'Hala produkcyjna i rampa eksportowa w Lęborku (Kod: LEB-EXP3), ul. Fabryczna 22, 84-300 Lębork',
+        receiver: 'Möbel Nord GmbH, Hafenstraße 19, 23568 Lübeck, Niemcy, VAT: DE123456789',
+        deliveryPlace: 'Centrum logistyczne Möbel Nord — Rampa 7 (Kod: LBC-CL7), Hafenstraße 19, 23568 Lübeck (Niemcy)',
+        differenceNote: 'Nadawca ma siedzibę w Słupsku, lecz załadunek odbywa się w Lęborku. Oceń długość trasy, czas jazdy i utrudnienia na poszczególnych wariantach.',
+        cargo: 'Komody w kartonach: 6 palet przemysłowych (1,20 m × 1,00 m), po 4 kartony (komody) na palecie (łącznie 24 szt.). Masa 1 komody w kartonie: 38 kg, masa własna 1 pustej palety: 30 kg. Wysokość ładunku: 1,10 m.',
+        cargoSpecs: {
+          carrierType: 'Paleta przemysłowa (1,20 × 1,00 m)',
+          carriersCount: 6,
+          unitsPerCarrier: 4,
+          unitNetMassKg: 38,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 30,
+          lengthM: 1.20,
+          widthM: 1.00,
+          heightM: 1.10
+        },
+        expectedMassKg: 24 * 38 + 6 * 30,
+        expectedVolumeM3: round2(6 * 1.20 * 1.00 * 1.10),
+        nodes: [
+          { label: 'Załadunek: Lębork', x: 425, y: 72, kind: 'origin' },
+          { label: 'Dostawa: Lübeck', x: 135, y: 175, kind: 'dest' },
+          { label: 'Korytarz S6 / A11', x: 280, y: 112, kind: 'via' },
+          { label: 'Objazd południowy', x: 275, y: 168, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz ekspresowy S6 / A11 / A20', km: 430, time: '5h 10m', toll: 'Trasa ekspresowa / autostradowa • Płynny ruch', best: true, path: 'M 425 72 Q 280 112 135 175' },
+          { id: 'r2', name: 'Trasa B — Południowy objazd (dłuższy o 48 km)', km: 478, time: '6h 00m', toll: 'Większy dystans (+48 km) i dłuższy czas przejazdu', best: false, path: 'M 425 72 Q 275 168 135 175' },
+          { id: 'r3', name: 'Trasa C — Skrót z objazdem niskiego wiaduktu', km: 412, time: '5h 35m', toll: 'Ograniczenie wysokości na odcinku lokalnym', best: false, path: 'M 425 72 L 135 175' }
+        ]
+      },
+      {
+        station: 3,
+        docType: 'Krajowy list przewozowy',
+        currency: 'PLN',
+        ratePerKm: 5.80,
+        sender: 'Wielkopolskie Zakłady Drobiarskie Sp. z o.o., ul. Rolna 9, 63-400 Ostrów Wielkopolski, NIP: 622-334-45-56',
+        loadingPlace: 'Chłodnia zakładowa Ostrów Wlkp. — Dok chłodniczy 1 (Kod: OST-CH1), ul. Rolna 9, 63-400 Ostrów Wlkp.',
+        receiver: 'Hurtownia Spożywcza „Smakosz” Sp. z o.o. (siedziba: ul. Targowa 17, 50-106 Wrocław, NIP: 897-665-54-43)',
+        deliveryPlace: 'Chłodnia regionalna „Smakosz” — Komora 4 (Kod: KAL-CH4), ul. Magazynowa 12, 62-800 Kalisz',
+        differenceNote: 'Odbiorca jest z Wrocławia, a dostawa trafia do chłodni w Kaliszu. Porównaj dystans, czas przejazdu oraz nośność dróg.',
+        cargo: 'Skrzynki z filetem drobiowym na 16 europaletach (1,20 m × 0,80 m), po 20 skrzynek na palecie. Masa 1 skrzynki: 12 kg, masa własna 1 pustej europalety: 25 kg. Wysokość ładunku: 1,25 m.',
+        cargoSpecs: {
+          carrierType: 'Europaleta EPAL (1,20 × 0,80 m)',
+          carriersCount: 16,
+          unitsPerCarrier: 20,
+          unitNetMassKg: 12,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 25,
+          lengthM: 1.20,
+          widthM: 0.80,
+          heightM: 1.25
+        },
+        expectedMassKg: 16 * (20 * 12 + 25),
+        expectedVolumeM3: round2(16 * 1.20 * 0.80 * 1.25),
+        nodes: [
+          { label: 'Załadunek: Ostrów Wlkp.', x: 350, y: 175, kind: 'origin' },
+          { label: 'Dostawa: Kalisz', x: 305, y: 138, kind: 'dest' },
+          { label: 'Trasa DK25 / S11', x: 328, y: 154, kind: 'via' },
+          { label: 'Objazd wschodni', x: 365, y: 142, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — DK25 / S11 (bezpośredni korytarz)', km: 34, time: '40 min', toll: 'Brak ograniczeń tonażowych • Szybki dojazd chłodni', best: true, path: 'M 350 175 Q 328 154 305 138' },
+          { id: 'r2', name: 'Trasa B — Objazd wschodni (dłuższy o 12 km)', km: 46, time: '58 min', toll: 'Dłuższy o 12 km i wolniejszy', best: false, path: 'M 350 175 Q 365 142 305 138' },
+          { id: 'r3', name: 'Trasa C — Droga lokalna o niskiej nośności', km: 29, time: '45 min', toll: 'Ograniczenie nośności dróg lokalnych', best: false, path: 'M 350 175 L 305 138' }
+        ]
+      },
+      {
+        station: 4,
+        docType: 'List przewozowy CMR',
+        currency: 'EUR',
+        ratePerKm: 1.20,
+        sender: 'Dolnośląska Huta Szkła Sp. z o.o. (siedziba: ul. Hutnicza 31, 59-700 Bolesławiec, VAT: PL6120011223)',
+        loadingPlace: 'Terminal paletowy w Legnicy — Sektor B (Kod: LEG-TB), ul. Spedycyjna 6, 59-220 Legnica',
+        receiver: 'Verpackung & Glas AG, Industriestraße 44, 02828 Görlitz, Niemcy, VAT: DE987654321',
+        deliveryPlace: 'Magazyn rozładunkowy nr 2 (Kod: GRZ-M2), Industriestraße 44, 02828 Görlitz',
+        differenceNote: 'Nadawca pochodzi z Bolesławca, a załadunek odbywa się w Legnicy. Porównaj warianty pod kątem dystansu i jakości nawierzchni dla szkła.',
+        cargo: 'Butelki szklane w zgrzewkach na 10 europaletach (1,20 m × 0,80 m), po 60 zgrzewek na palecie. Masa 1 zgrzewki: 4,5 kg, masa własna 1 pustej europalety: 25 kg. Wysokość ładunku: 1,60 m.',
+        cargoSpecs: {
+          carrierType: 'Europaleta EPAL (1,20 × 0,80 m)',
+          carriersCount: 10,
+          unitsPerCarrier: 60,
+          unitNetMassKg: 4.5,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 25,
+          lengthM: 1.20,
+          widthM: 0.80,
+          heightM: 1.60
+        },
+        expectedMassKg: 10 * (60 * 4.5 + 25),
+        expectedVolumeM3: round2(10 * 1.20 * 0.80 * 1.60),
+        nodes: [
+          { label: 'Załadunek: Legnica', x: 325, y: 178, kind: 'origin' },
+          { label: 'Dostawa: Görlitz', x: 230, y: 192, kind: 'dest' },
+          { label: 'Autostrada A4', x: 278, y: 174, kind: 'via' },
+          { label: 'Trasa południowa', x: 278, y: 215, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Autostrada A4 (korytarz zachodni)', km: 88, time: '1h 05m', toll: 'Równa nawierzchnia autostradowa', best: true, path: 'M 325 178 Q 278 174 230 192' },
+          { id: 'r2', name: 'Trasa B — Południowa droga regionalna (+14 km)', km: 102, time: '1h 30m', toll: 'Więcej zakrętów i dłuższy czas przejazdu', best: false, path: 'M 325 178 Q 278 215 230 192' },
+          { id: 'r3', name: 'Trasa C — Skrót przez strefę remontową', km: 79, time: '1h 25m', toll: 'Zwężenia jezdni i prace drogowe', best: false, path: 'M 325 178 L 230 192' }
+        ]
+      },
+      {
+        station: 5,
+        docType: 'Krajowy list przewozowy',
+        currency: 'PLN',
+        ratePerKm: 5.80,
+        sender: 'Mazowiecka Drukarnia Offsetowa Sp. z o.o., ul. Drukarska 12, 05-800 Pruszków, NIP: 534-778-89-90',
+        loadingPlace: 'Drukarnia Pruszków — Rampa wydań 5 (Kod: PRU-R5), ul. Drukarska 12, 05-800 Pruszków',
+        receiver: 'Księgarnia „Czytelnik” Anna Zielińska (siedziba: ul. Krakowskie Przedmieście 29, 20-002 Lublin, NIP: 712-990-11-22)',
+        deliveryPlace: 'Magazyn filii „Czytelnik” w Radomiu (Kod: RDM-FL1), ul. Fabryczna 18, 26-600 Radom',
+        differenceNote: 'Odbiorca jest z Lublina, a miejscem dostawy jest filia w Radomiu. Oceń warianty na mapie.',
+        cargo: 'Kartony z książkami na 8 europaletach (1,20 m × 0,80 m), po 15 kartonów na palecie. Masa 1 kartonu: 18 kg, masa własna 1 pustej europalety: 25 kg. Wysokość ładunku: 1,35 m.',
+        cargoSpecs: {
+          carrierType: 'Europaleta EPAL (1,20 × 0,80 m)',
+          carriersCount: 8,
+          unitsPerCarrier: 15,
+          unitNetMassKg: 18,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 25,
+          lengthM: 1.20,
+          widthM: 0.80,
+          heightM: 1.35
+        },
+        expectedMassKg: 8 * (15 * 18 + 25),
+        expectedVolumeM3: round2(8 * 1.20 * 0.80 * 1.35),
+        nodes: [
+          { label: 'Załadunek: Pruszków', x: 410, y: 145, kind: 'origin' },
+          { label: 'Dostawa: Radom', x: 415, y: 205, kind: 'dest' },
+          { label: 'Droga ekspresowa S7', x: 406, y: 175, kind: 'via' },
+          { label: 'Objazd wschodni', x: 448, y: 178, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Droga ekspresowa S7', km: 105, time: '1h 20m', toll: 'Szybki przejazd dwujezdniowy', best: true, path: 'M 410 145 Q 406 175 415 205' },
+          { id: 'r2', name: 'Trasa B — Objazd wschodni (+19 km)', km: 124, time: '1h 50m', toll: 'Dłuższy dystans o 19 km', best: false, path: 'M 410 145 Q 448 178 415 205' },
+          { id: 'r3', name: 'Trasa C — Odcinek z zakazem wjazdu', km: 94, time: '1h 35m', toll: 'Ograniczenie ruchu ciężarowego', best: false, path: 'M 410 145 L 415 205' }
+        ]
+      },
+      {
+        station: 6,
+        docType: 'List przewozowy CMR',
+        currency: 'EUR',
+        ratePerKm: 1.20,
+        sender: 'Śląska Fabryka Kabli S.A. (siedziba: ul. Kablowa 7, 41-200 Sosnowiec, VAT: PL6440055667)',
+        loadingPlace: 'Magazyn bębnów kablowych w Jaworznie (Kod: JAW-MB2), ul. Energetyków 11, 43-600 Jaworzno',
+        receiver: 'Elektro-Kabel s.r.o., Tovární 18, 709 00 Ostrava, Czechy, VAT: CZ12345678',
+        deliveryPlace: 'Plac przeładunkowy Elektro-Kabel (Kod: OST-PP1), Tovární 18, 709 00 Ostrava (Czechy)',
+        differenceNote: 'Nadawca ma siedzibę w Sosnowcu, a załadunek odbywa się w Jaworznie. Porównaj 3 trasy na mapie.',
+        cargo: 'Bębny kablowe na 6 paletach przemysłowych (1,20 m × 1,00 m), po 2 bębny na palecie. Masa 1 bębna: 145 kg, masa własna 1 pustej palety: 30 kg. Wysokość ładunku: 1,20 m.',
+        cargoSpecs: {
+          carrierType: 'Paleta przemysłowa (1,20 × 1,00 m)',
+          carriersCount: 6,
+          unitsPerCarrier: 2,
+          unitNetMassKg: 145,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 30,
+          lengthM: 1.20,
+          widthM: 1.00,
+          heightM: 1.20
+        },
+        expectedMassKg: 6 * (2 * 145 + 30),
+        expectedVolumeM3: round2(6 * 1.20 * 1.00 * 1.20),
+        nodes: [
+          { label: 'Załadunek: Jaworzno', x: 355, y: 215, kind: 'origin' },
+          { label: 'Dostawa: Ostrava', x: 298, y: 252, kind: 'dest' },
+          { label: 'Korytarz S1 / D1', x: 328, y: 228, kind: 'via' },
+          { label: 'Wariant przez Żory', x: 320, y: 260, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz S1 / D1', km: 118, time: '1h 35m', toll: 'Stabilny korytarz dla ciężkich ładunków', best: true, path: 'M 355 215 Q 328 228 298 252' },
+          { id: 'r2', name: 'Trasa B — Wariant przez Żory (+18 km)', km: 136, time: '2h 00m', toll: 'Dłuższy o 18 km', best: false, path: 'M 355 215 Q 320 260 298 252' },
+          { id: 'r3', name: 'Trasa C — Odcinek ze stromymi zjazdami', km: 110, time: '1h 50m', toll: 'Strome nachylenia przy ciężkim ładunku', best: false, path: 'M 355 215 L 298 252' }
+        ]
+      },
+      {
+        station: 7,
+        docType: 'Krajowy list przewozowy',
+        currency: 'PLN',
+        ratePerKm: 5.80,
+        sender: 'Małopolska Spółdzielnia Mleczarska, ul. Mleczna 4, 34-400 Nowy Targ, NIP: 735-112-23-34',
+        loadingPlace: 'Zakład mleczarski Nowy Targ — Rampa mleczna (Kod: NWT-RM1), ul. Mleczna 4, 34-400 Nowy Targ',
+        receiver: 'Delikatesy „Smaczek” Sp. z o.o. (siedziba: ul. Dietla 52, 31-039 Kraków, NIP: 676-443-32-21)',
+        deliveryPlace: 'Baza dystrybucyjna „Smaczek” w Tarnowie (Kod: TRN-BD3), ul. Krakowska 45, 33-100 Tarnów',
+        differenceNote: 'Odbiorca jest w Krakowie, a miejscem dostawy jest baza w Tarnowie. Uwaga na masę zgrzewki (12 szt. × 1 kg mleka + 0,3 kg opakowania zgrzewki).',
+        cargo: 'Zgrzewki z mlekiem UHT (12 × 1 l) na 14 europaletach (1,20 m × 0,80 m), po 50 zgrzewek na palecie. Masa netto mleka w 1 zgrzewce: 12 kg, masa opakowania 1 zgrzewki: 0,3 kg (razem 12,3 kg/zgrzewkę). Masa własna 1 pustej europalety: 25 kg. Wysokość ładunku: 1,50 m.',
+        cargoSpecs: {
+          carrierType: 'Europaleta EPAL (1,20 × 0,80 m)',
+          carriersCount: 14,
+          unitsPerCarrier: 50,
+          unitNetMassKg: 12,
+          packagingAddMassKg: 0.3,
+          carrierEmptyMassKg: 25,
+          lengthM: 1.20,
+          widthM: 0.80,
+          heightM: 1.50
+        },
+        expectedMassKg: round2(14 * (50 * 12.3 + 25)),
+        expectedVolumeM3: round2(14 * 1.20 * 0.80 * 1.50),
+        nodes: [
+          { label: 'Załadunek: Nowy Targ', x: 375, y: 255, kind: 'origin' },
+          { label: 'Dostawa: Tarnów', x: 432, y: 235, kind: 'dest' },
+          { label: 'Korytarz DK47 / DK75 / A4', x: 405, y: 238, kind: 'via' },
+          { label: 'Wariant przez Nowy Sącz', x: 412, y: 264, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz DK47 / DK75 / A4', km: 112, time: '1h 45m', toll: 'Najbardziej płynny przejazd dla nabiału', best: true, path: 'M 375 255 Q 405 238 432 235' },
+          { id: 'r2', name: 'Trasa B — Wariant przez Nowy Sącz (+17 km)', km: 129, time: '2h 15m', toll: 'Dłuższy o 17 km i więcej podjazdów', best: false, path: 'M 375 255 Q 412 264 432 235' },
+          { id: 'r3', name: 'Trasa C — Droga z ograniczeniem wysokości', km: 99, time: '2h 00m', toll: 'Ograniczenie wysokości na odcinku', best: false, path: 'M 375 255 L 432 235' }
+        ]
+      },
+      {
+        station: 8,
+        docType: 'List przewozowy CMR',
+        currency: 'EUR',
+        ratePerKm: 1.20,
+        sender: 'Lubuskie Zakłady Ceramiczne Sp. z o.o. (siedziba: ul. Ceramiczna 19, 68-200 Żary, VAT: PL9280099887)',
+        loadingPlace: 'Magazyn wyrobów gotowych w Zielonej Górze (Kod: ZG-MW1), ul. Ceramiczna 30, 65-001 Zielona Góra',
+        receiver: 'Baustoffe Ost GmbH, Berliner Straße 53, 15230 Frankfurt (Oder), Niemcy, VAT: DE234567890',
+        deliveryPlace: 'Plac budowlany Baustoffe Ost (Kod: FFO-PB2), Berliner Straße 53, 15230 Frankfurt (Oder)',
+        differenceNote: 'Nadawca ma siedzibę w Żarach, a załadunek realizowany jest w Zielonej Górze. Wybierz trasę samodzielnie.',
+        cargo: 'Płytki gresowe w paczkach na 18 europaletach (1,20 m × 0,80 m), po 40 paczek na palecie. Masa 1 paczki: 22 kg, masa własna 1 pustej europalety: 25 kg. Wysokość ładunku: 1,00 m.',
+        cargoSpecs: {
+          carrierType: 'Europaleta EPAL (1,20 × 0,80 m)',
+          carriersCount: 18,
+          unitsPerCarrier: 40,
+          unitNetMassKg: 22,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 25,
+          lengthM: 1.20,
+          widthM: 0.80,
+          heightM: 1.00
+        },
+        expectedMassKg: 18 * (40 * 22 + 25),
+        expectedVolumeM3: round2(18 * 1.20 * 0.80 * 1.00),
+        nodes: [
+          { label: 'Załadunek: Zielona Góra', x: 225, y: 150, kind: 'origin' },
+          { label: 'Dostawa: Frankfurt (Oder)', x: 155, y: 145, kind: 'dest' },
+          { label: 'Trasa S3 / A2', x: 190, y: 136, kind: 'via' },
+          { label: 'Przez Krosno Odrzańskie', x: 188, y: 164, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz S3 / A2', km: 96, time: '1h 15m', toll: 'Bezpieczna trasa dla ciężkiego ładunku', best: true, path: 'M 225 150 Q 190 136 155 145' },
+          { id: 'r2', name: 'Trasa B — Przez Krosno Odrzańskie (+15 km)', km: 111, time: '1h 35m', toll: 'Dłuższy o 15 km', best: false, path: 'M 225 150 Q 188 164 155 145' },
+          { id: 'r3', name: 'Trasa C — Skrót z ograniczeniem tonażu', km: 87, time: '1h 25m', toll: 'Ograniczenie tonażowe na przeprawie', best: false, path: 'M 225 150 L 155 145' }
+        ]
+      },
+      {
+        station: 9,
+        docType: 'Krajowy list przewozowy',
+        currency: 'PLN',
+        ratePerKm: 5.80,
+        sender: 'Warmińsko-Mazurska Fabryka Okien Sp. z o.o., ul. Fabryczna 25, 10-417 Olsztyn, NIP: 739-556-67-78',
+        loadingPlace: 'Hala załadunkowa Olsztyn — Sektor okien (Kod: OLS-SO2), ul. Fabryczna 25, 10-417 Olsztyn',
+        receiver: 'Bud-Dom Hurtownia Materiałów Budowlanych Sp. z o.o. (siedziba: ul. Legionowa 16, 15-281 Białystok, NIP: 542-887-76-65)',
+        deliveryPlace: 'Oddział hurtowni Bud-Dom w Ełku (Kod: ELK-OD1), ul. Przemysłowa 7, 19-300 Ełk',
+        differenceNote: 'Odbiorca jest w Białymstoku, a miejsce dostawy to oddział w Ełku. Ładunek znajduje się na stojakach transportowych.',
+        cargo: 'Okna PCV na 5 stojakach transportowych (podstawa 1,50 m × 1,00 m, wysokość ładunku 1,80 m). Na każdym stojaku 6 okien po 34 kg. Masa własna 1 pustego stojaka: 65 kg.',
+        cargoSpecs: {
+          carrierType: 'Stojak transportowy (1,50 × 1,00 m)',
+          carriersCount: 5,
+          unitsPerCarrier: 6,
+          unitNetMassKg: 34,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 65,
+          lengthM: 1.50,
+          widthM: 1.00,
+          heightM: 1.80
+        },
+        expectedMassKg: 5 * (6 * 34 + 65),
+        expectedVolumeM3: round2(5 * 1.50 * 1.00 * 1.80),
+        nodes: [
+          { label: 'Załadunek: Olsztyn', x: 380, y: 82, kind: 'origin' },
+          { label: 'Dostawa: Ełk', x: 460, y: 88, kind: 'dest' },
+          { label: 'Korytarz DK16 / S16', x: 420, y: 74, kind: 'via' },
+          { label: 'Południowy przez Pisz', x: 422, y: 104, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz DK16 / S16', km: 138, time: '1h 55m', toll: 'Stabilny przejazd dla stojaków z oknami', best: true, path: 'M 380 82 Q 420 74 460 88' },
+          { id: 'r2', name: 'Trasa B — Południowy objazd (+18 km)', km: 156, time: '2h 20m', toll: 'Dłuższy dystans o 18 km', best: false, path: 'M 380 82 Q 422 104 460 88' },
+          { id: 'r3', name: 'Trasa C — Odcinek leśny o wąskim profilu', km: 125, time: '2h 05m', toll: 'Wąski profil jezdni', best: false, path: 'M 380 82 L 460 88' }
+        ]
+      },
+      {
+        station: 10,
+        docType: 'List przewozowy CMR',
+        currency: 'EUR',
+        ratePerKm: 1.20,
+        sender: 'Podkarpacka Wytwórnia Soków Sp. z o.o. (siedziba: ul. Sadownicza 11, 39-200 Dębica, VAT: PL8720044332)',
+        loadingPlace: 'Tłocznia i magazyn wysyłkowy w Rzeszowie (Kod: RZE-MW4), ul. Ciepłownicza 14, 35-310 Rzeszów',
+        receiver: 'Fruit & Juice s.r.o., Hlavná 84, 080 01 Prešov, Słowacja, VAT: SK2023456789',
+        deliveryPlace: 'Magazyn odbiorczy Fruit & Juice (Kod: PRV-MG1), Hlavná 84, 080 01 Prešov (Słowacja)',
+        differenceNote: 'Nadawca pochodzi z Dębicy, a załadunek odbywa się w Rzeszowie. Oceń warianty tras na mapie.',
+        cargo: 'Kartony z sokiem jabłkowym na 12 europaletach (1,20 m × 0,80 m), po 45 kartonów na palecie. Masa 1 kartonu: 14 kg, masa własna 1 pustej europalety: 25 kg. Wysokość ładunku: 1,45 m.',
+        cargoSpecs: {
+          carrierType: 'Europaleta EPAL (1,20 × 0,80 m)',
+          carriersCount: 12,
+          unitsPerCarrier: 45,
+          unitNetMassKg: 14,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 25,
+          lengthM: 1.20,
+          widthM: 0.80,
+          heightM: 1.45
+        },
+        expectedMassKg: 12 * (45 * 14 + 25),
+        expectedVolumeM3: round2(12 * 1.20 * 0.80 * 1.45),
+        nodes: [
+          { label: 'Załadunek: Rzeszów', x: 452, y: 235, kind: 'origin' },
+          { label: 'Dostawa: Prešov', x: 446, y: 274, kind: 'dest' },
+          { label: 'Korytarz S19 / E371', x: 447, y: 254, kind: 'via' },
+          { label: 'Wariant wschodni', x: 474, y: 258, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz S19 / E371', km: 126, time: '1h 50m', toll: 'Bezpośredni korytarz międzynarodowy', best: true, path: 'M 452 235 Q 447 254 446 274' },
+          { id: 'r2', name: 'Trasa B — Wariant wschodni (+22 km)', km: 148, time: '2h 20m', toll: 'Dłuższy o 22 km', best: false, path: 'M 452 235 Q 474 258 446 274' },
+          { id: 'r3', name: 'Trasa C — Przełęcz z ograniczeniami', km: 115, time: '2h 05m', toll: 'Ograniczenia drogowe na odcinku', best: false, path: 'M 452 235 L 446 274' }
+        ]
+      },
+      {
+        station: 11,
+        docType: 'Krajowy list przewozowy',
+        currency: 'PLN',
+        ratePerKm: 5.80,
+        sender: 'Opolska Fabryka Cukierków Sp. z o.o., ul. Słodka 6, 45-001 Opole, NIP: 754-223-34-45',
+        loadingPlace: 'Magazyn wysyłkowy Opole — Rampa 3 (Kod: OPL-R3), ul. Słodka 6, 45-001 Opole',
+        receiver: 'Sieć Sklepów „Kubuś” Sp. z o.o. (siedziba: ul. Piotrkowska 110, 90-006 Łódź, NIP: 725-667-78-89)',
+        deliveryPlace: 'Punkt dystrybucyjny „Kubuś” w Częstochowie (Kod: CZE-PD2), ul. Częstochowska 31, 42-200 Częstochowa',
+        differenceNote: 'Odbiorca ma siedzibę w Łodzi, a dostawa realizowana jest do Częstochowy.',
+        cargo: 'Kartony ze słodyczami na 9 europaletach (1,20 m × 0,80 m), po 30 kartonów na palecie. Masa 1 kartonu: 9 kg, masa własna 1 pustej europalety: 25 kg. Wysokość ładunku: 1,30 m.',
+        cargoSpecs: {
+          carrierType: 'Europaleta EPAL (1,20 × 0,80 m)',
+          carriersCount: 9,
+          unitsPerCarrier: 30,
+          unitNetMassKg: 9,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 25,
+          lengthM: 1.20,
+          widthM: 0.80,
+          heightM: 1.30
+        },
+        expectedMassKg: 9 * (30 * 9 + 25),
+        expectedVolumeM3: round2(9 * 1.20 * 0.80 * 1.30),
+        nodes: [
+          { label: 'Załadunek: Opole', x: 320, y: 205, kind: 'origin' },
+          { label: 'Dostawa: Częstochowa', x: 370, y: 196, kind: 'dest' },
+          { label: 'Korytarz DK46 / A1', x: 345, y: 190, kind: 'via' },
+          { label: 'Wariant południowy', x: 346, y: 214, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz DK46 / A1', km: 92, time: '1h 15m', toll: 'Sprawny dojazd do Częstochowy', best: true, path: 'M 320 205 Q 345 190 370 196' },
+          { id: 'r2', name: 'Trasa B — Wariant południowy (+16 km)', km: 108, time: '1h 35m', toll: 'Dłuższy o 16 km', best: false, path: 'M 320 205 Q 346 214 370 196' },
+          { id: 'r3', name: 'Trasa C — Przejazd przez zatłoczone centrum', km: 84, time: '1h 30m', toll: 'Zatory miejskie', best: false, path: 'M 320 205 L 370 196' }
+        ]
+      },
+      {
+        station: 12,
+        docType: 'List przewozowy CMR',
+        currency: 'EUR',
+        ratePerKm: 1.20,
+        sender: 'Zachodniopomorskie Zakłady Przetwórstwa Rybnego Sp. z o.o. (siedziba: ul. Rybacka 2, 72-600 Świnoujście, VAT: PL8550077665)',
+        loadingPlace: 'Chłodnia portowa w Szczecinie (Kod: SZZ-CP6), ul. Gdańska 15, 70-661 Szczecin',
+        receiver: 'Fischhandel Ostsee GmbH, Strandstraße 27, 17489 Greifswald, Niemcy, VAT: DE345678901',
+        deliveryPlace: 'Magazyn chłodniczy Greifswald (Kod: GFW-MC1), Strandstraße 27, 17489 Greifswald',
+        differenceNote: 'Nadawca ma siedzibę w Świnoujściu, a załadunek odbywa się w Szczecinie.',
+        cargo: 'Skrzynki z konserwami rybnymi na 11 europaletach (1,20 m × 0,80 m), po 32 skrzynki na palecie. Masa 1 skrzynki: 15 kg, masa własna 1 pustej europalety: 25 kg. Wysokość ładunku: 1,20 m.',
+        cargoSpecs: {
+          carrierType: 'Europaleta EPAL (1,20 × 0,80 m)',
+          carriersCount: 11,
+          unitsPerCarrier: 32,
+          unitNetMassKg: 15,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 25,
+          lengthM: 1.20,
+          widthM: 0.80,
+          heightM: 1.20
+        },
+        expectedMassKg: 11 * (32 * 15 + 25),
+        expectedVolumeM3: round2(11 * 1.20 * 0.80 * 1.20),
+        nodes: [
+          { label: 'Załadunek: Szczecin', x: 175, y: 98, kind: 'origin' },
+          { label: 'Dostawa: Greifswald', x: 128, y: 82, kind: 'dest' },
+          { label: 'Korytarz A11 / B109', x: 150, y: 84, kind: 'via' },
+          { label: 'Objazd północny', x: 152, y: 108, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz A11 / B109', km: 114, time: '1h 30m', toll: 'Szybka trasa przygraniczna', best: true, path: 'M 175 98 Q 150 84 128 82' },
+          { id: 'r2', name: 'Trasa B — Objazd północny (+17 km)', km: 131, time: '1h 55m', toll: 'Dłuższy o 17 km', best: false, path: 'M 175 98 Q 152 108 128 82' },
+          { id: 'r3', name: 'Trasa C — Przejazd z ograniczeniem masy', km: 102, time: '1h 40m', toll: 'Ograniczenia na odcinku', best: false, path: 'M 175 98 L 128 82' }
+        ]
+      },
+      {
+        station: 13,
+        docType: 'Krajowy list przewozowy',
+        currency: 'PLN',
+        ratePerKm: 5.80,
+        sender: 'Kujawsko-Pomorska Fabryka Farb i Lakierów Sp. z o.o., ul. Chemiczna 18, 85-825 Bydgoszcz, NIP: 967-334-45-56',
+        loadingPlace: 'Magazyn farb Bydgoszcz — Dok 4 (Kod: BDG-MF4), ul. Chemiczna 18, 85-825 Bydgoszcz',
+        receiver: 'Market Budowlany „Majster” Sp. z o.o. (siedziba: ul. Grunwaldzka 73, 82-300 Elbląg, NIP: 578-990-01-12)',
+        deliveryPlace: 'Skład budowlany „Majster” w Toruniu (Kod: TRN-SB1), ul. Warszawska 52, 87-100 Toruń',
+        differenceNote: 'Odbiorca jest w Elblągu, ale dostawa realizowana jest do składu w Toruniu.',
+        cargo: 'Wiadra z farbą (10 l) na 7 paletach przemysłowych (1,20 m × 1,00 m), po 24 wiadra na palecie. Masa 1 wiadra: 13 kg, masa własna 1 pustej palety: 30 kg. Wysokość ładunku: 1,15 m.',
+        cargoSpecs: {
+          carrierType: 'Paleta przemysłowa (1,20 × 1,00 m)',
+          carriersCount: 7,
+          unitsPerCarrier: 24,
+          unitNetMassKg: 13,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 30,
+          lengthM: 1.20,
+          widthM: 1.00,
+          heightM: 1.15
+        },
+        expectedMassKg: 7 * (24 * 13 + 30),
+        expectedVolumeM3: round2(7 * 1.20 * 1.00 * 1.15),
+        nodes: [
+          { label: 'Załadunek: Bydgoszcz', x: 255, y: 126, kind: 'origin' },
+          { label: 'Dostawa: Toruń', x: 340, y: 118, kind: 'dest' },
+          { label: 'Trasa S10 / DK80', x: 298, y: 112, kind: 'via' },
+          { label: 'Trasa południowa', x: 298, y: 144, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz S10 / DK80', km: 49, time: '50 min', toll: 'Krótka i bezpieczna trasa', best: true, path: 'M 255 126 Q 298 112 340 118' },
+          { id: 'r2', name: 'Trasa B — Trasa południowa (+12 km)', km: 61, time: '68 min', toll: 'Dłuższy o 12 km', best: false, path: 'M 255 126 Q 298 144 340 118' },
+          { id: 'r3', name: 'Trasa C — Droga z zakazem wjazdu', km: 43, time: '55 min', toll: 'Zakaz dla samochodów ciężarowych', best: false, path: 'M 255 126 L 340 118' }
+        ]
+      },
+      {
+        station: 14,
+        docType: 'List przewozowy CMR',
+        currency: 'EUR',
+        ratePerKm: 1.20,
+        sender: 'Łódzkie Zakłady Tekstylne Sp. z o.o. (siedziba: ul. Włókiennicza 33, 91-001 Łódź, VAT: PL7260088990)',
+        loadingPlace: 'Centrum logistyczne w Strykowie — Hala C (Kod: STR-HC3), ul. Spedycyjna 4, 95-010 Stryków',
+        receiver: 'Textil & Mode UAB, Savanorių pr. 124, 03153 Wilno, Litwa, VAT: LT123456789',
+        deliveryPlace: 'Magazyn Textil & Mode (Kod: VNO-MG2), Savanorių pr. 124, 03153 Wilno (Litwa)',
+        differenceNote: 'Nadawca pochodzi z Łodzi, a załadunek odbywa się w centrum w Strykowie.',
+        cargo: 'Bele tkanin na 15 europaletach (1,20 m × 0,80 m), po 10 beli na palecie. Masa 1 beli: 28 kg, masa własna 1 pustej europalety: 25 kg. Wysokość ładunku: 1,65 m.',
+        cargoSpecs: {
+          carrierType: 'Europaleta EPAL (1,20 × 0,80 m)',
+          carriersCount: 15,
+          unitsPerCarrier: 10,
+          unitNetMassKg: 28,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 25,
+          lengthM: 1.20,
+          widthM: 0.80,
+          heightM: 1.65
+        },
+        expectedMassKg: 15 * (10 * 28 + 25),
+        expectedVolumeM3: round2(15 * 1.20 * 0.80 * 1.65),
+        nodes: [
+          { label: 'Załadunek: Stryków', x: 370, y: 155, kind: 'origin' },
+          { label: 'Dostawa: Wilno', x: 548, y: 75, kind: 'dest' },
+          { label: 'Korytarz S8 / Via Baltica', x: 460, y: 105, kind: 'via' },
+          { label: 'Wariant wschodni', x: 468, y: 138, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz S8 / Via Baltica', km: 560, time: '6h 40m', toll: 'Optymalny korytarz międzynarodowy', best: true, path: 'M 370 155 Q 460 105 548 75' },
+          { id: 'r2', name: 'Trasa B — Wariant wschodni (+38 km)', km: 598, time: '7h 20m', toll: 'Dłuższy o 38 km', best: false, path: 'M 370 155 Q 468 138 548 75' },
+          { id: 'r3', name: 'Trasa C — Skrót przez strefę remontową', km: 535, time: '7h 05m', toll: 'Zwężenia jezdni', best: false, path: 'M 370 155 L 548 75' }
+        ]
+      },
+      {
+        station: 15,
+        docType: 'Krajowy list przewozowy',
+        currency: 'PLN',
+        ratePerKm: 5.80,
+        sender: 'Świętokrzyska Kopalnia Kruszyw Sp. z o.o., ul. Kamienna 9, 25-001 Kielce, NIP: 657-445-56-67',
+        loadingPlace: 'Kopalnia kruszyw Kielce — Stanowisko załadunku 1 (Kod: KLC-SZ1), ul. Kamienna 9, 25-001 Kielce',
+        receiver: 'Betoniarnia „Solid” Sp. z o.o. (siedziba: ul. Radomska 61, 26-600 Radom, NIP: 796-112-23-34)',
+        deliveryPlace: 'Węzeł betoniarski „Solid” w Starachowicach (Kod: STX-WB1), ul. Kielecka 28, 27-200 Starachowice',
+        differenceNote: 'Odbiorca jest w Radomiu, a dostawa trafia do węzła w Starachowicach. Ładunek stanowi 8 big-bagów.',
+        cargo: 'Big-bagi z kruszywem: 8 sztuk (podstawa 0,90 m × 0,90 m, wysokość ładunku 1,20 m). Masa 1 big-baga z kruszywem i opakowaniem: 850 kg (1 jednostka na nośniku/big-bag, masa własna nośnika wliczona w 850 kg lub 0 kg dodatku).',
+        cargoSpecs: {
+          carrierType: 'Big-bag (0,90 × 0,90 m)',
+          carriersCount: 8,
+          unitsPerCarrier: 1,
+          unitNetMassKg: 850,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 0,
+          lengthM: 0.90,
+          widthM: 0.90,
+          heightM: 1.20
+        },
+        expectedMassKg: 8 * 850,
+        expectedVolumeM3: round2(8 * 0.90 * 0.90 * 1.20),
+        nodes: [
+          { label: 'Załadunek: Kielce', x: 405, y: 205, kind: 'origin' },
+          { label: 'Dostawa: Starachowice', x: 430, y: 185, kind: 'dest' },
+          { label: 'Trasa DK42 / S74', x: 416, y: 190, kind: 'via' },
+          { label: 'Objazd południowy', x: 426, y: 212, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz DK42 / S74', km: 54, time: '55 min', toll: 'Pełna nośność dla ciężkich big-bagów', best: true, path: 'M 405 205 Q 416 190 430 185' },
+          { id: 'r2', name: 'Trasa B — Południowy objazd (+14 km)', km: 68, time: '75 min', toll: 'Dłuższy o 14 km', best: false, path: 'M 405 205 Q 426 212 430 185' },
+          { id: 'r3', name: 'Trasa C — Droga z ograniczeniem masy', km: 48, time: '65 min', toll: 'Ograniczenie masy pojazdu', best: false, path: 'M 405 205 L 430 185' }
+        ]
+      },
+      {
+        station: 16,
+        docType: 'List przewozowy CMR',
+        currency: 'EUR',
+        ratePerKm: 1.20,
+        sender: 'Podlaska Fabryka Wyrobów Gumowych Sp. z o.o. (siedziba: ul. Gumowa 14, 18-400 Łomża, VAT: PL7180022334)',
+        loadingPlace: 'Magazyn opon w Białymstoku (Kod: BIA-MO2), ul. Zwierzyniecka 22, 15-333 Białystok',
+        receiver: 'Auto-Gummi GmbH, Bahnhofstraße 9, 17268 Templin, Niemcy, VAT: DE456789012',
+        deliveryPlace: 'Centrum oponiarskie Templin (Kod: TMP-CO1), Bahnhofstraße 9, 17268 Templin',
+        differenceNote: 'Nadawca ma siedzibę w Łomży, a załadunek odbywa się w Białymstoku.',
+        cargo: 'Opony osobowe na 13 paletach przemysłowych (1,20 m × 1,00 m), po 18 opon na palecie. Masa 1 opony: 8,5 kg, masa własna 1 pustej palety: 30 kg. Wysokość ładunku: 1,70 m.',
+        cargoSpecs: {
+          carrierType: 'Paleta przemysłowa (1,20 × 1,00 m)',
+          carriersCount: 13,
+          unitsPerCarrier: 18,
+          unitNetMassKg: 8.5,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 30,
+          lengthM: 1.20,
+          widthM: 1.00,
+          heightM: 1.70
+        },
+        expectedMassKg: round2(13 * (18 * 8.5 + 30)),
+        expectedVolumeM3: round2(13 * 1.20 * 1.00 * 1.70),
+        nodes: [
+          { label: 'Załadunek: Białystok', x: 500, y: 118, kind: 'origin' },
+          { label: 'Dostawa: Templin', x: 175, y: 122, kind: 'dest' },
+          { label: 'Korytarz S8 / A2', x: 338, y: 100, kind: 'via' },
+          { label: 'Wariant północny', x: 342, y: 74, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz S8 / A2', km: 615, time: '7h 15m', toll: 'Najbardziej efektywna trasa', best: true, path: 'M 500 118 Q 338 100 175 122' },
+          { id: 'r2', name: 'Trasa B — Wariant północny (+43 km)', km: 658, time: '8h 00m', toll: 'Dłuższy o 43 km', best: false, path: 'M 500 118 Q 342 74 175 122' },
+          { id: 'r3', name: 'Trasa C — Skrót z objazdem strefy', km: 588, time: '7h 40m', toll: 'Utrudnienia i ograniczenia', best: false, path: 'M 500 118 L 175 122' }
+        ]
+      },
+      {
+        station: 17,
+        docType: 'Krajowy list przewozowy',
+        currency: 'PLN',
+        ratePerKm: 5.80,
+        sender: 'Pomorska Palarnia Kawy Sp. z o.o., ul. Kawiarniana 7, 80-001 Gdańsk, NIP: 583-556-67-78',
+        loadingPlace: 'Palarnia kawy Gdańsk-Południe (Kod: GDN-PK1), ul. Kawiarniana 7, 80-001 Gdańsk',
+        receiver: 'Sieć Kawiarni „Aromat” Sp. z o.o. (siedziba: ul. Świętojańska 48, 81-372 Gdynia, NIP: 586-778-89-90)',
+        deliveryPlace: 'Kawiarnia i magazyn „Aromat” w Gdańsku (Kod: GDN-AR2), ul. Długa 32, 80-831 Gdańsk',
+        differenceNote: 'Odbiorca jest w Gdyni, ale miejsce dostawy znajduje się w Gdańsku.',
+        cargo: 'Kartony z kawą ziarnistą na 6 europaletach (1,20 m × 0,80 m), po 35 kartonów na palecie. Masa 1 kartonu: 10 kg, masa własna 1 pustej europalety: 25 kg. Wysokość ładunku: 1,25 m.',
+        cargoSpecs: {
+          carrierType: 'Europaleta EPAL (1,20 × 0,80 m)',
+          carriersCount: 6,
+          unitsPerCarrier: 35,
+          unitNetMassKg: 10,
+          packagingAddMassKg: 0,
+          carrierEmptyMassKg: 25,
+          lengthM: 1.20,
+          widthM: 0.80,
+          heightM: 1.25
+        },
+        expectedMassKg: 6 * (35 * 10 + 25),
+        expectedVolumeM3: round2(6 * 1.20 * 0.80 * 1.25),
+        nodes: [
+          { label: 'Załadunek: Gdańsk (Południe)', x: 312, y: 54, kind: 'origin' },
+          { label: 'Dostawa: Gdańsk (Centrum)', x: 326, y: 42, kind: 'dest' },
+          { label: 'Trasa dozwolona', x: 318, y: 42, kind: 'via' },
+          { label: 'Objazd dłuższy', x: 325, y: 62, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Trasa dozwolona (bez zakazu)', km: 18, time: '30 min', toll: 'Dozwolona trasa dostawcza', best: true, path: 'M 312 54 Q 318 42 326 42' },
+          { id: 'r2', name: 'Trasa B — Objazd dłuższy (+8 km)', km: 26, time: '45 min', toll: 'Dłuższy o 8 km', best: false, path: 'M 312 54 Q 325 62 326 42' },
+          { id: 'r3', name: 'Trasa C — Strefa z zakazem wjazdu', km: 15, time: '35 min', toll: 'Zakaz wjazdu dla pojazdów dostawczych', best: false, path: 'M 312 54 L 326 42' }
+        ]
+      },
+      {
+        station: 18,
+        docType: 'List przewozowy CMR',
+        currency: 'EUR',
+        ratePerKm: 1.20,
+        sender: 'Kujawska Fabryka Napojów Gazowanych Sp. z o.o. (siedziba: ul. Źródlana 20, 87-800 Włocławek, VAT: PL8880066554)',
+        loadingPlace: 'Rozlewnia i magazyn w Toruniu (Kod: TRN-RL2), ul. Łódzka 54, 87-100 Toruń',
+        receiver: 'Getränke Center GmbH, Marktplatz 12, 01968 Senftenberg, Niemcy, VAT: DE567890123',
+        deliveryPlace: 'Magazyn napojów Senftenberg (Kod: SFB-MN1), Marktplatz 12, 01968 Senftenberg',
+        differenceNote: 'Nadawca ma siedzibę we Włocławku, a załadunek odbywa się w Toruniu.',
+        cargo: 'Zgrzewki napojów (6 × 1,5 l) na 16 europaletach (1,20 m × 0,80 m), po 48 zgrzewek na palecie. Masa netto napojów w 1 zgrzewce: 9 kg, masa opakowania 1 zgrzewki: 0,25 kg (razem 9,25 kg/zgrzewkę). Masa własna 1 pustej europalety: 25 kg. Wysokość ładunku: 1,40 m.',
+        cargoSpecs: {
+          carrierType: 'Europaleta EPAL (1,20 × 0,80 m)',
+          carriersCount: 16,
+          unitsPerCarrier: 48,
+          unitNetMassKg: 9,
+          packagingAddMassKg: 0.25,
+          carrierEmptyMassKg: 25,
+          lengthM: 1.20,
+          widthM: 0.80,
+          heightM: 1.40
+        },
+        expectedMassKg: round2(16 * (48 * 9.25 + 25)),
+        expectedVolumeM3: round2(16 * 1.20 * 0.80 * 1.40),
+        nodes: [
+          { label: 'Załadunek: Toruń', x: 340, y: 118, kind: 'origin' },
+          { label: 'Dostawa: Senftenberg', x: 145, y: 188, kind: 'dest' },
+          { label: 'Korytarz ekspresowy', x: 242, y: 142, kind: 'via' },
+          { label: 'Wariant przez Poznań', x: 235, y: 172, kind: 'via' }
+        ],
+        routes: [
+          { id: 'r1', name: 'Trasa A — Korytarz ekspresowy', km: 415, time: '4h 55m', toll: 'Stabilna trasa międzynarodowa', best: true, path: 'M 340 118 Q 242 142 145 188' },
+          { id: 'r2', name: 'Trasa B — Wariant przez Poznań (+33 km)', km: 448, time: '5h 35m', toll: 'Dłuższy o 33 km', best: false, path: 'M 340 118 Q 235 172 145 188' },
+          { id: 'r3', name: 'Trasa C — Skrót z ograniczeniami', km: 392, time: '5h 20m', toll: 'Ograniczenia tonażowe', best: false, path: 'M 340 118 L 145 188' }
+        ]
+      }
+    ];
+
+    /* ===== STAN REJESTRU STANOWISK (1–18) ===== */
+    let registryState = [];
+    let selectedStationIds = new Set();
+    let registryViewMode = 'grid';
+    let activeTaskStation = 1;
+    let activeRouteId = 'r1';
+    let pinUnlocked = false;
+    let currentZoomScale = 1.0;
+    let mapZoom = 1.0;
+    let mapPanX = 0;
+    let mapPanY = 0;
+    let isPanning = false;
+    let panOriginX = 0;
+    let panOriginY = 0;
+
+    function round2(num) {
+      return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+    }
+
+    function parseNum(val) {
+      if (val === null || val === undefined) return NaN;
+      return parseFloat(String(val).trim().replace(/\s+/g, '').replace(',', '.'));
+    }
+
+    function fmtNum(num, decimals = 2) {
+      return Number(num).toLocaleString('pl-PL', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getCurrencySymbol(curr) {
+      return curr === 'EUR' ? 'EUR' : 'zł';
+    }
+
+    /* ===== POWIĘKSZANIE WIDOKU STRONY (0.8 DO 1.8) ===== */
+    function applyZoomScale(scale) {
+      currentZoomScale = Math.min(1.8, Math.max(0.8, Math.round(scale * 10) / 10));
+      document.documentElement.style.setProperty('--zoom-scale', String(currentZoomScale));
+      const lbl = document.getElementById('zoomValueLabel');
+      if (lbl) lbl.textContent = `${Math.round(currentZoomScale * 100)}%`;
+      try {
+        localStorage.setItem(CONFIG.zoomStorageKey, String(currentZoomScale));
+      } catch (_) {}
+    }
+
+    function changeZoom(delta) {
+      applyZoomScale(currentZoomScale + delta);
+    }
+
+    function resetZoom() {
+      applyZoomScale(1.0);
+    }
+
+    /* ===== INICJALIZACJA I PAMIĘĆ LOCALSTORAGE ===== */
+    function createDefaultRegistry() {
+      return STATIONS_DATA.map(d => ({
+        station: d.station,
+        status: 'WOLNE',
+        student: '',
+        note: '',
+        score: '0/40 pkt',
+        updatedAt: new Date().toLocaleString('pl-PL')
+      }));
+    }
+
+    function loadRegistryFromStorage() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 18) {
+            registryState = parsed.map((item, idx) => ({
+              station: idx + 1,
+              status: item.status === 'ZAJĘTE' ? 'ZAJĘTE' : 'WOLNE',
+              student: String(item.student || ''),
+              note: String(item.note || ''),
+              score: String(item.score || '0/40 pkt'),
+              updatedAt: String(item.updatedAt || '')
+            }));
+            return;
+          }
+        }
+      } catch (_) {}
+      registryState = createDefaultRegistry();
+    }
+
+    function saveRegistryToStorage() {
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(registryState));
+      } catch (_) {}
+    }
+
+    function loadPinState() {
+      try {
+        pinUnlocked = localStorage.getItem(CONFIG.pinStorageKey) === '1';
+      } catch (_) {
+        pinUnlocked = false;
+      }
+      updatePinBadge();
+    }
+
+    function savePinState() {
+      try {
+        localStorage.setItem(CONFIG.pinStorageKey, pinUnlocked ? '1' : '0');
+      } catch (_) {}
+      updatePinBadge();
+    }
+
+    function updatePinBadge() {
+      const badge = document.getElementById('hudPinBadge');
+      if (!badge) return;
+      if (pinUnlocked) {
+        badge.className = 'hud-badge emerald clickable';
+        badge.textContent = '🔓 PIN 7559 odblokowany';
+      } else {
+        badge.className = 'hud-badge clickable';
+        badge.textContent = '🔒 PIN wymagany (7559)';
+      }
+    }
+
+    function handlePinBadgeClick() {
+      openTeacherModal();
+    }
+
+    /* ===== MODAL PIN NAUCZYCIELA (7559) ===== */
+    function openTeacherModal() {
+      const modal = document.getElementById('teacherModal');
+      const gate = document.getElementById('pinGateBox');
+      const unlocked = document.getElementById('teacherUnlockedBox');
+      const errMsg = document.getElementById('pinErrorMsg');
+      if (errMsg) errMsg.textContent = '';
+
+      if (pinUnlocked) {
+        gate.classList.add('hidden');
+        unlocked.classList.remove('hidden');
+        populateKeyStationSelect();
+        renderTeacherKeyContent();
+      } else {
+        gate.classList.remove('hidden');
+        unlocked.classList.add('hidden');
+        const pinInp = document.getElementById('teacherPinInput');
+        if (pinInp) pinInp.value = '';
+      }
+      modal.classList.add('open');
+    }
+
+    function closeTeacherModal() {
+      document.getElementById('teacherModal').classList.remove('open');
+    }
+
+    function verifyTeacherPin() {
+      const val = (document.getElementById('teacherPinInput').value || '').trim();
+      const errMsg = document.getElementById('pinErrorMsg');
+      if (val === CONFIG.pin) {
+        pinUnlocked = true;
+        savePinState();
+        errMsg.textContent = '';
+        document.getElementById('pinGateBox').classList.add('hidden');
+        document.getElementById('teacherUnlockedBox').classList.remove('hidden');
+        populateKeyStationSelect();
+        renderTeacherKeyContent();
+        setNotice('Odblokowano panel nauczyciela (PIN 7559).', 'ok');
+      } else {
+        errMsg.textContent = 'Nieprawidłowy kod PIN. Poprawny PIN nauczyciela to 7559.';
+      }
+    }
+
+    function lockTeacherSession() {
+      pinUnlocked = false;
+      savePinState();
+      document.getElementById('teacherUnlockedBox').classList.add('hidden');
+      document.getElementById('pinGateBox').classList.remove('hidden');
+      document.getElementById('teacherPinInput').value = '';
+      setNotice('Zablokowano sesję PIN nauczyciela.', 'warn');
+    }
+
+    function toggleTeacherPreviewMode() {
+      if (registryViewMode === 'grid') {
+        setRegistryViewMode('table');
+      } else {
+        setRegistryViewMode('grid');
+      }
+    }
+
+    function populateKeyStationSelect() {
+      const sel = document.getElementById('keyStationSelect');
+      if (!sel) return;
+      sel.innerHTML = '';
+      for (let i = 1; i <= 18; i++) {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = `Stanowisko #${i}`;
+        sel.appendChild(opt);
+      }
+      sel.value = String(activeTaskStation);
+    }
+
+    function computeFreightBreakdown(km, ratePerKm) {
+      const dist = Math.max(0, Number(km) || 0);
+      const rate = Math.max(0, Number(ratePerKm) || 0);
+      const baseFreight = round2(dist * rate);
+      const commission15 = round2(baseFreight * 0.15);
+      const afterCommission = round2(baseFreight + commission15);
+      const vat23 = round2(afterCommission * 0.23);
+      const grossTotal = round2(afterCommission + vat23);
+      return { dist, rate, baseFreight, commission15, afterCommission, vat23, grossTotal };
+    }
+
+    function renderTeacherKeyContent() {
+      const stNum = Number(document.getElementById('keyStationSelect').value) || activeTaskStation;
+      const data = STATIONS_DATA.find(d => d.station === stNum) || STATIONS_DATA[0];
+      const regItem = registryState.find(r => r.station === stNum) || { status: 'WOLNE', student: '', note: '', score: '0/40 pkt' };
+      const bestRoute = data.routes.find(r => r.best) || data.routes[0];
+      const calc = computeFreightBreakdown(bestRoute.km, data.ratePerKm);
+      const currSym = getCurrencySymbol(data.currency);
+
+      document.getElementById('teacherKeyContent').innerHTML = `
+        <div class="notice-bar ok" style="margin-bottom: 12px;">
+          <strong>Stanowisko #${data.station}</strong> • Dokument: <strong>${escapeHtml(data.docType)}</strong> •
+          Status w rejestrze: <strong>${escapeHtml(regItem.status)}</strong>
+          ${regItem.student ? ` • Uczeń: <strong>${escapeHtml(regItem.student)}</strong>` : ''}
+          ${regItem.note ? ` • Notatka: <strong>${escapeHtml(regItem.note)}</strong>` : ''}
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;">
+          <button type="button" class="btn btn-danger btn-sm" onclick="setStationStatus(${data.station}, 'ZABLOKOWANE', 'Zablokowano w panelu PIN'); renderTeacherKeyContent();">
+            🔒 Zablokuj stanowisko #${data.station}
+          </button>
+          <button type="button" class="btn btn-success btn-sm" onclick="setStationStatus(${data.station}, 'WOLNE', ''); renderTeacherKeyContent();">
+            🔓 Odblokuj stanowisko #${data.station}
+          </button>
+          <button type="button" class="btn btn-blue btn-sm" onclick="selectTaskStation(${data.station}); closeTeacherModal();">
+            🗺️ Pokaż to stanowisko w zadaniu
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 36%;">Element klucza</th>
+                <th>Poprawna wartość dla stanowiska #${data.station}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Typ dokumentu</td><td><strong>${escapeHtml(data.docType)}</strong></td></tr>
+              <tr><td>Nadawca</td><td>${escapeHtml(data.sender)}</td></tr>
+              <tr><td>Miejsce załadunku</td><td><strong>${escapeHtml(data.loadingPlace)}</strong></td></tr>
+              <tr><td>Odbiorca</td><td>${escapeHtml(data.receiver)}</td></tr>
+              <tr><td>Miejsce dostawy</td><td><strong>${escapeHtml(data.deliveryPlace)}</strong></td></tr>
+              <tr><td>Masa brutto ładunku</td><td><strong>${fmtNum(data.expectedMassKg, 2)} kg</strong></td></tr>
+              <tr><td>Objętość ładunku</td><td><strong>${fmtNum(data.expectedVolumeM3, 2)} m³</strong></td></tr>
+              <tr><td>Rekomendowana trasa w kluczu</td><td><strong>${escapeHtml(bestRoute.name)} — ${bestRoute.km} km</strong></td></tr>
+              <tr><td>Stawka za 1 km</td><td><strong>${fmtNum(data.ratePerKm, 2)} ${currSym}/km</strong></td></tr>
+              <tr><td>Fracht netto przed prowizją (${bestRoute.km} km × ${fmtNum(data.ratePerKm, 2)} ${currSym}/km)</td><td><strong>${fmtNum(calc.baseFreight, 2)} ${currSym}</strong></td></tr>
+              <tr><td>Prowizja przewoźnika (15%)</td><td><strong>${fmtNum(calc.commission15, 2)} ${currSym}</strong></td></tr>
+              <tr><td>Kwota z prowizją 15% (podstawa VAT)</td><td><strong>${fmtNum(calc.afterCommission, 2)} ${currSym}</strong></td></tr>
+              <tr><td>Podatek VAT 23%</td><td><strong>${fmtNum(calc.vat23, 2)} ${currSym}</strong></td></tr>
+              <tr><td>Kwota brutto (z prowizją 15% i VAT 23%)</td><td><strong>${fmtNum(calc.grossTotal, 2)} ${currSym}</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /* ===== KARTA ZADANIA, INTERAKTYWNA MAPA I KALKULATOR FRACHTU ===== */
+    function populateTaskStationSelector() {
+      const sel = document.getElementById('taskStationSelector');
+      if (!sel) return;
+      sel.innerHTML = '';
+      STATIONS_DATA.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = String(d.station);
+        opt.textContent = `Stanowisko #${d.station} (${d.station % 2 === 1 ? 'Krajowy' : 'CMR'})`;
+        sel.appendChild(opt);
+      });
+      sel.value = String(activeTaskStation);
+    }
+
+    function selectTaskStation(stNum) {
+      const num = Number(stNum);
+      if (!(num >= 1 && num <= 18)) return;
+      activeTaskStation = num;
+      const data = STATIONS_DATA.find(d => d.station === num) || STATIONS_DATA[0];
+      activeRouteId = 'r1';
+
+      const sel = document.getElementById('taskStationSelector');
+      if (sel) sel.value = String(num);
+      const lockSel = document.getElementById('lockSingleSelect');
+      if (lockSel) lockSel.value = String(num);
+
+      document.getElementById('hudActiveSt').textContent = `Stanowisko: #${num}`;
+      document.getElementById('kpiActiveStation').textContent = `#${num}`;
+      document.getElementById('kpiActiveDocType').textContent = data.docType;
+
+      // Ustaw domyślną walutę i stawkę stanowiska (5,80 zł/km lub 1,20 EUR/km)
+      document.getElementById('stuCurrency').value = data.currency;
+      document.getElementById('stuRatePerKm').value = String(data.ratePerKm).replace('.', ',');
+      updateCurrencyTags();
+
+      renderTaskCard(data);
+      renderRouteListAndMap(data);
+      clearStudentTaskInputs();
+      const firstRt = data.routes[0];
+      if (firstRt) {
+        document.getElementById('stuDistanceKm').value = String(firstRt.km);
+        recalculateFreightLive();
+      }
+      renderRegistryViews();
+    }
+
+    function renderTaskCard(data) {
+      document.getElementById('taskHeading').textContent = `Stanowisko #${data.station} — ${data.docType}`;
+      document.getElementById('taskSubheading').textContent =
+        `Wariant ${data.station % 2 === 1 ? 'nieparzysty (Krajowy list przewozowy)' : 'parzysty (List przewozowy CMR)'} • Stawka: ${fmtNum(data.ratePerKm, 2)} ${getCurrencySymbol(data.currency)}/km • Prowizja 15% + VAT 23%`;
+
+      document.getElementById('taskSender').textContent = data.sender;
+      document.getElementById('taskLoadingPlace').textContent = data.loadingPlace;
+      document.getElementById('taskReceiver').textContent = data.receiver;
+      document.getElementById('taskDeliveryPlace').textContent = data.deliveryPlace;
+      document.getElementById('taskCargo').textContent = data.cargo;
+      document.getElementById('taskDifferenceNote').textContent = data.differenceNote;
+
+      const sp = data.cargoSpecs || {};
+      document.getElementById('taskCargoSpecs').innerHTML = `
+        <div class="calc-kv"><div class="k">Nośnik i wymiary podstawy</div><div class="v" style="font-size:0.84rem;">${escapeHtml(sp.carrierType || '—')}</div></div>
+        <div class="calc-kv"><div class="k">Liczba nośników</div><div class="v" style="font-size:0.84rem;">${fmtNum(sp.carriersCount || 0, 0)} szt.</div></div>
+        <div class="calc-kv"><div class="k">Sztuk / opakowań na nośniku</div><div class="v" style="font-size:0.84rem;">${fmtNum(sp.unitsPerCarrier || 0, 0)} szt./nośnik</div></div>
+        <div class="calc-kv"><div class="k">Masa netto 1 szt./opak.</div><div class="v" style="font-size:0.84rem;">${fmtNum(sp.unitNetMassKg || 0, 2)} kg</div></div>
+        <div class="calc-kv"><div class="k">Dodatek opakowania szt.</div><div class="v" style="font-size:0.84rem;">${fmtNum(sp.packagingAddMassKg || 0, 2)} kg</div></div>
+        <div class="calc-kv"><div class="k">Masa 1 pustego nośnika</div><div class="v" style="font-size:0.84rem;">${fmtNum(sp.carrierEmptyMassKg || 0, 2)} kg</div></div>
+        <div class="calc-kv"><div class="k">Długość × Szerokość</div><div class="v" style="font-size:0.84rem;">${fmtNum(sp.lengthM || 0, 2)} m × ${fmtNum(sp.widthM || 0, 2)} m</div></div>
+        <div class="calc-kv"><div class="k">Wysokość ładunku</div><div class="v" style="font-size:0.84rem;">${fmtNum(sp.heightM || 0, 2)} m</div></div>
+      `;
+    }
+
+    function renderRouteListAndMap(data) {
+      const listEl = document.getElementById('routeOptionsList');
+      listEl.innerHTML = '';
+
+      data.routes.forEach(rt => {
+        const isAct = rt.id === activeRouteId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `route-btn ${isAct ? 'active' : ''}`;
+        btn.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <strong style="font-size: 0.84rem;">${escapeHtml(rt.name)}</strong>
+            <span class="status-pill ${isAct ? 'wolne' : ''}" style="${!isAct ? 'background:var(--bg-input);color:var(--text-secondary);border:1px solid var(--border-color);' : ''}">${rt.km} km</span>
+          </div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;">
+            Czas przejazdu: <strong>${escapeHtml(rt.time)}</strong> • ${escapeHtml(rt.toll)}
+          </div>
+        `;
+        btn.onclick = () => chooseRoute(rt.id);
+        listEl.appendChild(btn);
+      });
+
+      const currentRt = data.routes.find(r => r.id === activeRouteId) || data.routes[0];
+      const box = document.getElementById('routeChoiceBox');
+      if (currentRt) {
+        box.className = 'notice-bar';
+        box.innerHTML =
+          `Wybrany przez Ciebie wariant: <strong>${escapeHtml(currentRt.name)}</strong> — dystans <strong>${currentRt.km} km</strong>, czas <strong>${escapeHtml(currentRt.time)}</strong> (${escapeHtml(currentRt.toll)}).`;
+      }
+
+      drawMapSvg(data);
+    }
+
+    function fillSuggestedTaskValues() {
+      const data = STATIONS_DATA.find(d => d.station === activeTaskStation) || STATIONS_DATA[0];
+      const rt = data.routes.find(r => r.id === activeRouteId) || data.routes[0];
+      const km = rt ? rt.km : 0;
+      const rate = parseNum(document.getElementById('stuRatePerKm').value);
+      const effectiveRate = !isNaN(rate) && rate > 0 ? rate : data.ratePerKm;
+      const calc = computeFreightBreakdown(km, effectiveRate);
+
+      document.getElementById('stuMassGross').value = String(data.expectedMassKg).replace('.', ',');
+      document.getElementById('stuVolumeM3').value = String(data.expectedVolumeM3).replace('.', ',');
+      document.getElementById('stuDistanceKm').value = String(km);
+      document.getElementById('stuCurrency').value = data.currency;
+      document.getElementById('stuRatePerKm').value = String(effectiveRate).replace('.', ',');
+      document.getElementById('stuBaseFreight').value = fmtNum(calc.baseFreight, 2);
+      document.getElementById('stuNetAfterComm').value = fmtNum(calc.afterCommission, 2);
+      document.getElementById('stuVat23').value = fmtNum(calc.vat23, 2);
+      document.getElementById('stuGrossTotal').value = fmtNum(calc.grossTotal, 2);
+
+      updateCurrencyTags();
+      recalculateFreightLive();
+      clearFieldHighlights();
+    }
+
+      if (target.status === 'ZAJĘTE') {
+        target.note = formNote || fallbackNote || 'Zablokowane';
+      } else {
+        target.note = formNote || '';
+        if (!formStudent && Number(document.getElementById('lockSingleSelect')?.value) === Number(stNum)) {
+          target.student = '';
+        }
+      }
+      target.updatedAt = new Date().toLocaleString('pl-PL');
+
+      saveRegistryToStorage();
+      renderRegistryViews();
+      syncSingleStationToServer(target);
+      setNotice(`Stanowisko #${stNum} ustawiono jako ${target.status}.`, target.status === 'ZAJĘTE' ? 'warn' : 'ok');
+    }
+
+    function applySingleStationAction(newStatus) {
+      const stNum = Number(document.getElementById('lockSingleSelect').value);
+      const noteVal = (document.getElementById('lockNoteInput').value || '').trim();
+      setStationStatus(stNum, newStatus, noteVal || (newStatus === 'ZAJĘTE' ? 'Zablokowane w panelu' : ''));
+    }
+
+    function applyBulkAction(newStatus) {
+      if (selectedStationIds.size === 0) {
+        setNotice('Najpierw zaznacz co najmniej jedno stanowisko na liście.', 'warn');
+        return;
+      }
+      const noteVal = (document.getElementById('lockNoteInput').value || '').trim();
+      selectedStationIds.forEach(stNum => {
+        const item = registryState.find(r => r.station === Number(stNum));
+        if (item) {
+          item.status = newStatus === 'ZAJĘTE' ? 'ZAJĘTE' : 'WOLNE';
+          item.note = newStatus === 'ZAJĘTE' ? (noteVal || item.note || 'Blokada grupowa') : '';
+          item.updatedAt = new Date().toLocaleString('pl-PL');
+        }
+      });
+      saveRegistryToStorage();
+      renderRegistryViews();
+      pushAllToServer();
+      setNotice(`Zaktualizowano zaznaczone stanowiska (${selectedStationIds.size}) na status: ${newStatus}.`, 'ok');
+    }
+
+    function drawFreeStation() {
+      const freeList = registryState.filter(r => r.status === 'WOLNE');
+      if (freeList.length === 0) {
+        setNotice('Brak wolnych stanowisk — wszystkie stanowiska 1–18 są zajęte lub zablokowane.', 'err');
+        return;
+      }
+      const picked = freeList[Math.floor(Math.random() * freeList.length)];
+      selectTaskStation(picked.station);
+      setNotice(`Wylosowano wolne Stanowisko #${picked.station}.`, 'ok');
+    }
+
+    /* ===== EKSPORT / IMPORT JSON I CSV ===== */
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(registryState, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rejestr-stanowisk-1-18.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      setNotice('Wyeksportowano rejestr stanowisk 1–18 do pliku JSON.', 'ok');
+    }
+
+    function exportCsv() {
+      const header = ['Stanowisko', 'Status', 'Uczen', 'Notatka', 'Punkty', 'Aktualizacja'];
+      const rows = registryState.map(r => [
+        `Stanowisko #${r.station}`,
+        r.status,
+        `"${String(r.student || '').replace(/"/g, '""')}"`,
+        `"${String(r.note || '').replace(/"/g, '""')}"`,
+        `"${String(r.score || '').replace(/"/g, '""')}"`,
+        `"${String(r.updatedAt || '').replace(/"/g, '""')}"`
+      ].join(';'));
+      const csvContent = '\uFEFF' + [header.join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rejestr-stanowisk-1-18.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      setNotice('Wyeksportowano rejestr stanowisk 1–18 do pliku CSV.', 'ok');
+    }
+
+    function importJsonFile(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || ''));
+          if (!Array.isArray(parsed) || parsed.length !== 18) {
+            setNotice('Plik JSON musi zawierać tablicę 18 stanowisk.', 'err');
+            return;
+          }
+          registryState = parsed.map((item, idx) => ({
+            station: idx + 1,
+            status: item.status === 'ZAJĘTE' ? 'ZAJĘTE' : 'WOLNE',
+            student: String(item.student || ''),
+            note: String(item.note || ''),
+            score: String(item.score || '0/40 pkt'),
+            updatedAt: String(item.updatedAt || new Date().toLocaleString('pl-PL'))
+          }));
+    function checkStudentTaskSolution() {
+      const data = STATIONS_DATA.find(d => d.station === activeTaskStation) || STATIONS_DATA[0];
+      const bestRoute = data.routes.find(r => r.best) || data.routes[0];
+
+      const mVal = parseNum(document.getElementById('stuMassGross').value);
+      const vVal = parseNum(document.getElementById('stuVolumeM3').value);
+      const kmVal = parseNum(document.getElementById('stuDistanceKm').value);
+      const currVal = document.getElementById('stuCurrency').value;
+      const rateVal = parseNum(document.getElementById('stuRatePerKm').value);
+      const baseVal = parseNum(document.getElementById('stuBaseFreight').value);
+      const netVal = parseNum(document.getElementById('stuNetAfterComm').value);
+      const vatVal = parseNum(document.getElementById('stuVat23').value);
+      const grossVal = parseNum(document.getElementById('stuGrossTotal').value);
+
+      const usedKm = !isNaN(kmVal) && kmVal > 0 ? kmVal : bestRoute.km;
+      const usedRate = !isNaN(rateVal) && rateVal > 0 ? rateVal : data.ratePerKm;
+      const expCalcForChosenRoute = computeFreightBreakdown(usedKm, usedRate);
+      const sym = getCurrencySymbol(currVal);
+
+      const results = [
+        { card: 'fcard-mass', ok: !isNaN(mVal) && Math.abs(mVal - data.expectedMassKg) <= 0.05 },
+        { card: 'fcard-vol', ok: !isNaN(vVal) && Math.abs(vVal - data.expectedVolumeM3) <= 0.05 },
+        { card: 'fcard-km', ok: !isNaN(kmVal) && Math.abs(kmVal - bestRoute.km) <= 0.05 },
+        { card: 'fcard-curr', ok: currVal === data.currency },
+        { card: 'fcard-rate', ok: !isNaN(rateVal) && Math.abs(rateVal - data.ratePerKm) <= 0.02 },
+        { card: 'fcard-base', ok: !isNaN(baseVal) && Math.abs(baseVal - expCalcForChosenRoute.baseFreight) <= 0.1 },
+        { card: 'fcard-net', ok: !isNaN(netVal) && Math.abs(netVal - expCalcForChosenRoute.afterCommission) <= 0.1 },
+        { card: 'fcard-vat', ok: !isNaN(vatVal) && Math.abs(vatVal - expCalcForChosenRoute.vat23) <= 0.1 },
+        { card: 'fcard-gross', ok: !isNaN(grossVal) && Math.abs(grossVal - expCalcForChosenRoute.grossTotal) <= 0.1 }
+      ];
+
+      let passed = 0;
+      results.forEach(r => {
+        const el = document.getElementById(r.card);
+        el.classList.remove('ok-field', 'bad-field');
+        el.classList.add(r.ok ? 'ok-field' : 'bad-field');
+        if (r.ok) passed++;
+      });
+
+      const fb = document.getElementById('taskCheckFeedback');
+      fb.classList.remove('hidden', 'ok', 'warn');
+      if (passed === results.length) {
+        fb.classList.add('ok');
+        fb.innerHTML =
+          `✔ Wszystkie <strong>9/9 pól</strong> dla <strong>Stanowiska #${data.station}</strong> są poprawne! ` +
+          `Masa brutto: <strong>${fmtNum(data.expectedMassKg, 2)} kg</strong>, objętość: <strong>${fmtNum(data.expectedVolumeM3, 2)} m³</strong>, ` +
+          `wybrana trasa: <strong>${usedKm} km</strong>, fracht netto: <strong>${fmtNum(expCalcForChosenRoute.baseFreight, 2)} ${sym}</strong>, ` +
+          `prowizja 15%: <strong>${fmtNum(expCalcForChosenRoute.commission15, 2)} ${sym}</strong>, po prowizji: <strong>${fmtNum(expCalcForChosenRoute.afterCommission, 2)} ${sym}</strong>, ` +
+          `VAT 23%: <strong>${fmtNum(expCalcForChosenRoute.vat23, 2)} ${sym}</strong>, brutto: <strong>${fmtNum(expCalcForChosenRoute.grossTotal, 2)} ${sym}</strong>.`;
+      } else {
+        fb.classList.add('warn');
+        fb.innerHTML =
+          `Poprawnych pól: <strong>${passed} z 9</strong> dla <strong>Stanowiska #${data.station}</strong>. ` +
+          `Zweryfikuj pola oznaczone na czerwono (masa brutto: <strong>${fmtNum(data.expectedMassKg, 2)} kg</strong>, objętość: <strong>${fmtNum(data.expectedVolumeM3, 2)} m³</strong>, ` +
+          `optymalna trasa: <strong>${bestRoute.km} km</strong>, stawka: <strong>${fmtNum(data.ratePerKm, 2)} ${getCurrencySymbol(data.currency)}/km</strong>, prowizja 15%, VAT 23%).`;
+      }
+    }
+
+    async function syncFromServer(showFeedback) {
+      try {
+        const resp = await fetch(`${CONFIG.webappUrl}?action=getTakenStations&t=${Date.now()}`, { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+
+        const occupiedSet = new Set();
+        if (Array.isArray(data.occupiedStations)) {
+          data.occupiedStations.forEach(n => {
+            const num = Number(n);
+            if (num >= 1 && num <= 18) occupiedSet.add(num);
+          });
+        }
+        if (Array.isArray(data.zajeteStanowiska)) {
+          data.zajeteStanowiska.forEach(item => {
+            const m = String(item).match(/(\d+)/);
+            if (m) {
+              const num = Number(m[1]);
+              if (num >= 1 && num <= 18) occupiedSet.add(num);
+            }
+          });
+        }
+        if (Array.isArray(data.stations)) {
+          data.stations.forEach(st => {
+            const num = Number(st && st.station);
+            const stStatus = String((st && st.status) || '').trim().toUpperCase();
+            if (num >= 1 && num <= 18) {
+              if (['ZAJĘTE', 'ZAJETE', 'ZABLOKOWANE'].includes(stStatus)) {
+                occupiedSet.add(num);
+              }
+              const regItem = registryState.find(r => r.station === num);
+              if (regItem) {
+                if (st.student) regItem.student = String(st.student);
+                if (st.note) regItem.note = String(st.note);
+                if (st.score) regItem.score = String(st.score);
+              }
+            }
+          });
+        }
+
+        if (occupiedSet.size > 0 || Array.isArray(data.stations)) {
+          registryState.forEach(r => {
+            r.status = occupiedSet.has(r.station) ? 'ZAJĘTE' : 'WOLNE';
+          });
+          saveRegistryToStorage();
+          renderRegistryViews();
+        }
+
+        if (showFeedback) {
+          setNotice('Zsynchronizowano statusy stanowisk z rejestru.', 'ok');
+        }
+      } catch (_) {
+        if (showFeedback) {
+          setNotice('Brak odpowiedzi z serwera zewnętrznego — korzystasz z lokalnego stanu w przeglądarce (localStorage).', 'warn');
+        }
+      }
+    }
+
+    function setNotice(msg, kind = '') {
+      const el = document.getElementById('statusNotice');
+      if (!el) return;
+      el.className = `notice-bar ${kind}`;
+      el.innerHTML = msg;
+    }
+
+    /* ===== START APLIKACJI ===== */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedZoom = parseFloat(localStorage.getItem(CONFIG.zoomStorageKey));
+        if (!isNaN(savedZoom) && savedZoom >= 0.8 && savedZoom <= 1.8) {
+          applyZoomScale(savedZoom);
+        }
+      } catch (_) {}
+
+      loadPinState();
+      loadRegistryFromStorage();
+      populateLockStationSelect();
+      populateTaskStationSelector();
+      initMapPanning();
+      selectTaskStation(1);
+      renderRegistryViews();
+      syncFromServer(false);
+    });
+  </script>
+</body>
+</html>
