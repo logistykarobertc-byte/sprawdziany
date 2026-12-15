@@ -1008,14 +1008,17 @@ station: 1,
             if (!data) return;
             const list = Array.isArray(data.zajeteStanowiska)
                 ? data.zajeteStanowiska
-                : (Array.isArray(data.takenStations) ? data.takenStations : []);
-            list.forEach(item => {
-                const match = String(item).match(/(\d+)/);
-                if (match) {
-                    const n = Number(match[1]);
-                    if (n >= 1 && n <= 18) APP_STATE.takenStations.add(n);
-                }
-            });
+                : (Array.isArray(data.takenStations) ? data.takenStations : null);
+            if (Array.isArray(list)) {
+                APP_STATE.takenStations.clear();
+                list.forEach(item => {
+                    const match = String(item).match(/(\d+)/);
+                    if (match) {
+                        const n = Number(match[1]);
+                        if (n >= 1 && n <= 18) APP_STATE.takenStations.add(n);
+                    }
+                });
+            }
             saveLocalTakenStations();
             refreshStationSelectAvailability();
         }
@@ -1068,8 +1071,6 @@ station: 1,
             const airMaxFdpMinutes = fdpMapMin[airSectors];
 
             // KROK 5: Kazusy kontrolne i tachografy
-            const driverDrivenHoursToday = 9 + (s % 2); // 9 lub 10 h
-            const driverRemainingBeforeBreak = 45 - (15 + (s % 2) * 15); // jeśli odebrał 15 min przerwy dzielonej, druga część musi wynieść min. 30 min!
             const secondSplitBreakMin = 30; // zawsze min. 30 min (bo podział 45 min to 15 + 30 min)
 
             const dailyRestStartHour = 18 + (s % 4); // np. 18:00..21:00
@@ -2233,7 +2234,8 @@ station: 1,
             getStationQuizQuestions().forEach((qItem, qIdx) => {
                 const chosen = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
                 const labelText = chosen ? chosen.parentElement.innerText.trim() : 'Brak odpowiedzi';
-                qa.push({ pytanie: `Krok 2 — ${qItem.q}`, odpowiedz: labelText });
+                const cleanQ = qItem.q.replace(/^\d+\.\s*/, `${qIdx + 1}. `);
+                qa.push({ pytanie: `Krok 2 — ${cleanQ}`, odpowiedz: labelText });
             });
 
             const step3Inputs = [
@@ -2326,11 +2328,11 @@ station: 1,
                 sheetEl.classList.add('a4-duplex-max4');
 
                 const pdfOpt = {
-                    margin: [5, 6, 5, 6],
+                    margin: [4, 5, 4, 5],
                     filename: fileName,
-                    image: { type: 'jpeg', quality: 0.92 },
+                    image: { type: 'jpeg', quality: 0.9 },
                     html2canvas: {
-                        scale: 1.35,
+                        scale: 1.15,
                         useCORS: true,
                         backgroundColor: '#ffffff',
                         scrollY: 0,
@@ -2338,14 +2340,11 @@ station: 1,
                         ignoreElements: (el) => el && (el.classList?.contains('no-print') || el.id === 'autoDispatchStatus' || el.id === 'copyFeedback')
                     },
                     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
-                    pagebreak: { mode: ['css', 'legacy'] }
+                    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
                 };
 
                 const worker = html2pdf().set(pdfOpt).from(sheetEl).toPdf();
                 const pdf = await worker.get('pdf');
-                while (pdf.internal.getNumberOfPages() > 4) {
-                    pdf.deletePage(pdf.internal.getNumberOfPages());
-                }
                 const dataUri = pdf.output('datauristring');
                 if (dataUri && dataUri.includes('base64,')) return dataUri.split('base64,')[1];
                 return '';
@@ -2439,7 +2438,11 @@ station: 1,
                 let serverJson = null;
                 try { serverJson = await resp.json(); } catch (_) {}
 
-                if (serverJson && serverJson.ok === false) {
+                if (!resp.ok) {
+                    throw new Error(`HTTP ${resp.status}`);
+                }
+
+                if (serverJson && (serverJson.ok === false || serverJson.status === 'error')) {
                     throw new Error(serverJson.error || serverJson.message || 'Błąd po stronie skryptu Apps Script');
                 }
 
@@ -2463,13 +2466,13 @@ station: 1,
                 } catch (_) {}
 
                 if (fallbackSent) {
-                    statusBox.className = 'feedback-banner success show';
-                    statusBox.style.background = '#ecfdf5';
-                    statusBox.style.border = '1px solid #10b981';
-                    statusBox.style.color = '#065f46';
+                    statusBox.className = 'feedback-banner warning show';
+                    statusBox.style.background = '#fffbeb';
+                    statusBox.style.border = '1px solid #f59e0b';
+                    statusBox.style.color = '#92400e';
                     statusBox.innerHTML =
-                        `✅ Wygenerowano raport zaliczeniowy PDF w tle (<strong>${fileName}</strong>, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano jako załącznik na e-mail nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
-                        (forceDownload ? ' Plik PDF został również pobrany na urządzenie.' : '');
+                        `📨 Wysłano raport zaliczeniowy PDF (<strong>${fileName}</strong>, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) do serwera (tryb zgodności przeglądarki bez potwierdzenia zwrotnego). Adresaci: <strong>${APP_STATE.teacherEmail}</strong> oraz <strong>${APP_STATE.studentEmail}</strong>.` +
+                        (forceDownload ? ' Plik PDF został również pobrany na urządzenie.' : ' Na wszelki wypadek możesz pobrać kopię PDF przyciskiem poniżej.');
                 } else {
                     statusBox.className = 'feedback-banner error show';
                     statusBox.style.background = '#fef2f2';
@@ -2589,6 +2592,16 @@ station: 1,
 
         function parseStationsGetResponse(data) {
             if (!data || typeof data !== 'object') return;
+            const hasServerAuthoritativeList =
+                Array.isArray(data.stations) ||
+                Array.isArray(data.occupiedStations) ||
+                Array.isArray(data.zajeteStanowiska) ||
+                Array.isArray(data.takenStations);
+
+            if (hasServerAuthoritativeList) {
+                APP_STATE.takenStations.clear();
+            }
+
             if (Array.isArray(data.occupiedStations)) {
                 data.occupiedStations.forEach(n => {
                     const num = Number(n);
@@ -2604,14 +2617,24 @@ station: 1,
                     }
                 });
             }
-            parseTakenStationsFromPayload(data);
+            const legacyList = Array.isArray(data.zajeteStanowiska)
+                ? data.zajeteStanowiska
+                : (Array.isArray(data.takenStations) ? data.takenStations : []);
+            legacyList.forEach(item => {
+                const match = String(item).match(/(\d+)/);
+                if (match) {
+                    const n = Number(match[1]);
+                    if (n >= 1 && n <= 18) APP_STATE.takenStations.add(n);
+                }
+            });
+
             saveLocalTakenStations();
             refreshStationSelectAvailability();
         }
 
         async function syncTakenStationsFromWebApp() {
             try {
-                const resp = await fetch(`${APP_STATE.webappUrl}?action=getTakenStations`);
+                const resp = await fetch(`${APP_STATE.webappUrl}?action=getTakenStations&t=${Date.now()}`, { cache: 'no-store' });
                 if (resp.ok) {
                     const data = await resp.json();
                     parseStationsGetResponse(data);
