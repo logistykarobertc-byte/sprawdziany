@@ -1,184 +1,4 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <title>Sprawdzian Praktyczny: Lotnicze Listy Przewozowe AWB / MAWB / HAWB (20 Stanowisk)</title>
-    <style>
-        :root {
-            --bg-body: #0b1120;
-            --bg-card: #111827;
-            --bg-card-elevated: #1e293b;
-            --bg-input: #0f172a;
-            --text-primary: #f8fafc;
-            --text-secondary: #cbd5e1;
-            --text-muted: #94a3b8;
-            --accent-amber: #f59e0b;
-            --accent-amber-soft: rgba(245, 158, 11, 0.14);
-            --accent-emerald: #10b981;
-            --accent-emerald-soft: rgba(16, 185, 129, 0.14);
-            --accent-blue: #3b82f6;
-            --accent-blue-soft: rgba(59, 130, 246, 0.14);
-            --accent-red: #ef4444;
-            --accent-red-soft: rgba(239, 68, 68, 0.14);
-            --border-color: #334155;
-            --radius-lg: 14px;
-            --radius-md: 10px;
-            --radius-sm: 7px;
-            --zoom-scale: 1;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        html {
-            font-size: calc(16px * var(--zoom-scale));
-            touch-action: manipulation;
-        }
-
-        body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background: var(--bg-body);
-            color: var(--text-primary);
-            line-height: 1.55;
-            min-height: 100vh;
-            overflow-x: auto;
-        }
-
-        .wms-header {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            border-bottom: 1px solid var(--border-color);
-            padding: 14px 20px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
-        }
-
-        .wms-header-inner {
-            max-width: 1180px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-        }
-
-        .brand { display: flex; align-items: center; gap: 12px; }
-
-        .brand-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--accent-blue), #1d4ed8);
-            color: #ffffff;
-            font-weight: 800;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .brand-text h1 { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
-        .brand-text span { font-size: 0.78rem; color: var(--text-muted); }
-
-        .hud-stats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-        .hud-badge {
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            padding: 6px 11px;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-        }
-
-        .hud-badge.amber { border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; }
-        .hud-badge.emerald { border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
-        .hud-badge.blue { border-color: rgba(59, 130, 246, 0.45); color: #93c5fd; }
-
-        .zoom-toolbar {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            background: var(--bg-input);
-            border: 1px solid rgba(59, 130, 246, 0.45);
-            padding: 3px 8px;
-            border-radius: 999px;
-        }
-
-        .zoom-btn {
-            background: var(--bg-card-elevated);
-            color: #93c5fd;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 3px 8px;
-            font-size: 0.82rem;
-            font-weight: 800;
-            cursor: pointer;
-            line-height: 1.2;
-        }
-
-        .zoom-btn:hover { background: #334155; color: #ffffff; }
-        .zoom-label { font-size: 0.78rem; font-weight: 700; color: #bfdbfe; min-width: 44px; text-align: center; }
-
-        .container { max-width: 1140px; margin: 0 auto; padding: 24px 18px 60px; }
-
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 26px;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-            animation: fadeIn 0.25s ease;
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 16px;
-            margin-bottom: 20px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--border-color);
-            flex-wrap: wrap;
-        }
-
-        .card-title { font-size: 1.3rem; font-weight: 700; color: var(--text-primary); }
-
-        .tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 700;
-        }
-
-        .tag-amber { background: var(--accent-amber-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-        .tag-blue { background: var(--accent-blue-soft); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
-        .tag-emerald { background: var(--accent-emerald-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-
-        .theory-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 14px;
-            margin-bottom: 22px;
-        }
-
-        .theory-box {
-            background: var(--bg-card-elevated);
-            border: 1px solid var(--border-color);
-            border-left: 4px solid var(--accent-amber);
-            border-radius: var(--radius-md);
-            padding: 16px;
-        }
-
-        .theory-box.emerald { border-left-color: var(--accent-emerald); }
+erald); }
         .theory-box.blue { border-left-color: var(--accent-blue); }
         .theory-box h4 { font-size: 0.94rem; margin-bottom: 6px; color: var(--text-primary); }
         .theory-box p { font-size: 0.84rem; color: var(--text-secondary); }
@@ -475,17 +295,114 @@
 
         footer { text-align: center; padding: 18px; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid rgba(51, 65, 85, 0.5); }
 
+        #printReportView {
+            display: none;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 11mm 12mm;
+        }
+
         @media print {
-            .wms-header, .no-print, footer { display: none !important; }
-            body { background: #ffffff !important; color: #111827 !important; }
-            .card { background: #ffffff !important; color: #111827 !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
-            .party-box, .cargo-panel, .task-section, .doc-decision-box, .kpi-tile, .checklist-item {
-                background: #f8fafc !important;
-                color: #111827 !important;
-                border: 1px solid #cbd5e1 !important;
+            .wms-header, .no-print, footer, main.container, .modal-backdrop {
+                display: none !important;
             }
-            .party-box h4, .cargo-panel h3, .task-section h3, p, span, label, div { color: #111827 !important; }
-            input, select { background: #ffffff !important; color: #111827 !important; border: 1px solid #94a3b8 !important; }
+            html, body {
+                font-size: 11pt !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                min-height: auto !important;
+            }
+            #printReportView {
+                display: block !important;
+                width: 100%;
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            .pr-header {
+                border-bottom: 2px solid #0f172a;
+                padding-bottom: 8px;
+                margin-bottom: 10px;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                gap: 12px;
+            }
+            .pr-title {
+                font-size: 14pt;
+                font-weight: 800;
+                color: #0f172a;
+            }
+            .pr-sub {
+                font-size: 9pt;
+                color: #475569;
+            }
+            .pr-badge {
+                border: 1.5px solid #0f172a;
+                padding: 4px 10px;
+                font-size: 10pt;
+                font-weight: 800;
+                border-radius: 5px;
+                white-space: nowrap;
+            }
+            .pr-block {
+                border: 1px solid #94a3b8;
+                border-radius: 6px;
+                padding: 8px 10px;
+                margin-bottom: 8px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .pr-block h4 {
+                font-size: 9.5pt;
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+                color: #1e293b;
+                border-bottom: 1px solid #cbd5e1;
+                padding-bottom: 3px;
+                margin-bottom: 6px;
+            }
+            .pr-grid-2 {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .pr-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 9.2pt;
+            }
+            .pr-table th, .pr-table td {
+                border: 1px solid #cbd5e1;
+                padding: 5px 7px;
+                text-align: left;
+                color: #0f172a !important;
+                background: #ffffff !important;
+            }
+            .pr-table th {
+                background: #f1f5f9 !important;
+                font-weight: 700;
+                width: 32%;
+            }
+            .pr-row-p {
+                font-size: 9.3pt;
+                margin-bottom: 3px;
+                color: #0f172a;
+            }
+            .pr-footer {
+                margin-top: 8px;
+                padding-top: 6px;
+                border-top: 1px solid #cbd5e1;
+                font-size: 8.5pt;
+                color: #475569;
+                display: flex;
+                justify-content: space-between;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
         }
     </style>
 </head>
@@ -528,7 +445,7 @@
             </div>
 
             <p style="color: var(--text-secondary); margin-bottom: 18px;">
-                Każdy uczestnik otrzymuje indywidualny kazus spedycji lotniczej (<strong>stanowiska 1–20</strong>) z pełnymi danymi stron, kodami linii i portów lotniczych <strong>IATA / ICAO</strong>, numerem lotu, kodem HS, opisem ładunku oraz rozliczeniem frachtu i opłat dodatkowych. Po zatwierdzeniu stanowiska przypisanie jest zablokowane (bez możliwości zmiany stanowiska).
+                Każdy uczestnik otrzymuje indywidualny kazus spedycji lotniczej (<strong>stanowiska 1–20</strong>) z pełnymi danymi stron, kodami linii i portów lotniczych <strong>IATA / ICAO</strong>, numerem lotu, kodem HS, opisem ładunku oraz rozliczeniem frachtu i opłat dodatkowych. Możesz samodzielnie wybrać numer stanowiska z listy (1–20) lub wylosować dowolne zadanie przyciskiem losowania.
             </p>
 
             <div class="theory-grid">
@@ -559,22 +476,28 @@
 
                 <div class="form-group">
                     <label for="stationSelect">Wybierz lub wylosuj numer stanowiska (1–20) *</label>
-                    <div style="display: flex; gap: 10px;">
+                    <div style="display: flex; gap: 10px; align-items: center;">
                         <select id="stationSelect">
                             <option value="">-- Wybierz numer stanowiska (1–20) --</option>
                         </select>
-                        <button type="button" class="btn btn-secondary" onclick="randomStation()">🎲 Losuj</button>
+                        <button type="button" class="btn btn-secondary" id="btnRandomStation" onclick="randomStation()">🎲 Losuj</button>
                     </div>
+                    <div id="randomStationStatus" style="font-size: 0.82rem; color: #34d399; margin-top: 6px; font-weight: 600;"></div>
                     <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">
-                        Uwaga: po otwarciu zadania stanowisko zostaje zablokowane bez możliwości jego zmiany.
+                        Możesz wylosować dowolne stanowisko (1–20) lub wybrać konkretny numer z listy powyżej.
                     </div>
                 </div>
 
                 <div id="startError" class="feedback-banner error" style="margin-bottom: 14px;"></div>
 
-                <button type="button" class="btn btn-primary" style="width: 100%; font-size: 1rem;" onclick="openTaskScreen()">
-                    Zatwierdź i otwórz przydzielone stanowisko (brak możliwości zmiany) →
-                </button>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button type="button" class="btn btn-primary" style="width: 100%; font-size: 1rem;" onclick="openTaskScreen()">
+                        Zatwierdź wybrane / wylosowane stanowisko i otwórz zadanie →
+                    </button>
+                    <button type="button" class="btn btn-blue" style="width: 100%; font-size: 0.94rem;" onclick="randomAndOpenTaskScreen()">
+                        🎲 Wylosuj losowe zadanie (1–20) i przejdź od razu →
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -586,9 +509,10 @@
                     <h2 class="card-title" style="margin-top: 8px;" id="taskMainTitle">Zadanie lotnicze</h2>
                     <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 4px;" id="taskStudentMeta">Uczeń: —</p>
                 </div>
-                <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <span class="tag tag-amber">🔒 Stanowisko zablokowane</span>
-                    <button type="button" class="btn btn-secondary" onclick="window.print()">🖨 Drukuj kartę</button>
+                <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                    <button type="button" class="btn btn-secondary" onclick="rollNewTaskInPlace()" title="Wylosuj inne zadanie z puli 1–20">🎲 Losuj inne zadanie</button>
+                    <button type="button" class="btn btn-secondary" onclick="returnToStationSelection()" title="Wróć do listy wyboru stanowisk 1–20">🔄 Zmień / wybierz zadanie</button>
+                    <button type="button" class="btn btn-secondary" onclick="prepareAndPrintReport()">🖨 Drukuj / Zapisz raport PDF</button>
                 </div>
             </div>
 
@@ -617,7 +541,7 @@
                 <div class="cargo-kpis" id="cargoKpisGrid"></div>
             </div>
 
-            <!-- KATALOG SAMOLOTÓW I ODLOTÓW DLA TRASY -->
+                        <!-- KATALOG SAMOLOTÓW I ODLOTÓW DLA TRASY -->
             <div class="doc-decision-box" style="margin-bottom: 20px; background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.45);">
                 <h3 style="font-size: 1rem; color: #6ee7b7; margin-bottom: 6px;">
                     🛫 Katalog samolotów i odlotów linii lotniczej na trasie (wybór rejsu / statku powietrznego)
@@ -819,6 +743,8 @@
         </section>
 
     </main>
+
+    <div id="printReportView" aria-hidden="true"></div>
 
     <footer>
         <span>Sprawdzian Praktyczny: Lotnicze Listy Przewozowe AWB / MAWB / HAWB • 20 Stanowisk</span>
@@ -1116,3 +1042,789 @@
                 pieces: 5, l: 80, w: 50, h: 35, grossWeight: 78, chargeableWeight: 117,
                 currency: 'EUR', wtVal: 'PP', otherTerms: 'PP',
                 freightAmount: 171.60, otherAmount: 38.00,
+                otherDetails: 'Stawka frachtu 2,20 EUR/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 19, docType: 'AWB', awb: '080-15063915',
+                airline: 'LOT Polish Airlines (LO / LOT)', flight: 'LO045 / 27DEC',
+                orig: 'WAW / EPWA', dest: 'YYZ / CYYZ',
+                sender: 'WoodCraft Mazury Sp. z o.o., ul. Warszawska 105, 10-701 Olsztyn, Polska',
+                receiver: 'Maple Home & Design Inc., 1200 Britannia Rd E, Mississauga, ON L4W 4T5, Kanada',
+                customs: 'HS 9403.60.90, procedura EX1, KEEP DRY',
+                cargoDesc: '4 skrzynie — wyposażenie drewniane i akcesoria, kraj prod. PL.',
+                pieces: 4, l: 110, w: 60, h: 45, grossWeight: 164, chargeableWeight: 198,
+                currency: 'USD', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 475.60, otherAmount: 50.00,
+                otherDetails: 'Stawka frachtu 2,90 USD/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 20, docType: 'HAWB', awb: '176-29071464',
+                airline: 'Emirates SkyCargo (EK / UAE)', flight: 'EK180 / 27DEC',
+                orig: 'WAW / EPWA', dest: 'DXB / OMDB',
+                sender: 'RoboDrive Systems Sp. z o.o., ul. Targowa 22, 87-100 Toruń, Polska (Ref. MAWB 176-27039180)',
+                receiver: 'Emirates Robotics & Automation LLC, Dubai Silicon Oasis, Dubaj, ZEA',
+                customs: 'HS 8501.31.00, procedura EX1, EORI PL8792990144',
+                cargoDesc: '3 paczki — serwosilniki i sterowniki ruchu, kraj prod. PL.',
+                pieces: 3, l: 65, w: 50, h: 40, grossWeight: 88, chargeableWeight: 88,
+                currency: 'USD', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 272.80, otherAmount: 42.00,
+                otherDetails: 'Stawka frachtu 3,10 USD/kg (PP), opłaty dodatkowe (PP)'
+            }
+        ];
+
+        function calcAirAnswers(t) {
+            const singleVol = (t.l * t.w * t.h) / 1000000;
+            const totalVolume = round4(singleVol * t.pieces);
+            const totalCharges = round2(t.freightAmount + t.otherAmount);
+            return { totalVolume, totalCharges };
+        }
+
+        let activeTask = null;
+        let currentStudentName = '';
+        let currentStudentEmail = '';
+
+        function initSelectors() {
+            const sel = document.getElementById('stationSelect');
+            sel.innerHTML = '<option value="">-- Wybierz numer stanowiska (1–20) --</option>';
+            AIR_TASKS.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.station;
+                opt.textContent = `Stanowisko nr ${t.station} (${t.orig} → ${t.dest})`;
+                sel.appendChild(opt);
+            });
+        }
+
+        function randomStation() {
+            if (activeTask) return;
+            const sel = document.getElementById('stationSelect');
+            if (!sel || sel.options.length <= 1) {
+                initSelectors();
+            }
+            const rnd = Math.floor(Math.random() * 20) + 1;
+            sel.value = String(rnd);
+            sel.dispatchEvent(new Event('change'));
+            const statusEl = document.getElementById('randomStationStatus');
+            const chosenTask = AIR_TASKS.find(t => t.station === rnd);
+            if (statusEl) {
+                statusEl.textContent = chosenTask
+                    ? `✓ Wylosowano: Stanowisko nr ${rnd} (${chosenTask.orig} → ${chosenTask.dest})`
+                    : `✓ Wylosowano: Stanowisko nr ${rnd}`;
+            }
+            const errEl = document.getElementById('startError');
+            if (errEl) errEl.classList.remove('show');
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function randomAndOpenTaskScreen() {
+            randomStation();
+            openTaskScreen();
+        }
+
+        function returnToStationSelection() {
+            activeTask = null;
+            const sel = document.getElementById('stationSelect');
+            sel.disabled = false;
+            document.getElementById('studentName').disabled = false;
+            document.getElementById('studentEmail').disabled = false;
+            document.getElementById('hudStation').textContent = 'Stanowisko: wybór / losowanie';
+            document.getElementById('hudScore').textContent = 'Wynik weryfikacji: —';
+            document.getElementById('screen-task').classList.add('hidden');
+            document.getElementById('screen-start').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function rollNewTaskInPlace() {
+            const currentNum = activeTask ? activeTask.station : 0;
+            let rnd = Math.floor(Math.random() * 20) + 1;
+            if (rnd === currentNum) {
+                rnd = (rnd % 20) + 1;
+            }
+            activeTask = null;
+            const sel = document.getElementById('stationSelect');
+            sel.disabled = false;
+            sel.value = String(rnd);
+            sel.dispatchEvent(new Event('change'));
+            openTaskScreen();
+        }
+
+        function openTaskScreen() {
+            if (activeTask) return;
+            const nameVal = document.getElementById('studentName').value.trim();
+            const emailVal = document.getElementById('studentEmail').value.trim();
+            const stationVal = Number(document.getElementById('stationSelect').value);
+            const errBox = document.getElementById('startError');
+
+            if (nameVal.length < 3) {
+                errBox.textContent = '⚠ Wpisz swoje Imię i Nazwisko (minimum 3 znaki).';
+                errBox.classList.add('show');
+                return;
+            }
+            if (!isValidEmail(emailVal)) {
+                errBox.textContent = '⚠ Podaj poprawny adres e-mail ucznia.';
+                errBox.classList.add('show');
+                return;
+            }
+            if (!stationVal || stationVal < 1 || stationVal > 20) {
+                errBox.textContent = '⚠ Wybierz lub wylosuj numer stanowiska od 1 do 20.';
+                errBox.classList.add('show');
+                return;
+            }
+
+            errBox.classList.remove('show');
+            currentStudentName = nameVal;
+            currentStudentEmail = emailVal;
+            activeTask = AIR_TASKS.find(t => t.station === stationVal);
+
+            // Trwała blokada możliwości zmiany stanowiska po zatwierdzeniu
+            document.getElementById('stationSelect').disabled = true;
+            document.getElementById('studentName').disabled = true;
+            document.getElementById('studentEmail').disabled = true;
+
+            document.getElementById('hudStation').textContent = `Stanowisko #${activeTask.station} (${nameVal})`;
+            document.getElementById('hudScore').textContent = 'Wynik weryfikacji: w toku';
+            document.getElementById('taskStationBadge').textContent = `Stanowisko #${activeTask.station}/20 • ${activeTask.orig} → ${activeTask.dest}`;
+            document.getElementById('taskMainTitle').textContent = `Zadanie lotnicze dla Stanowiska #${activeTask.station}`;
+            const extra = FLIGHT_CATALOG_EXTRA[activeTask.station];
+            document.getElementById('taskStudentMeta').textContent = `Uczeń: ${nameVal} (${emailVal}) • Lot: ${activeTask.flight} • Odlot: ${extra.depTime} • Linia: ${activeTask.airline}`;
+
+            const awbPrefix = activeTask.awb.split('-')[0];
+            const awbSerial = activeTask.awb.split('-')[1] || '';
+            document.getElementById('partiesGrid').innerHTML = `
+                <div class="party-box">
+                    <h4>1. Nadawca (Shipper)</h4>
+                    <p>${activeTask.sender}</p>
+                </div>
+                <div class="party-box">
+                    <h4>2. Odbiorca (Consignee)</h4>
+                    <p>${activeTask.receiver}</p>
+                </div>
+                <div class="party-box">
+                    <h4>3. Lot, Porty IATA/ICAO i Cło</h4>
+                    <p><strong>Linia:</strong> ${activeTask.airline}</p>
+                    <p><strong>Lot / Termin:</strong> ${activeTask.flight}</p>
+                    <p><strong>Godzina odlotu:</strong> ${extra.depTime}</p>
+                    <p><strong>Trasa:</strong> ${activeTask.orig} → ${activeTask.dest}</p>
+                    <p style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-color);">
+                        <strong style="color: #93c5fd;">Cło / HS:</strong> ${activeTask.customs}
+                    </p>
+                </div>
+                <div class="party-box" style="grid-column: 1 / -1; border-color: rgba(59, 130, 246, 0.55); background: rgba(59, 130, 246, 0.08);">
+                    <h4 style="color: #93c5fd;">4. Dane dokumentu lotniczego stanowiska — skąd wziąć numer AWB</h4>
+                    <p>
+                        Numer AWB bierzesz bezpośrednio ze zlecenia przydzielonego do stanowiska #${activeTask.station} (<strong>nie</strong> z numeru lotu!):
+                        <strong>Prefix linii (3 cyfry):</strong> <code>${awbPrefix}</code> &nbsp;|&nbsp;
+                        <strong>Numer seryjny (7 cyfr + cyfra kontrolna mod 7):</strong> <code>${awbSerial}</code> &nbsp;|&nbsp;
+                        <strong>Pełny numer AWB stanowiska:</strong> <code style="font-size: 0.98rem; color: #fde68a;">${activeTask.awb}</code>
+                    </p>
+                </div>
+            `;
+
+            document.getElementById('cargoDescriptionText').textContent = `${activeTask.cargoDesc} Rozliczenie: ${activeTask.otherDetails}`;
+            document.getElementById('cargoKpisGrid').innerHTML = `
+                <div class="kpi-tile"><div class="lbl">Liczba sztuk</div><div class="val">${activeTask.pieces} szt.</div></div>
+                <div class="kpi-tile"><div class="lbl">Wymiary 1 szt. (dł×szer×wys)</div><div class="val">${activeTask.l} × ${activeTask.w} × ${activeTask.h} cm</div></div>
+                <div class="kpi-tile"><div class="lbl">Waga brutto / taryfowa</div><div class="val">${formatPL(activeTask.grossWeight)} kg / ${formatPL(activeTask.chargeableWeight)} kg</div></div>
+                <div class="kpi-tile"><div class="lbl">Waluta i warunki (WT/VAL / Other)</div><div class="val">${activeTask.currency} • ${activeTask.wtVal} / ${activeTask.otherTerms}</div></div>
+                <div class="kpi-tile"><div class="lbl">Fracht wagowy</div><div class="val">${formatPL(activeTask.freightAmount)} ${activeTask.currency}</div></div>
+                <div class="kpi-tile"><div class="lbl">Opłaty dodatkowe</div><div class="val">${formatPL(activeTask.otherAmount)} ${activeTask.currency}</div></div>
+            `;
+
+            document.querySelectorAll('input[name="docTypeChoice"]').forEach(r => r.checked = false);
+            ['optCardAWB', 'optCardMAWB', 'optCardHAWB'].forEach(id => document.getElementById(id).style.borderColor = '');
+            document.getElementById('inputAwbNumber').value = '';
+            document.getElementById('inputFlightRoute').value = '';
+            document.getElementById('inputTotalVolume').value = '';
+            document.getElementById('inputTotalCharges').value = '';
+            ['inputAwbNumber', 'inputFlightRoute', 'inputTotalVolume', 'inputTotalCharges'].forEach(id => {
+                document.getElementById(id).classList.remove('correct', 'incorrect');
+            });
+            document.getElementById('chkHeaderDone').checked = false;
+            document.getElementById('chkCargoDone').checked = false;
+            document.getElementById('verificationFeedback').className = 'feedback-banner';
+
+            renderFlightCatalog(activeTask.station);
+            fillCalcFromActiveTask();
+
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-task').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleHint() {
+            document.getElementById('formulaHintBox').classList.toggle('open');
+        }
+
+        let lastCalcVol = null;
+        let lastCalcTotalCharges = null;
+
+        
+        const FLIGHT_CATALOG_EXTRA = {
+            1: {
+                depTime: '08:20 CET',
+                flights: [
+                    { code: 'LH1615', date: '18DEC', dep: '08:20 CET', route: 'WAW (EPWA) → FRA (EDDF)', carrier: 'Lufthansa Cargo (LH / GEC)', aircraft: 'Boeing 777F (D-ALFA)', isTarget: true },
+                    { code: 'LH1613', date: '18DEC', dep: '13:45 CET', route: 'WAW (EPWA) → FRA (EDDF)', carrier: 'Lufthansa Cargo (LH / GEC)', aircraft: 'Airbus A321-200 (D-AIEC)', isTarget: false },
+                    { code: 'LH1617', date: '18DEC', dep: '18:10 CET', route: 'WAW (EPWA) → FRA (EDDF)', carrier: 'Lufthansa Cargo (LH / GEC)', aircraft: 'Boeing 737-800 BCF (D-ABKI)', isTarget: false }
+                ]
+            },
+            2: {
+                depTime: '07:05 CET',
+                flights: [
+                    { code: 'KL1366', date: '18DEC', dep: '07:05 CET', route: 'WAW (EPWA) → AMS (EHAM)', carrier: 'KLM Cargo (KL / KLM)', aircraft: 'Boeing 737-800 (PH-BXA)', isTarget: true },
+                    { code: 'KL1362', date: '18DEC', dep: '12:15 CET', route: 'WAW (EPWA) → AMS (EHAM)', carrier: 'KLM Cargo (KL / KLM)', aircraft: 'Embraer E195-E2 (PH-NXA)', isTarget: false },
+                    { code: 'KL1368', date: '18DEC', dep: '17:40 CET', route: 'WAW (EPWA) → AMS (EHAM)', carrier: 'KLM Cargo (KL / KLM)', aircraft: 'Boeing 737-900 (PH-BXR)', isTarget: false }
+                ]
+            },
+            3: {
+                depTime: '14:35 CET',
+                flights: [
+                    { code: 'EK180', date: '19DEC', dep: '14:35 CET', route: 'WAW (EPWA) → DXB (OMDB)', carrier: 'Emirates SkyCargo (EK / UAE)', aircraft: 'Boeing 777-300ER (A6-ENB)', isTarget: true },
+                    { code: 'EK178', date: '19DEC', dep: '21:50 CET', route: 'WAW (EPWA) → DXB (OMDB)', carrier: 'Emirates SkyCargo (EK / UAE)', aircraft: 'Boeing 777F (A6-EFM)', isTarget: false }
+                ]
+            },
+            4: {
+                depTime: '16:50 CET',
+                flights: [
+                    { code: 'LO003', date: '19DEC', dep: '16:50 CET', route: 'WAW (EPWA) → ORD (KORD)', carrier: 'LOT Polish Airlines (LO / LOT)', aircraft: 'Boeing 787-8 Dreamliner (SP-LRA)', isTarget: true },
+                    { code: 'LO001', date: '19DEC', dep: '17:20 CET', route: 'WAW (EPWA) → JFK (KJFK)', carrier: 'LOT Polish Airlines (LO / LOT)', aircraft: 'Boeing 787-9 Dreamliner (SP-LSC)', isTarget: false }
+                ]
+            },
+            5: {
+                depTime: '16:05 CET',
+                flights: [
+                    { code: 'QR264', date: '20DEC', dep: '16:05 CET', route: 'WAW (EPWA) → DOH (OTBD)', carrier: 'Qatar Airways Cargo (QR / QTR)', aircraft: 'Boeing 777F (A7-BFG)', isTarget: true },
+                    { code: 'QR260', date: '20DEC', dep: '09:30 CET', route: 'WAW (EPWA) → DOH (OTBD)', carrier: 'Qatar Airways Cargo (QR / QTR)', aircraft: 'Boeing 787-8 (A7-BCA)', isTarget: false }
+                ]
+            },
+            6: {
+                depTime: '19:15 CET',
+                flights: [
+                    { code: 'TK1266', date: '20DEC', dep: '19:15 CET', route: 'WAW (EPWA) → IST (LTFM)', carrier: 'Turkish Cargo (TK / THY)', aircraft: 'Airbus A321neo (TC-LSA)', isTarget: true },
+                    { code: 'TK1264', date: '20DEC', dep: '11:40 CET', route: 'WAW (EPWA) → IST (LTFM)', carrier: 'Turkish Cargo (TK / THY)', aircraft: 'Boeing 777F (TC-LJJ)', isTarget: false }
+                ]
+            },
+            7: {
+                depTime: '10:25 CET',
+                flights: [
+                    { code: 'AF1147', date: '21DEC', dep: '10:25 CET', route: 'WAW (EPWA) → CDG (LFPG)', carrier: 'Air France Cargo (AF / AFR)', aircraft: 'Airbus A220-300 (F-HZUA)', isTarget: true },
+                    { code: 'AF1047', date: '21DEC', dep: '15:55 CET', route: 'WAW (EPWA) → CDG (LFPG)', carrier: 'Air France Cargo (AF / AFR)', aircraft: 'Airbus A319 (F-GRXH)', isTarget: false }
+                ]
+            },
+            8: {
+                depTime: '11:30 CET',
+                flights: [
+                    { code: 'BA847', date: '21DEC', dep: '11:30 CET', route: 'WAW (EPWA) → LHR (EGLL)', carrier: 'British Airways World Cargo (BA / BAW)', aircraft: 'Airbus A320neo (G-TTNA)', isTarget: true },
+                    { code: 'BA851', date: '21DEC', dep: '17:00 CET', route: 'WAW (EPWA) → LHR (EGLL)', carrier: 'British Airways World Cargo (BA / BAW)', aircraft: 'Boeing 777F (G-YMMA)', isTarget: false }
+                ]
+            },
+            9: {
+                depTime: '09:10 CET',
+                flights: [
+                    { code: 'LH1613', date: '22DEC', dep: '09:10 CET', route: 'WAW (EPWA) → MUC (EDDM)', carrier: 'Lufthansa Cargo (LH / GEC)', aircraft: 'Airbus A320-200 (D-AIQW)', isTarget: true },
+                    { code: 'LH1615', date: '22DEC', dep: '14:20 CET', route: 'WAW (EPWA) → FRA (EDDF)', carrier: 'Lufthansa Cargo (LH / GEC)', aircraft: 'Boeing 777F (D-ALFA)', isTarget: false }
+                ]
+            },
+            10: {
+                depTime: '07:55 CET',
+                flights: [
+                    { code: 'KL0643', date: '22DEC', dep: '07:55 CET', route: 'WAW (EPWA) → JFK (KJFK)', carrier: 'KLM Cargo (KL / KLM)', aircraft: 'Boeing 787-9 Dreamliner (PH-BHA)', isTarget: true },
+                    { code: 'KL1366', date: '22DEC', dep: '07:05 CET', route: 'WAW (EPWA) → AMS (EHAM)', carrier: 'KLM Cargo (KL / KLM)', aircraft: 'Boeing 737-800 (PH-BXA)', isTarget: false }
+                ]
+            },
+            11: {
+                depTime: '14:35 CET',
+                flights: [
+                    { code: 'EK180', date: '23DEC', dep: '14:35 CET', route: 'WAW (EPWA) → DXB (OMDB)', carrier: 'Emirates SkyCargo (EK / UAE)', aircraft: 'Boeing 777-300ER (A6-ENB)', isTarget: true },
+                    { code: 'EK178', date: '23DEC', dep: '21:50 CET', route: 'WAW (EPWA) → DXB (OMDB)', carrier: 'Emirates SkyCargo (EK / UAE)', aircraft: 'Boeing 777F (A6-EFM)', isTarget: false }
+                ]
+            },
+            12: {
+                depTime: '12:40 CET',
+                flights: [
+                    { code: 'LO225', date: '23DEC', dep: '12:40 CET', route: 'WAW (EPWA) → VIE (LOWW)', carrier: 'LOT Polish Airlines (LO / LOT)', aircraft: 'Embraer E195 (SP-LNF)', isTarget: true },
+                    { code: 'LO229', date: '23DEC', dep: '18:25 CET', route: 'WAW (EPWA) → VIE (LOWW)', carrier: 'LOT Polish Airlines (LO / LOT)', aircraft: 'Boeing 737 MAX 8 (SP-LVA)', isTarget: false }
+                ]
+            },
+            13: {
+                depTime: '16:05 CET',
+                flights: [
+                    { code: 'QR264', date: '24DEC', dep: '16:05 CET', route: 'WAW (EPWA) → DOH (OTBD)', carrier: 'Qatar Airways Cargo (QR / QTR)', aircraft: 'Boeing 777F (A7-BFG)', isTarget: true },
+                    { code: 'QR260', date: '24DEC', dep: '09:30 CET', route: 'WAW (EPWA) → DOH (OTBD)', carrier: 'Qatar Airways Cargo (QR / QTR)', aircraft: 'Boeing 787-8 (A7-BCA)', isTarget: false }
+                ]
+            },
+            14: {
+                depTime: '19:15 CET',
+                flights: [
+                    { code: 'TK1266', date: '24DEC', dep: '19:15 CET', route: 'WAW (EPWA) → IST (LTFM)', carrier: 'Turkish Cargo (TK / THY)', aircraft: 'Airbus A321neo (TC-LSA)', isTarget: true },
+                    { code: 'TK1264', date: '24DEC', dep: '11:40 CET', route: 'WAW (EPWA) → IST (LTFM)', carrier: 'Turkish Cargo (TK / THY)', aircraft: 'Boeing 777F (TC-LJJ)', isTarget: false }
+                ]
+            },
+            15: {
+                depTime: '10:25 CET',
+                flights: [
+                    { code: 'AF1147', date: '25DEC', dep: '10:25 CET', route: 'WAW (EPWA) → CDG (LFPG)', carrier: 'Air France Cargo (AF / AFR)', aircraft: 'Airbus A220-300 (F-HZUA)', isTarget: true },
+                    { code: 'AF1047', date: '25DEC', dep: '15:55 CET', route: 'WAW (EPWA) → CDG (LFPG)', carrier: 'Air France Cargo (AF / AFR)', aircraft: 'Airbus A319 (F-GRXH)', isTarget: false }
+                ]
+            },
+            16: {
+                depTime: '11:30 CET',
+                flights: [
+                    { code: 'BA847', date: '25DEC', dep: '11:30 CET', route: 'WAW (EPWA) → LHR (EGLL)', carrier: 'British Airways World Cargo (BA / BAW)', aircraft: 'Airbus A320neo (G-TTNA)', isTarget: true },
+                    { code: 'BA851', date: '25DEC', dep: '17:00 CET', route: 'WAW (EPWA) → LHR (EGLL)', carrier: 'British Airways World Cargo (BA / BAW)', aircraft: 'Boeing 777F (G-YMMA)', isTarget: false }
+                ]
+            },
+            17: {
+                depTime: '08:20 CET',
+                flights: [
+                    { code: 'LH1615', date: '26DEC', dep: '08:20 CET', route: 'WAW (EPWA) → FRA (EDDF)', carrier: 'Lufthansa Cargo (LH / GEC)', aircraft: 'Boeing 777F (D-ALFA)', isTarget: true },
+                    { code: 'LH1613', date: '26DEC', dep: '13:45 CET', route: 'WAW (EPWA) → FRA (EDDF)', carrier: 'Lufthansa Cargo (LH / GEC)', aircraft: 'Airbus A321-200 (D-AIEC)', isTarget: false }
+                ]
+            },
+            18: {
+                depTime: '07:05 CET',
+                flights: [
+                    { code: 'KL1366', date: '26DEC', dep: '07:05 CET', route: 'WAW (EPWA) → AMS (EHAM)', carrier: 'KLM Cargo (KL / KLM)', aircraft: 'Boeing 737-800 (PH-BXA)', isTarget: true },
+                    { code: 'KL1362', date: '26DEC', dep: '12:15 CET', route: 'WAW (EPWA) → AMS (EHAM)', carrier: 'KLM Cargo (KL / KLM)', aircraft: 'Embraer E195-E2 (PH-NXA)', isTarget: false }
+                ]
+            },
+            19: {
+                depTime: '15:10 CET',
+                flights: [
+                    { code: 'LO045', date: '27DEC', dep: '15:10 CET', route: 'WAW (EPWA) → YYZ (CYYZ)', carrier: 'LOT Polish Airlines (LO / LOT)', aircraft: 'Boeing 787-8 Dreamliner (SP-LRB)', isTarget: true },
+                    { code: 'LO003', date: '27DEC', dep: '16:50 CET', route: 'WAW (EPWA) → ORD (KORD)', carrier: 'LOT Polish Airlines (LO / LOT)', aircraft: 'Boeing 787-8 Dreamliner (SP-LRA)', isTarget: false }
+                ]
+            },
+            20: {
+                depTime: '14:35 CET',
+                flights: [
+                    { code: 'EK180', date: '27DEC', dep: '14:35 CET', route: 'WAW (EPWA) → DXB (OMDB)', carrier: 'Emirates SkyCargo (EK / UAE)', aircraft: 'Boeing 777-300ER (A6-ENB)', isTarget: true },
+                    { code: 'EK178', date: '27DEC', dep: '21:50 CET', route: 'WAW (EPWA) → DXB (OMDB)', carrier: 'Emirates SkyCargo (EK / UAE)', aircraft: 'Boeing 777F (A6-EFM)', isTarget: false }
+                ]
+            }
+        };
+
+        function syncCatalogSelection(code) {
+            document.querySelectorAll('input[name="catalogFlightChoice"]').forEach(inp => {
+                inp.checked = (inp.value === code);
+            });
+        }
+
+        function renderFlightCatalog(stationNum) {
+            const bodies = [
+                document.getElementById('topFlightCatalogTableBody'),
+                document.getElementById('flightCatalogTableBody')
+            ].filter(Boolean);
+            bodies.forEach(tbody => tbody.innerHTML = '');
+            const extra = FLIGHT_CATALOG_EXTRA[stationNum];
+            if (!extra) return;
+
+            bodies.forEach((tbody, bIdx) => {
+                const groupName = `catalogFlightChoice_${bIdx}`;
+                extra.flights.forEach((fl) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><input type="radio" name="${groupName}" data-sync-code="${fl.code}" value="${fl.code}"></td>
+                        <td><strong>${fl.code}</strong></td>
+                        <td>${fl.date}</td>
+                        <td><strong>${fl.dep}</strong></td>
+                        <td>${fl.route}</td>
+                        <td>${fl.carrier}</td>
+                        <td>${fl.aircraft}</td>
+                    `;
+                    tr.style.cursor = 'pointer';
+                    const radio = tr.querySelector('input[type="radio"]');
+                    radio.addEventListener('change', () => {
+                        document.querySelectorAll(`input[data-sync-code="${fl.code}"]`).forEach(r => {
+                            r.checked = radio.checked;
+                        });
+                    });
+                    tr.addEventListener('click', (e) => {
+                        if (e.target.tagName !== 'INPUT') {
+                            radio.checked = true;
+                            document.querySelectorAll(`input[data-sync-code="${fl.code}"]`).forEach(r => {
+                                r.checked = true;
+                            });
+                        }
+                    });
+                    tbody.appendChild(tr);
+                });
+            });
+        }
+
+        function fillCalcFromActiveTask() {
+            if (!activeTask) return;
+            document.getElementById('calcPieces').value = String(activeTask.pieces);
+            document.getElementById('calcL').value = String(activeTask.l);
+            document.getElementById('calcW').value = String(activeTask.w);
+            document.getElementById('calcH').value = String(activeTask.h);
+            document.getElementById('calcGross').value = String(activeTask.grossWeight);
+            document.getElementById('calcFreightAmt').value = String(activeTask.freightAmount);
+            document.getElementById('calcOtherAmt').value = String(activeTask.otherAmount);
+            const digitsOnly = activeTask.awb.replace(/[^0-9]/g, '');
+            document.getElementById('calcSerial7').value = digitsOnly.slice(3, 10);
+            runMiniCalc();
+        }
+
+        function runMiniCalc() {
+            const pcs = parseUserNumber(document.getElementById('calcPieces').value);
+            const l = parseUserNumber(document.getElementById('calcL').value);
+            const w = parseUserNumber(document.getElementById('calcW').value);
+            const h = parseUserNumber(document.getElementById('calcH').value);
+            const fr = parseUserNumber(document.getElementById('calcFreightAmt').value);
+            const oth = parseUserNumber(document.getElementById('calcOtherAmt').value);
+            const s7 = (document.getElementById('calcSerial7').value || '').replace(/[^0-9]/g, '');
+            const curr = activeTask ? activeTask.currency : '';
+
+            lastCalcVol = null;
+            let volText = '— m³';
+            let volWText = '— kg';
+            if (!isNaN(pcs) && !isNaN(l) && !isNaN(w) && !isNaN(h)) {
+                lastCalcVol = round4(pcs * (l * w * h) / 1000000);
+                volText = `${formatPL(lastCalcVol)} m³`;
+                volWText = `${formatPL(round2(lastCalcVol * 166.67))} kg`;
+            }
+
+            lastCalcTotalCharges = null;
+            let totalText = '—';
+            if (!isNaN(fr) && !isNaN(oth)) {
+                lastCalcTotalCharges = round2(fr + oth);
+                totalText = `${formatPL(lastCalcTotalCharges)} ${curr}`;
+            }
+
+            let mod7Text = '—';
+            if (s7.length === 7) {
+                mod7Text = String(Number(s7) % 7);
+            }
+
+            document.getElementById('calcResVol').textContent = volText;
+            document.getElementById('calcResVolW').textContent = volWText;
+            document.getElementById('calcResTotal').textContent = totalText;
+            document.getElementById('calcResMod7').textContent = mod7Text;
+        }
+
+        function copyCalcToAnswerFields() {
+            if (lastCalcVol !== null) {
+                document.getElementById('inputTotalVolume').value = formatPL(lastCalcVol);
+            }
+            if (lastCalcTotalCharges !== null) {
+                document.getElementById('inputTotalCharges').value = formatPL(lastCalcTotalCharges);
+            }
+        }
+
+        function verifyStudentWork() {
+            if (!activeTask) return;
+            const ans = calcAirAnswers(activeTask);
+            let points = 0;
+            const maxPoints = 5;
+            const notes = [];
+
+            const chosenDoc = document.querySelector('input[name="docTypeChoice"]:checked')?.value || '';
+            ['optCardAWB', 'optCardMAWB', 'optCardHAWB'].forEach(id => document.getElementById(id).style.borderColor = '');
+            if (chosenDoc === activeTask.docType) {
+                points++;
+                document.getElementById('optCard' + chosenDoc).style.borderColor = 'var(--accent-emerald)';
+            } else {
+                if (chosenDoc) document.getElementById('optCard' + chosenDoc).style.borderColor = 'var(--accent-red)';
+                notes.push(`Wybierz właściwy typ dokumentu lotniczego (${activeTask.docType}).`);
+            }
+
+            const awbEl = document.getElementById('inputAwbNumber');
+            const fltEl = document.getElementById('inputFlightRoute');
+            const awbClean = awbEl.value.replace(/[^0-9]/g, '');
+            const expectedAwbClean = activeTask.awb.replace(/[^0-9]/g, '');
+            const fltVal = fltEl.value.toUpperCase();
+            awbEl.classList.remove('correct', 'incorrect');
+            fltEl.classList.remove('correct', 'incorrect');
+
+            const fltCode = activeTask.flight.split('/')[0].trim().toUpperCase();
+            const origIata = activeTask.orig.split('/')[0].trim().toUpperCase();
+            const destIata = activeTask.dest.split('/')[0].trim().toUpperCase();
+            const fltOk = fltVal.includes(fltCode) && fltVal.includes(origIata) && fltVal.includes(destIata);
+
+            if (awbClean === expectedAwbClean && fltOk) {
+                points++;
+                awbEl.classList.add('correct');
+                fltEl.classList.add('correct');
+            } else {
+                if (awbClean !== expectedAwbClean) awbEl.classList.add('incorrect');
+                if (!fltOk) fltEl.classList.add('incorrect');
+                notes.push(`Sprawdź numer AWB (${activeTask.awb}) oraz numer lotu i porty (${fltCode}, ${origIata} → ${destIata}).`);
+            }
+
+            const volEl = document.getElementById('inputTotalVolume');
+            const volVal = parseUserNumber(volEl.value);
+            volEl.classList.remove('correct', 'incorrect');
+            if (!isNaN(volVal) && Math.abs(volVal - ans.totalVolume) <= 0.01) {
+                points++;
+                volEl.classList.add('correct');
+            } else {
+                volEl.classList.add('incorrect');
+                notes.push(`Nieprawidłowa objętość całkowita [m³] — poprawna wartość to ok. ${formatPL(ans.totalVolume)} m³.`);
+            }
+
+            const chgEl = document.getElementById('inputTotalCharges');
+            const chgVal = parseUserNumber(chgEl.value);
+            chgEl.classList.remove('correct', 'incorrect');
+            if (!isNaN(chgVal) && Math.abs(chgVal - ans.totalCharges) <= 0.05) {
+                points++;
+                chgEl.classList.add('correct');
+            } else {
+                chgEl.classList.add('incorrect');
+                notes.push(`Nieprawidłowa suma opłat — fracht + opłaty dodatkowe = ${formatPL(ans.totalCharges)} ${activeTask.currency}.`);
+            }
+
+            const extra = FLIGHT_CATALOG_EXTRA[activeTask.station];
+            const targetFlightObj = extra.flights.find(f => f.isTarget);
+            const chosenCatalog = (document.querySelector('input[data-sync-code]:checked')?.getAttribute('data-sync-code')) || '';
+            const catalogOk = chosenCatalog === targetFlightObj.code;
+            if (!catalogOk) {
+                notes.push(`Wybierz z katalogu właściwy lot i samolot dla tej trasy (${targetFlightObj.code}, ${targetFlightObj.date}, odlot ${targetFlightObj.dep}, ${targetFlightObj.aircraft}).`);
+            }
+
+            if (document.getElementById('chkHeaderDone').checked && document.getElementById('chkCargoDone').checked && catalogOk) {
+                points++;
+            } else if (document.getElementById('chkHeaderDone').checked && document.getElementById('chkCargoDone').checked) {
+                notes.push('Uzupełnij wybór właściwego lotu/samolotu w katalogu (1D).');
+            } else {
+                notes.push('Zaznacz oba potwierdzenia wypełnienia w generatorze AWB oraz wybierz lot/samolot z katalogu.');
+            }
+
+            document.getElementById('hudScore').textContent = `Wynik weryfikacji: ${points} / ${maxPoints} pkt`;
+            const fb = document.getElementById('verificationFeedback');
+
+            if (points === maxPoints) {
+                fb.className = 'feedback-banner success show';
+                fb.innerHTML = `✅ <strong>Świetnie! Komplet punktów (${points}/${maxPoints})</strong> dla stanowiska #${activeTask.station} (${activeTask.docType} ${activeTask.awb}).`;
+            } else {
+                fb.className = 'feedback-banner warning show';
+                fb.innerHTML = `⚠ <strong>Uzyskano ${points} / ${maxPoints} pkt.</strong><br><ul style="margin-left:18px;margin-top:6px;">${notes.map(n => `<li>${n}</li>`).join('')}</ul>`;
+            }
+        }
+
+        function openTeacherModal() { document.getElementById('teacherModal').classList.add('open'); }
+        function closeTeacherModal() { document.getElementById('teacherModal').classList.remove('open'); }
+
+        function unlockTeacherKey() {
+            const pin = document.getElementById('teacherPinInput').value.trim();
+            if (pin === '7559') {
+                document.getElementById('teacherPinGate').classList.add('hidden');
+                document.getElementById('teacherKeyContent').classList.remove('hidden');
+                renderTeacherKeyTable();
+            } else {
+                document.getElementById('teacherPinError').textContent = 'Nieprawidłowy kod PIN.';
+            }
+        }
+
+        function renderTeacherKeyTable() {
+            const tbody = document.getElementById('teacherKeyTableBody');
+            tbody.innerHTML = '';
+            AIR_TASKS.forEach(t => {
+                const ans = calcAirAnswers(t);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>#${t.station}</strong></td>
+                    <td><span class="tag tag-blue">${t.docType}</span></td>
+                    <td><code>${t.awb}</code></td>
+                    <td>${t.flight} (${t.orig} → ${t.dest})</td>
+                    <td><strong>${formatPL(ans.totalVolume)} m³</strong></td>
+                    <td><strong>${formatPL(ans.totalCharges)} ${t.currency}</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+
+        function getCurrentPolandDateTime() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('pl-PL', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            const timeStr = now.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            return { dateStr, timeStr, full: `${dateStr}, godz. ${timeStr}` };
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function buildPrintReport() {
+            const container = document.getElementById('printReportView');
+            if (!activeTask) {
+                container.innerHTML = '<p>Brak przypisanego stanowiska do wygenerowania raportu.</p>';
+                return;
+            }
+            const dt = getCurrentPolandDateTime();
+            const extra = FLIGHT_CATALOG_EXTRA[activeTask.station];
+            const ans = calcAirAnswers(activeTask);
+
+            const chosenDoc = document.querySelector('input[name="docTypeChoice"]:checked')?.value || '— (nie wybrano)';
+            const inputAwb = document.getElementById('inputAwbNumber').value.trim() || '— (brak wpisu)';
+            const inputRoute = document.getElementById('inputFlightRoute').value.trim() || '— (brak wpisu)';
+            const inputVol = document.getElementById('inputTotalVolume').value.trim() || '— (brak wpisu)';
+            const inputChg = document.getElementById('inputTotalCharges').value.trim() || '— (brak wpisu)';
+            const chosenCatalogCode = document.querySelector('input[data-sync-code]:checked')?.getAttribute('data-sync-code') || '';
+            const chosenCatalogObj = extra.flights.find(f => f.code === chosenCatalogCode);
+            const chosenCatalogText = chosenCatalogObj
+                ? `${chosenCatalogObj.code} | ${chosenCatalogObj.date}, odlot ${chosenCatalogObj.dep} | ${chosenCatalogObj.aircraft}`
+                : '— (nie wybrano z katalogu)';
+
+            const hudScoreText = document.getElementById('hudScore').textContent || '—';
+
+            container.innerHTML = `
+                <div class="pr-header">
+                    <div>
+                        <div class="pr-title">RAPORT WYKONANIA ZADANIA — LIST LOTNICZY (AWB / MAWB / HAWB)</div>
+                        <div class="pr-sub">Spedycja lotnicza • Karta podsumowania stanowiska ucznia</div>
+                    </div>
+                    <div class="pr-badge">STANOWISKO #${activeTask.station} / 20</div>
+                </div>
+
+                <div class="pr-block">
+                    <h4>1. Dane ucznia i czas wypełnienia</h4>
+                    <table class="pr-table">
+                        <tr>
+                            <th>Imię i nazwisko ucznia</th>
+                            <td><strong>${escapeHtml(currentStudentName)}</strong></td>
+                            <th>Data i godzina wypełnienia</th>
+                            <td><strong>${escapeHtml(dt.full)}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Adres e-mail ucznia</th>
+                            <td>${escapeHtml(currentStudentEmail)}</td>
+                            <th>Numer stanowiska</th>
+                            <td><strong>Stanowisko #${activeTask.station}</strong></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="pr-block">
+                    <h4>2. Trasa lotnicza, linia, rejs oraz dokument przewozowy</h4>
+                    <table class="pr-table">
+                        <tr>
+                            <th>Trasa (IATA / ICAO)</th>
+                            <td><strong>${escapeHtml(activeTask.orig)} → ${escapeHtml(activeTask.dest)}</strong></td>
+                            <th>Linia lotnicza</th>
+                            <td>${escapeHtml(activeTask.airline)}</td>
+                        </tr>
+                        <tr>
+                            <th>Lot / Termin / Odlot</th>
+                            <td>${escapeHtml(activeTask.flight)} • Odlot: <strong>${escapeHtml(extra.depTime)}</strong></td>
+                            <th>Numer AWB stanowiska</th>
+                            <td><strong>${escapeHtml(activeTask.awb)}</strong> (typ: ${escapeHtml(activeTask.docType)})</td>
+                        </tr>
+                        <tr>
+                            <th>Nadawca (Shipper)</th>
+                            <td colspan="3">${escapeHtml(activeTask.sender)}</td>
+                        </tr>
+                        <tr>
+                            <th>Odbiorca (Consignee)</th>
+                            <td colspan="3">${escapeHtml(activeTask.receiver)}</td>
+                        </tr>
+                        <tr>
+                            <th>Procedura celna / HS</th>
+                            <td colspan="3">${escapeHtml(activeTask.customs)}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="pr-block">
+                    <h4>3. Ładunek oraz warunki rozliczenia frachtu</h4>
+                    <table class="pr-table">
+                        <tr>
+                            <th>Opis ładunku</th>
+                            <td colspan="3">${escapeHtml(activeTask.cargoDesc)}</td>
+                        </tr>
+                        <tr>
+                            <th>Liczba sztuk i wymiary</th>
+                            <td>${activeTask.pieces} szt. • ${activeTask.l} × ${activeTask.w} × ${activeTask.h} cm</td>
+                            <th>Waga brutto / taryfowa</th>
+                            <td>${formatPL(activeTask.grossWeight)} kg / ${formatPL(activeTask.chargeableWeight)} kg</td>
+                        </tr>
+                        <tr>
+                            <th>Fracht i opłaty dodatkowe</th>
+                            <td>Fracht: ${formatPL(activeTask.freightAmount)} ${activeTask.currency} + Inne: ${formatPL(activeTask.otherAmount)} ${activeTask.currency}</td>
+                            <th>Waluta i warunki (PP/CC)</th>
+                            <td>${activeTask.currency} • WT/VAL: ${activeTask.wtVal} / Other: ${activeTask.otherTerms}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="pr-block">
+                    <h4>4. Wprowadzone odpowiedzi i obliczenia ucznia</h4>
+                    <table class="pr-table">
+                        <tr>
+                            <th>Wybrany typ dokumentu (1A)</th>
+                            <td><strong>${escapeHtml(chosenDoc)}</strong></td>
+                            <th>Wpisany numer AWB (1B)</th>
+                            <td><strong>${escapeHtml(inputAwb)}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Wpisany lot i porty (1C)</th>
+                            <td colspan="3">${escapeHtml(inputRoute)}</td>
+                        </tr>
+                        <tr>
+                            <th>Wybrany rejs / samolot</th>
+                            <td colspan="3">${escapeHtml(chosenCatalogText)}</td>
+                        </tr>
+                        <tr>
+                            <th>Obliczona objętość [m³] (2A)</th>
+                            <td><strong>${escapeHtml(inputVol)} m³</strong> (wzorzec: ${formatPL(ans.totalVolume)} m³)</td>
+                            <th>Obliczona suma opłat (2B)</th>
+                            <td><strong>${escapeHtml(inputChg)} ${activeTask.currency}</strong> (wzorzec: ${formatPL(ans.totalCharges)} ${activeTask.currency})</td>
+                        </tr>
+                        <tr>
+                            <th>Status weryfikacji</th>
+                            <td colspan="3"><strong>${escapeHtml(hudScoreText)}</strong></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="pr-footer">
+                    <span>Wygenerowano: ${escapeHtml(dt.full)}</span>
+                    <span>Sprawdzian Praktyczny: AWB / MAWB / HAWB • Stanowisko #${activeTask.station}</span>
+                </div>
+            `;
+        }
+
+        function prepareAndPrintReport() {
+            buildPrintReport();
+            window.print();
+        }
+
+        window.addEventListener('beforeprint', buildPrintReport);
+
+        function bindStationSelectListener() {
+            const sel = document.getElementById('stationSelect');
+            if (!sel || sel.dataset.bound === '1') return;
+            sel.dataset.bound = '1';
+            sel.addEventListener('change', () => {
+                const statusEl = document.getElementById('randomStationStatus');
+                const val = Number(sel.value);
+                if (statusEl) {
+                    if (val >= 1 && val <= 20) {
+                        const t = AIR_TASKS.find(item => item.station === val);
+                        statusEl.textContent = t
+                            ? `✓ Wybrano: Stanowisko nr ${val} (${t.orig} → ${t.dest})`
+                            : `✓ Wybrano: Stanowisko nr ${val}`;
+                    } else {
+                        statusEl.textContent = '';
+                    }
+                }
+            });
+        }
+
+        initSelectors();
+        bindStationSelectListener();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initSelectors();
+            bindStationSelectListener();
+        });
+    </script>
+</body>
+</html>
