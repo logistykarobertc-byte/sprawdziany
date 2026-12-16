@@ -833,40 +833,40 @@
                 <div class="mini-calc-box no-print">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                         <strong style="font-size: 0.9rem; color: #fbbf24;">🧮 Kalkulator lotniczy (objętość, waga objętościowa IATA, mod 7, suma opłat)</strong>
-                        <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.76rem;" onclick="fillCalcFromActiveTask()">Wczytaj dane ładunku</button>
+                        <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.76rem;" onclick="fillCalcFromActiveTask()">Wyczyść pola</button>
                     </div>
                     <div class="mini-calc-grid">
                         <div>
                             <label for="calcPieces">Liczba sztuk / pakunków</label>
-                            <input type="text" id="calcPieces" inputmode="decimal" oninput="runMiniCalc()">
+                            <input type="text" id="calcPieces" placeholder="np. 4" inputmode="decimal" oninput="runMiniCalc()">
                         </div>
                         <div>
                             <label for="calcL">Długość [cm]</label>
-                            <input type="text" id="calcL" inputmode="decimal" oninput="runMiniCalc()">
+                            <input type="text" id="calcL" placeholder="cm" inputmode="decimal" oninput="runMiniCalc()">
                         </div>
                         <div>
                             <label for="calcW">Szerokość [cm]</label>
-                            <input type="text" id="calcW" inputmode="decimal" oninput="runMiniCalc()">
+                            <input type="text" id="calcW" placeholder="cm" inputmode="decimal" oninput="runMiniCalc()">
                         </div>
                         <div>
                             <label for="calcH">Wysokość [cm]</label>
-                            <input type="text" id="calcH" inputmode="decimal" oninput="runMiniCalc()">
+                            <input type="text" id="calcH" placeholder="cm" inputmode="decimal" oninput="runMiniCalc()">
                         </div>
                         <div>
                             <label for="calcGross">Waga brutto [kg]</label>
-                            <input type="text" id="calcGross" inputmode="decimal" oninput="runMiniCalc()">
+                            <input type="text" id="calcGross" placeholder="kg" inputmode="decimal" oninput="runMiniCalc()">
                         </div>
                         <div>
                             <label for="calcFreightAmt">Fracht wagowy</label>
-                            <input type="text" id="calcFreightAmt" inputmode="decimal" oninput="runMiniCalc()">
+                            <input type="text" id="calcFreightAmt" placeholder="kwota" inputmode="decimal" oninput="runMiniCalc()">
                         </div>
                         <div>
                             <label for="calcOtherAmt">Opłaty dodatkowe</label>
-                            <input type="text" id="calcOtherAmt" inputmode="decimal" oninput="runMiniCalc()">
+                            <input type="text" id="calcOtherAmt" placeholder="kwota" inputmode="decimal" oninput="runMiniCalc()">
                         </div>
                         <div>
                             <label for="calcSerial7">7 cyfr bazy AWB (mod 7)</label>
-                            <input type="text" id="calcSerial7" inputmode="numeric" maxlength="7" oninput="runMiniCalc()">
+                            <input type="text" id="calcSerial7" placeholder="7 cyfr" inputmode="numeric" maxlength="7" oninput="runMiniCalc()">
                         </div>
                     </div>
                     <div class="mini-calc-result" id="calcOutputBar">
@@ -876,7 +876,7 @@
                             Suma opłat: <strong id="calcResTotal">—</strong> &nbsp;|&nbsp;
                             Cyfra mod 7: <strong id="calcResMod7">—</strong>
                         </div>
-                        <button type="button" class="mini-calc-btn-copy" onclick="copyCalcToAnswerFields()">⤵ Przenieś objętość i sumę opłat</button>
+                        <span style="font-size: 0.78rem; color: #a7f3d0;">Wpisz obliczone wartości ręcznie w polach 2A i 2B poniżej</span>
                     </div>
                 </div>
 
@@ -1633,16 +1633,11 @@
         }
 
         function fillCalcFromActiveTask() {
-            if (!activeTask) return;
-            document.getElementById('calcPieces').value = String(activeTask.pieces);
-            document.getElementById('calcL').value = String(activeTask.l);
-            document.getElementById('calcW').value = String(activeTask.w);
-            document.getElementById('calcH').value = String(activeTask.h);
-            document.getElementById('calcGross').value = String(activeTask.grossWeight);
-            document.getElementById('calcFreightAmt').value = String(activeTask.freightAmount);
-            document.getElementById('calcOtherAmt').value = String(activeTask.otherAmount);
-            const digitsOnly = activeTask.awb.replace(/[^0-9]/g, '');
-            document.getElementById('calcSerial7').value = digitsOnly.slice(3, 10);
+            // Uczeń samodzielnie wpisuje ilości i wartości na podstawie treści zadania
+            ['calcPieces', 'calcL', 'calcW', 'calcH', 'calcGross', 'calcFreightAmt', 'calcOtherAmt', 'calcSerial7'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
             runMiniCalc();
         }
 
