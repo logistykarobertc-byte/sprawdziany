@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Sprawdzian Praktyczny: Lotnicze Listy Przewozowe AWB / MAWB / HAWB (20 Stanowisk)</title>
+    <style>
+        :root {
+            --bg-body: #0b1120;
+            --bg-card: #111827;
+            --bg-card-elevated: #1e293b;
+            --bg-input: #0f172a;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-amber: #f59e0b;
+            --accent-amber-soft: rgba(245, 158, 11, 0.14);
+            --accent-emerald: #10b981;
+            --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+            --accent-blue: #3b82f6;
+            --accent-blue-soft: rgba(59, 130, 246, 0.14);
+            --accent-red: #ef4444;
+            --accent-red-soft: rgba(239, 68, 68, 0.14);
+            --border-color: #334155;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 7px;
+            --zoom-scale: 1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html {
+            font-size: calc(16px * var(--zoom-scale));
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.55;
+            min-height: 100vh;
+            overflow-x: auto;
+        }
+
+        .wms-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .wms-header-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent-blue), #1d4ed8);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+        .brand-text span { font-size: 0.78rem; color: var(--text-muted); }
+
+        .hud-stats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .hud-badge {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .hud-badge.amber { border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; }
+        .hud-badge.emerald { border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
+        .hud-badge.blue { border-color: rgba(59, 130, 246, 0.45); color: #93c5fd; }
+
+        .zoom-toolbar {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-input);
+            border: 1px solid rgba(59, 130, 246, 0.45);
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+
+        .zoom-btn {
+            background: var(--bg-card-elevated);
+            color: #93c5fd;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+
+        .zoom-btn:hover { background: #334155; color: #ffffff; }
+        .zoom-label { font-size: 0.78rem; font-weight: 700; color: #bfdbfe; min-width: 44px; text-align: center; }
+
+        .container { max-width: 1140px; margin: 0 auto; padding: 24px 18px 60px; }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            animation: fadeIn 0.25s ease;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .card-title { font-size: 1.3rem; font-weight: 700; color: var(--text-primary); }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .tag-amber { background: var(--accent-amber-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+        .tag-blue { background: var(--accent-blue-soft); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
+        .tag-emerald { background: var(--accent-emerald-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .theory-box {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-amber);
+            border-radius: var(--radius-md);
+            padding: 16px;
+        }
+
+        .theory-box.emerald { border-left-color: var(--accent-emerald); }
+        .theory-box.blue { border-left-color: var(--accent-blue); }
+        .theory-box h4 { font-size: 0.94rem; margin-bottom: 6px; color: var(--text-primary); }
+        .theory-box p { font-size: 0.84rem; color: var(--text-secondary); }
+
+        .form-group { margin-bottom: 16px; }
+
+        label {
+            display: block;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select,
+        textarea {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+        }
+
+        .correct { border-color: var(--accent-emerald) !important; background: rgba(16, 185, 129, 0.08) !important; }
+        .incorrect { border-color: var(--accent-red) !important; background: rgba(239, 68, 68, 0.08) !important; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary { background: linear-gradient(135deg, var(--accent-amber), #d97706); color: #0f172a; }
+        .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .btn-secondary { background: var(--bg-card-elevated); color: var(--text-primary); border-color: var(--border-color); }
+        .btn-secondary:hover { background: #334155; }
+        .btn-success { background: linear-gradient(135deg, var(--accent-emerald), #059669); color: #06281e; }
+        .btn-success:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .btn-blue { background: linear-gradient(135deg, var(--accent-blue), #2563eb); color: #ffffff; }
+        .btn-blue:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .btn-hint { background: var(--accent-blue-soft); color: #93c5fd; border-color: rgba(59, 130, 246, 0.4); font-size: 0.82rem; padding: 6px 12px; }
+
+        .generator-banner {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(16, 185, 129, 0.16));
+            border: 1px solid rgba(59, 130, 246, 0.45);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .parties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .party-box {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+        }
+
+        .party-box h4 {
+            font-size: 0.84rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent-amber);
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+        }
+
+        .party-box p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .cargo-panel {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-bottom: 22px;
+        }
+
+        .cargo-panel h3 {
+            font-size: 1rem;
+            color: var(--accent-amber);
+            margin-bottom: 10px;
+        }
+
+        .cargo-kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .kpi-tile {
+            background: rgba(11, 17, 32, 0.75);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+        }
+
+        .kpi-tile .lbl { font-size: 0.76rem; color: var(--text-muted); }
+        .kpi-tile .val { font-size: 0.94rem; font-weight: 700; color: var(--text-primary); margin-top: 2px; }
+
+        .task-section {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        .task-section h3 {
+            font-size: 1.02rem;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .two-col-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 14px;
+        }
+
+        .doc-decision-box {
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .radio-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .radio-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .radio-card:hover { border-color: var(--accent-blue); }
+        .radio-card input[type="radio"] { margin-top: 3px; accent-color: var(--accent-amber); width: 17px; height: 17px; flex-shrink: 0; }
+
+        .formula-drawer {
+            display: none;
+            margin-top: 12px;
+            background: #090d16;
+            border: 1px dashed rgba(59, 130, 246, 0.5);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            font-size: 0.86rem;
+            color: #bfdbfe;
+        }
+
+        .formula-drawer.open { display: block; animation: fadeIn 0.2s ease; }
+
+        .feedback-banner {
+            display: none;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            margin-top: 16px;
+            font-size: 0.92rem;
+        }
+
+        .feedback-banner.show { display: block; animation: fadeIn 0.25s ease; }
+        .feedback-banner.success { background: var(--accent-emerald-soft); border: 1px solid var(--accent-emerald); color: #a7f3d0; }
+        .feedback-banner.error { background: var(--accent-red-soft); border: 1px solid var(--accent-red); color: #fecaca; }
+        .feedback-banner.warning { background: var(--accent-amber-soft); border: 1px solid var(--accent-amber); color: #fde68a; }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--accent-emerald);
+            flex-shrink: 0;
+        }
+
+        .mini-calc-box {
+            margin-top: 14px;
+            background: #0b1222;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+        }
+
+        .mini-calc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .mini-calc-result {
+            margin-top: 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            color: #d1fae5;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mini-calc-btn-copy {
+            background: var(--accent-emerald-soft);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .mini-calc-btn-copy:hover { background: rgba(16, 185, 129, 0.25); }
+
+        .table-responsive { width: 100%; overflow-x: auto; margin: 12px 0; border-radius: var(--radius-md); border: 1px solid var(--border-color); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+        th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background: var(--bg-card-elevated); color: var(--accent-amber); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; }
+
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+        .modal-backdrop.open { display: flex; }
+        .modal-content { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); max-width: 960px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 24px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7); }
+
+        .hidden { display: none !important; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        footer { text-align: center; padding: 18px; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid rgba(51, 65, 85, 0.5); }
+
+        @media print {
+            .wms-header, .no-print, footer { display: none !important; }
+            body { background: #ffffff !important; color: #111827 !important; }
+            .card { background: #ffffff !important; color: #111827 !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+            .party-box, .cargo-panel, .task-section, .doc-decision-box, .kpi-tile, .checklist-item {
+                background: #f8fafc !important;
+                color: #111827 !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            .party-box h4, .cargo-panel h3, .task-section h3, p, span, label, div { color: #111827 !important; }
+            input, select { background: #ffffff !important; color: #111827 !important; border: 1px solid #94a3b8 !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="wms-header">
+        <div class="wms-header-inner">
+            <div class="brand">
+                <div class="brand-icon">AWB</div>
+                <div class="brand-text">
+                    <h1>Sprawdzian Praktyczny: Lotnicze Listy Przewozowe (AWB / MAWB / HAWB)</h1>
+                    <span>Spedycja lotnicza • Kody IATA / ICAO • Numery lotów • 20 Stanowisk (1–20)</span>
+                </div>
+            </div>
+            <div class="hud-stats">
+                <div class="zoom-toolbar" title="Powiększanie widoku strony">
+                    <button type="button" class="zoom-btn" onclick="changeZoom(-0.1)">A−</button>
+                    <span class="zoom-label" id="zoomValueLabel">100%</span>
+                    <button type="button" class="zoom-btn" onclick="changeZoom(0.1)">A+</button>
+                    <button type="button" class="zoom-btn" onclick="resetZoom()">100%</button>
+                </div>
+                <div class="hud-badge amber" id="hudStation">Stanowisko: nie przypisano</div>
+                <div class="hud-badge emerald" id="hudScore">Wynik weryfikacji: —</div>
+                <a href="https://logistykarobertc-byte.github.io/listy/AWB.html" target="_blank" rel="noopener noreferrer" class="hud-badge blue" style="text-decoration: none;">
+                    ✈️ Generator AWB ↗
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- EKRAN STARTU -->
+        <section id="screen-start" class="card">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-blue">20 Indywidualnych Stanowisk • Transport Lotniczy</span>
+                    <h2 class="card-title" style="margin-top: 8px;">Przydział stanowiska — AWB, MAWB oraz HAWB</h2>
+                </div>
+            </div>
+
+            <p style="color: var(--text-secondary); margin-bottom: 18px;">
+                Każdy uczestnik otrzymuje indywidualny kazus spedycji lotniczej (<strong>stanowiska 1–20</strong>) z pełnymi danymi stron, kodami linii i portów lotniczych <strong>IATA / ICAO</strong>, numerem lotu, kodem HS, opisem ładunku oraz rozliczeniem frachtu i opłat dodatkowych. Po zatwierdzeniu stanowiska przypisanie jest zablokowane (bez możliwości zmiany stanowiska).
+            </p>
+
+            <div class="theory-grid">
+                <div class="theory-box blue">
+                    <h4>1. Typ dokumentu lotniczego</h4>
+                    <p>Rozpoznaj charakter przesyłki: <strong>AWB</strong> (przesyłka bezpośrednia), <strong>MAWB</strong> (Master Air Waybill — konsolidacja) lub <strong>HAWB</strong> (House Air Waybill — przesyłka domowa w konsolidacji).</p>
+                </div>
+                <div class="theory-box">
+                    <h4>2. Numer AWB i cyfra kontrolna (mod 7)</h4>
+                    <p>Sprawdź 3-cyfrowy prefix linii lotniczej oraz 8-cyfrowy numer seryjny (7 cyfr bazowych + cyfra kontrolna = reszta z dzielenia bazy przez <strong>7</strong>).</p>
+                </div>
+                <div class="theory-box emerald">
+                    <h4>3. Waga taryfowa, objętość i koszty</h4>
+                    <p>Oblicz objętość ładunku w <strong>m³</strong>, zweryfikuj wagę taryfową (IATA: <code>1 m³ = 166,67 kg</code> / dzielnik <code>6000 cm³/kg</code>) oraz sumę opłat (Prepaid / Collect).</p>
+                </div>
+            </div>
+
+            <div style="max-width: 540px; margin: 24px auto 8px; background: var(--bg-card-elevated); padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <div class="form-group">
+                    <label for="studentName">Imię i Nazwisko ucznia *</label>
+                    <input type="text" id="studentName" placeholder="np. Jan Kowalski" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="studentEmail">Adres e-mail ucznia *</label>
+                    <input type="email" id="studentEmail" placeholder="np. jan.kowalski@szkola.pl" autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="stationSelect">Wybierz lub wylosuj numer stanowiska (1–20) *</label>
+                    <div style="display: flex; gap: 10px;">
+                        <select id="stationSelect">
+                            <option value="">-- Wybierz numer stanowiska (1–20) --</option>
+                        </select>
+                        <button type="button" class="btn btn-secondary" onclick="randomStation()">🎲 Losuj</button>
+                    </div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">
+                        Uwaga: po otwarciu zadania stanowisko zostaje zablokowane bez możliwości jego zmiany.
+                    </div>
+                </div>
+
+                <div id="startError" class="feedback-banner error" style="margin-bottom: 14px;"></div>
+
+                <button type="button" class="btn btn-primary" style="width: 100%; font-size: 1rem;" onclick="openTaskScreen()">
+                    Zatwierdź i otwórz przydzielone stanowisko (brak możliwości zmiany) →
+                </button>
+            </div>
+        </section>
+
+        <!-- EKRAN ZADANIA -->
+        <section id="screen-task" class="card hidden">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-blue" id="taskStationBadge">Stanowisko #1</span>
+                    <h2 class="card-title" style="margin-top: 8px;" id="taskMainTitle">Zadanie lotnicze</h2>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 4px;" id="taskStudentMeta">Uczeń: —</p>
+                </div>
+                <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <span class="tag tag-amber">🔒 Stanowisko zablokowane</span>
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">🖨 Drukuj kartę</button>
+                </div>
+            </div>
+
+            <!-- BANER GENERATORA AWB -->
+            <div class="generator-banner no-print">
+                <div>
+                    <strong style="font-size: 0.98rem; color: #93c5fd; display: block; margin-bottom: 3px;">
+                        ✈️ Generator Lotniczych Listów Przewozowych (AWB / MAWB / HAWB)
+                    </strong>
+                    <span style="font-size: 0.84rem; color: var(--text-secondary);">
+                        Otwórz generator AWB w nowej karcie i uzupełnij dokument na podstawie poniższych danych lotniczych, celnych oraz rozliczeniowych.
+                    </span>
+                </div>
+                <a href="https://logistykarobertc-byte.github.io/listy/AWB.html" target="_blank" rel="noopener noreferrer" class="btn btn-blue">
+                    Otwórz generator AWB ↗
+                </a>
+            </div>
+
+            <!-- DANE STRON, LOTU I CŁA -->
+            <div class="parties-grid" id="partiesGrid"></div>
+
+            <!-- SZCZEGÓŁY ŁADUNKU I OPŁAT -->
+            <div class="cargo-panel">
+                <h3>📦 Ładunek, wymiary, trasa lotnicza oraz rozliczenie opłat</h3>
+                <p id="cargoDescriptionText" style="font-size: 0.92rem; color: var(--text-primary);"></p>
+                <div class="cargo-kpis" id="cargoKpisGrid"></div>
+            </div>
+
+            <!-- KROK 1: KWALIFIKACJA DOKUMENTU I NUMER AWB -->
+            <div class="task-section">
+                <h3>
+                    <span>Krok 1. Typ dokumentu lotniczego i numer AWB</span>
+                    <span class="tag tag-blue">Obowiązkowe</span>
+                </h3>
+
+                <div class="doc-decision-box">
+                    <label style="color: #93c5fd; margin-bottom: 6px;">
+                        1A. Wskaż właściwy typ dokumentu przewozowego dla tego zadania:
+                    </label>
+                    <div class="radio-cards">
+                        <label class="radio-card" id="optCardAWB">
+                            <input type="radio" name="docTypeChoice" value="AWB">
+                            <div>
+                                <strong style="display: block; font-size: 0.9rem;">AWB (Air Waybill)</strong>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Bezpośredni lotniczy list przewozowy dla pojedynczej przesyłki.</span>
+                            </div>
+                        </label>
+                        <label class="radio-card" id="optCardMAWB">
+                            <input type="radio" name="docTypeChoice" value="MAWB">
+                            <div>
+                                <strong style="display: block; font-size: 0.9rem;">MAWB (Master Air Waybill)</strong>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Główny list przewozowy obejmujący przesyłkę skonsolidowaną.</span>
+                            </div>
+                        </label>
+                        <label class="radio-card" id="optCardHAWB">
+                            <input type="radio" name="docTypeChoice" value="HAWB">
+                            <div>
+                                <strong style="display: block; font-size: 0.9rem;">HAWB (House Air Waybill)</strong>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Domowy list przewozowy nadawany w ramach konsolidacji MAWB.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="two-col-inputs">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="inputAwbNumber">1B. Pełny numer AWB (prefix-8 cyfr z cyfrą kontrolną mod 7) *</label>
+                        <input type="text" id="inputAwbNumber" placeholder="np. 020-14028195">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="inputFlightRoute">1C. Lot, porty IATA / ICAO oraz linia lotnicza *</label>
+                        <input type="text" id="inputFlightRoute" placeholder="np. LH1615, WAW (EPWA) -> FRA (EDDF), LH / GEC">
+                    </div>
+                </div>
+            </div>
+
+            <!-- KROK 2: KALKULATOR I OBLICZENIA ŁADUNKOWE / FINANSOWE -->
+            <div class="task-section">
+                <h3>
+                    <span>Krok 2. Obliczenia objętości (m³) oraz łącznej kwoty opłat</span>
+                    <button type="button" class="btn btn-hint no-print" onclick="toggleHint()">💡 Wzory i przeliczniki IATA</button>
+                </h3>
+
+                <div id="formulaHintBox" class="formula-drawer" style="margin-top: 0; margin-bottom: 14px;">
+                    <strong>Pomocnicze przeliczniki spedycji lotniczej:</strong><br>
+                    • <strong>Objętość 1 sztuki [m³]</strong> = (dł. [cm] × szer. [cm] × wys. [cm]) / 1 000 000<br>
+                    • <strong>Objętość całkowita [m³]</strong> = objętość 1 sztuki [m³] × liczba sztuk/pakunków<br>
+                    • <strong>Waga objętościowa IATA [kg]</strong> = objętość [m³] × 166,67 (lub wymiar w cm³ / 6 000)<br>
+                    • <strong>Suma opłat w podanej walucie</strong> = fracht wagowy + opłaty dodatkowe (zwróć uwagę na podział PP / CC)
+                </div>
+
+                <div class="mini-calc-box no-print">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                        <strong style="font-size: 0.9rem; color: #fbbf24;">🧮 Kalkulator lotniczy (objętość, waga objętościowa IATA, mod 7, suma opłat)</strong>
+                        <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.76rem;" onclick="fillCalcFromActiveTask()">Wczytaj dane ładunku</button>
+                    </div>
+                    <div class="mini-calc-grid">
+                        <div>
+                            <label for="calcPieces">Liczba sztuk / pakunków</label>
+                            <input type="text" id="calcPieces" inputmode="decimal" oninput="runMiniCalc()">
+                        </div>
+                        <div>
+                            <label for="calcL">Długość [cm]</label>
+                            <input type="text" id="calcL" inputmode="decimal" oninput="runMiniCalc()">
+                        </div>
+                        <div>
+                            <label for="calcW">Szerokość [cm]</label>
+                            <input type="text" id="calcW" inputmode="decimal" oninput="runMiniCalc()">
+                        </div>
+                        <div>
+                            <label for="calcH">Wysokość [cm]</label>
+                            <input type="text" id="calcH" inputmode="decimal" oninput="runMiniCalc()">
+                        </div>
+                        <div>
+                            <label for="calcGross">Waga brutto [kg]</label>
+                            <input type="text" id="calcGross" inputmode="decimal" oninput="runMiniCalc()">
+                        </div>
+                        <div>
+                            <label for="calcFreightAmt">Fracht wagowy</label>
+                            <input type="text" id="calcFreightAmt" inputmode="decimal" oninput="runMiniCalc()">
+                        </div>
+                        <div>
+                            <label for="calcOtherAmt">Opłaty dodatkowe</label>
+                            <input type="text" id="calcOtherAmt" inputmode="decimal" oninput="runMiniCalc()">
+                        </div>
+                        <div>
+                            <label for="calcSerial7">7 cyfr bazy AWB (mod 7)</label>
+                            <input type="text" id="calcSerial7" inputmode="numeric" maxlength="7" oninput="runMiniCalc()">
+                        </div>
+                    </div>
+                    <div class="mini-calc-result" id="calcOutputBar">
+                        <div>
+                            Objętość: <strong id="calcResVol">— m³</strong> &nbsp;|&nbsp;
+                            Waga obj.: <strong id="calcResVolW">— kg</strong> &nbsp;|&nbsp;
+                            Suma opłat: <strong id="calcResTotal">—</strong> &nbsp;|&nbsp;
+                            Cyfra mod 7: <strong id="calcResMod7">—</strong>
+                        </div>
+                        <button type="button" class="mini-calc-btn-copy" onclick="copyCalcToAnswerFields()">⤵ Przenieś objętość i sumę opłat</button>
+                    </div>
+                </div>
+
+                <div class="two-col-inputs" style="margin-top: 14px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="inputTotalVolume">2A. Objętość całkowita ładunku [m³] *</label>
+                        <input type="text" id="inputTotalVolume" placeholder="np. 0,79" inputmode="decimal">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="inputTotalCharges">2B. Łączna kwota opłat (fracht + opłaty dodatkowe) *</label>
+                        <input type="text" id="inputTotalCharges" placeholder="np. 395,20" inputmode="decimal">
+                    </div>
+                </div>
+            </div>
+
+            <!-- KROK 3: CHECKLISTA -->
+            <div class="task-section">
+                <h3>
+                    <span>Krok 3. Kontrola wypełnienia w generatorze AWB</span>
+                    <span class="tag tag-emerald">Potwierdzenie</span>
+                </h3>
+                <label class="checklist-item">
+                    <input type="checkbox" id="chkHeaderDone">
+                    <span>Wprowadziłem/am poprawny typ dokumentu (<strong>AWB / MAWB / HAWB</strong>), numer AWB z cyfrą kontrolną, kody linii i lotnisk <strong>IATA / ICAO</strong> oraz numer i datę lotu.</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox" id="chkCargoDone">
+                    <span>Uzupełniłem/am dane nadawcy/odbiorcy, procedurę celną/HS, wymiary, wagę brutto/taryfową oraz rozliczenie opłat (PP/CC) w generatorze.</span>
+                </label>
+            </div>
+
+            <div class="no-print" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                <button type="button" class="btn btn-primary" onclick="verifyStudentWork()">
+                    ✔ Sprawdź poprawność odpowiedzi
+                </button>
+                <a href="https://logistykarobertc-byte.github.io/listy/AWB.html" target="_blank" rel="noopener noreferrer" class="btn btn-blue">
+                    ✈️ Przejdź do generatora AWB ↗
+                </a>
+            </div>
+
+            <div id="verificationFeedback" class="feedback-banner"></div>
+        </section>
+
+    </main>
+
+    <footer>
+        <span>Sprawdzian Praktyczny: Lotnicze Listy Przewozowe AWB / MAWB / HAWB • 20 Stanowisk</span>
+        &nbsp;•&nbsp;
+        <a href="javascript:void(0)" onclick="openTeacherModal()" style="color: var(--text-secondary); text-decoration: underline;">Panel Nauczyciela (Klucz odpowiedzi 1–20)</a>
+    </footer>
+
+    <!-- MODAL KLUCZA NAUCZYCIELA -->
+    <div class="modal-backdrop" id="teacherModal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                <h3 style="font-size: 1.1rem; color: var(--accent-amber);">🔐 Klucz odpowiedzi — Spedycja Lotnicza (Stanowiska 1–20)</h3>
+                <button type="button" class="btn btn-secondary" style="padding: 6px 12px;" onclick="closeTeacherModal()">✕ Zamknij</button>
+            </div>
+
+            <div id="teacherPinGate">
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">
+                    Podaj kod PIN nauczyciela (domyślnie: <strong>7559</strong>), aby wyświetlić klucz dla wszystkich 20 stanowisk.
+                </p>
+                <div style="display: flex; gap: 10px; max-width: 320px;">
+                    <input type="password" id="teacherPinInput" placeholder="Kod PIN" maxlength="6" onkeydown="if(event.key==='Enter') unlockTeacherKey()">
+                    <button type="button" class="btn btn-primary" onclick="unlockTeacherKey()">Odblokuj</button>
+                </div>
+                <div id="teacherPinError" style="color: var(--accent-red); font-size: 0.85rem; margin-top: 8px;"></div>
+            </div>
+
+            <div id="teacherKeyContent" class="hidden">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>St.</th>
+                                <th>Typ</th>
+                                <th>Nr AWB</th>
+                                <th>Lot &amp; IATA/ICAO</th>
+                                <th>Objętość [m³]</th>
+                                <th>Suma opłat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacherKeyTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentZoomScale = 1.0;
+        function applyZoomScale(scale) {
+            currentZoomScale = Math.min(1.8, Math.max(0.8, Math.round(scale * 10) / 10));
+            document.documentElement.style.setProperty('--zoom-scale', String(currentZoomScale));
+            document.getElementById('zoomValueLabel').textContent = `${Math.round(currentZoomScale * 100)}%`;
+        }
+        function changeZoom(delta) { applyZoomScale(currentZoomScale + delta); }
+        function resetZoom() { applyZoomScale(1.0); }
+
+        function round2(num) { return Math.round((num + Number.EPSILON) * 100) / 100; }
+        function round4(num) { return Math.round((num + Number.EPSILON) * 10000) / 10000; }
+        function formatPL(num) { return Number(num).toLocaleString('pl-PL', { minimumFractionDigits: 0, maximumFractionDigits: 4 }); }
+        function parseUserNumber(str) {
+            if (!str || typeof str !== 'string') return NaN;
+            return parseFloat(str.trim().replace(/\s+/g, '').replace(',', '.'));
+        }
+
+        const AIR_TASKS = [
+            {
+                station: 1, docType: 'AWB', awb: '020-14028195',
+                airline: 'Lufthansa Cargo (LH / GEC)', flight: 'LH1615 / 18DEC',
+                orig: 'WAW / EPWA', dest: 'FRA / EDDF',
+                sender: 'NordSteel Sp. z o.o., ul. Morska 42, 81-336 Gdynia, Polska',
+                receiver: 'Bavaria Antriebstechnik GmbH, Carl-Zeiss-Str. 9, 85737 Ismaning, Niemcy',
+                customs: 'HS 8483.40.21, procedura EX1, EORI PL8791002211',
+                cargoDesc: '4 skrzynie — przekładnie precyzyjne, kraj prod. PL.',
+                pieces: 4, l: 75, w: 55, h: 48, grossWeight: 148, chargeableWeight: 148,
+                currency: 'EUR', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 355.20, otherAmount: 40.00,
+                otherDetails: 'AWC 15.00, FSC 15.00, SSC 10.00 (stawka frachtu 2,40 EUR/kg)'
+            },
+            {
+                station: 2, docType: 'MAWB', awb: '074-21049302',
+                airline: 'KLM Cargo (KL / KLM)', flight: 'KL1366 / 18DEC',
+                orig: 'WAW / EPWA', dest: 'AMS / EHAM',
+                sender: 'VisAir Consolidators Sp. z o.o., ul. 17 Stycznia 56, 02-146 Warszawa, Polska',
+                receiver: 'KLM Cargo Schiphol Hub, Stationsplein 102, 1117 CM Schiphol, Holandia',
+                customs: 'HS 8537.10.91, procedura T1, manifest konsolidacji CONSOL-2026-102',
+                cargoDesc: '10 palet lotniczych — szafy sterownicze i komponenty (konsolidacja 4 HAWB), kraj prod. PL.',
+                pieces: 10, l: 120, w: 80, h: 90, grossWeight: 520, chargeableWeight: 1440,
+                currency: 'EUR', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 1064.00, otherAmount: 85.00,
+                otherDetails: 'AWC 20.00, FSC 40.00, SSC 25.00 (stawka frachtu 1,90 EUR/kg)'
+            },
+            {
+                station: 3, docType: 'HAWB', awb: '176-33015485',
+                airline: 'Emirates SkyCargo (EK / UAE)', flight: 'EK180 / 19DEC',
+                orig: 'WAW / EPWA', dest: 'DXB / OMDB',
+                sender: 'BioPure Labs Sp. z o.o., ul. Dubois 114, 93-465 Łódź, Polska (Ref. MAWB 074-21049302)',
+                receiver: 'Gulf Analytical Instruments LLC, Dubai Science Park, Dubaj, ZEA',
+                customs: 'HS 9027.80.90, procedura EX1, EORI PL7291840023, TEMP +15..+25°C',
+                cargoDesc: '3 paczki — moduły analityczne, kraj prod. PL.',
+                pieces: 3, l: 60, w: 50, h: 45, grossWeight: 64, chargeableWeight: 80,
+                currency: 'USD', wtVal: 'PP', otherTerms: 'CC',
+                freightAmount: 248.00, otherAmount: 60.00,
+                otherDetails: 'Stawka frachtu 3,10 USD/kg (PP), opłaty dodatkowe (CC)'
+            },
+            {
+                station: 4, docType: 'AWB', awb: '080-45082111',
+                airline: 'LOT Polish Airlines (LO / LOT)', flight: 'LO003 / 19DEC',
+                orig: 'WAW / EPWA', dest: 'ORD / KORD',
+                sender: 'AgroPol Foods Sp. z o.o., ul. Fabryczna 14, 20-301 Lublin, Polska',
+                receiver: 'Midwest Gourmet Imports Inc., 4400 W Montrose Ave, Chicago, IL 60641, USA',
+                customs: 'HS 2008.99.49, procedura EX1, PERISHABLE / KEEP DRY',
+                cargoDesc: '8 kartonów — przetwory owocowe premium, kraj prod. PL.',
+                pieces: 8, l: 50, w: 40, h: 35, grossWeight: 192, chargeableWeight: 192,
+                currency: 'USD', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 537.60, otherAmount: 55.00,
+                otherDetails: 'Stawka frachtu 2,80 USD/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 5, docType: 'MAWB', awb: '157-52091745',
+                airline: 'Qatar Airways Cargo (QR / QTR)', flight: 'QR264 / 20DEC',
+                orig: 'WAW / EPWA', dest: 'DOH / OTBD',
+                sender: 'CargoLink Poland Sp. z o.o., ul. Graniczna 8, 54-610 Wrocław, Polska',
+                receiver: 'Qatar Airways Cargo Hub, Hamad International Airport, Doha, Katar',
+                customs: 'HS 8471.50.00, procedura T1, konsolidacja 6 HAWB',
+                cargoDesc: '14 paczek — serwery i osprzęt sieciowy, kraj prod. PL / DE.',
+                pieces: 14, l: 95, w: 75, h: 60, grossWeight: 380, chargeableWeight: 999,
+                currency: 'USD', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 1148.00, otherAmount: 90.00,
+                otherDetails: 'Stawka frachtu 2,80 USD/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 6, docType: 'HAWB', awb: '235-61038250',
+                airline: 'Turkish Cargo (TK / THY)', flight: 'TK1266 / 20DEC',
+                orig: 'WAW / EPWA', dest: 'IST / LTFM',
+                sender: 'EcoPack Solutions Sp. z o.o., ul. Wojska Polskiego 29, 65-077 Zielona Góra, Polska (Ref. MAWB 157-52091745)',
+                receiver: 'Marmara Packaging Ltd., Organize Sanayi Bölgesi, Stambuł, Turcja',
+                customs: 'HS 3923.21.00, procedura EX1, EORI PL9291044512',
+                cargoDesc: '5 paczek — folie barierowe do pakowania żywności, kraj prod. PL.',
+                pieces: 5, l: 70, w: 50, h: 45, grossWeight: 115, chargeableWeight: 132,
+                currency: 'EUR', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 207.00, otherAmount: 35.00,
+                otherDetails: 'Stawka frachtu 1,80 EUR/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 7, docType: 'AWB', awb: '057-74012934',
+                airline: 'Air France Cargo (AF / AFR)', flight: 'AF1147 / 21DEC',
+                orig: 'WAW / EPWA', dest: 'CDG / LFPG',
+                sender: 'Atelier Lumiere Sp. z o.o., ul. Mokotowska 49, 00-542 Warszawa, Polska',
+                receiver: 'Maison Delacroix SARL, 24 Rue du Faubourg Saint-Honoré, 75008 Paryż, Francja',
+                customs: 'HS 6204.43.00, procedura EX1, FRAGILE / HANGING',
+                cargoDesc: '2 kartony — odzież kolekcjonerska, kraj prod. PL.',
+                pieces: 2, l: 100, w: 60, h: 35, grossWeight: 42, chargeableWeight: 70,
+                currency: 'EUR', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 117.60, otherAmount: 30.00,
+                otherDetails: 'Stawka frachtu 2,80 EUR/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 8, docType: 'MAWB', awb: '125-82064172',
+                airline: 'British Airways World Cargo (BA / BAW)', flight: 'BA847 / 21DEC',
+                orig: 'WAW / EPWA', dest: 'LHR / EGLL',
+                sender: 'ThamesAir Freight Sp. z o.o., ul. Słowackiego 12, 80-257 Gdańsk, Polska',
+                receiver: 'BA World Cargo Handling, Heathrow Cargo Terminal, Hounslow TW6, Wielka Brytania',
+                customs: 'HS 8479.89.97, procedura EX1, konsolidacja 3 HAWB',
+                cargoDesc: '6 skrzyń — części do maszyn przemysłowych, kraj prod. PL.',
+                pieces: 6, l: 85, w: 65, h: 55, grossWeight: 265, chargeableWeight: 304,
+                currency: 'EUR', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 583.00, otherAmount: 65.00,
+                otherDetails: 'Stawka frachtu 2,20 EUR/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 9, docType: 'HAWB', awb: '020-91053826',
+                airline: 'Lufthansa Cargo (LH / GEC)', flight: 'LH1613 / 22DEC',
+                orig: 'WAW / EPWA', dest: 'MUC / EDDM',
+                sender: 'OpticaKujawy Sp. z o.o., ul. Szosa Chełmińska 177, 87-100 Toruń, Polska (Ref. MAWB 125-82064172)',
+                receiver: 'AlpenOptik GmbH, Leopoldstraße 120, 80802 Monachium, Niemcy',
+                customs: 'HS 9001.50.80, procedura EX1, FRAGILE',
+                cargoDesc: '2 paczki — soczewki optyczne, kraj prod. PL.',
+                pieces: 2, l: 45, w: 35, h: 30, grossWeight: 28, chargeableWeight: 28,
+                currency: 'EUR', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 70.00, otherAmount: 25.00,
+                otherDetails: 'Stawka frachtu 2,50 EUR/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 10, docType: 'AWB', awb: '074-18076240',
+                airline: 'KLM Cargo (KL / KLM)', flight: 'KL0643 / 22DEC',
+                orig: 'WAW / EPWA', dest: 'JFK / KJFK',
+                sender: 'HydroTech Pompy Sp. z o.o., ul. Grunwaldzka 210, 60-166 Poznań, Polska',
+                receiver: 'Hudson Fluid Systems Corp., 182-15 Rockaway Blvd, Jamaica, NY 11413, USA',
+                customs: 'HS 8413.70.21, procedura EX1, deklaracja wartości NVD',
+                cargoDesc: '5 skrzyń — pompy wirowe i uszczelnienia, kraj prod. PL.',
+                pieces: 5, l: 90, w: 70, h: 60, grossWeight: 230, chargeableWeight: 315,
+                currency: 'USD', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 825.00, otherAmount: 70.00,
+                otherDetails: 'Stawka frachtu 3,30 USD/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 11, docType: 'MAWB', awb: '176-27039180',
+                airline: 'Emirates SkyCargo (EK / UAE)', flight: 'EK180 / 23DEC',
+                orig: 'WAW / EPWA', dest: 'DXB / OMDB',
+                sender: 'SkyBridge Logistics Sp. z o.o., ul. Opolska 114, 31-323 Kraków, Polska',
+                receiver: 'Emirates SkyCargo Hub, Dubai Cargo Village, Dubaj, ZEA',
+                customs: 'HS 8504.40.90, procedura EX1, konsolidacja 5 HAWB',
+                cargoDesc: '9 paczek — przetwornice i moduły zasilania, kraj prod. PL.',
+                pieces: 9, l: 80, w: 60, h: 50, grossWeight: 310, chargeableWeight: 360,
+                currency: 'USD', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 961.00, otherAmount: 80.00,
+                otherDetails: 'Stawka frachtu 3,10 USD/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 12, docType: 'HAWB', awb: '080-39048262',
+                airline: 'LOT Polish Airlines (LO / LOT)', flight: 'LO225 / 23DEC',
+                orig: 'WAW / EPWA', dest: 'VIE / LOWW',
+                sender: 'VitaHerbs Sp. z o.o., ul. Piłsudskiego 74, 50-020 Wrocław, Polska (Ref. MAWB 176-27039180)',
+                receiver: 'Donau Naturprodukte GmbH, Mariahilfer Str. 88, 1070 Wiedeń, Austria',
+                customs: 'HS 1211.90.86, procedura EX1, KEEP DRY',
+                cargoDesc: '4 kartony — susze ziołowe i ekstrakty, kraj prod. PL.',
+                pieces: 4, l: 60, w: 40, h: 40, grossWeight: 72, chargeableWeight: 72,
+                currency: 'EUR', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 151.20, otherAmount: 32.00,
+                otherDetails: 'Stawka frachtu 2,10 EUR/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 13, docType: 'AWB', awb: '157-48017535',
+                airline: 'Qatar Airways Cargo (QR / QTR)', flight: 'QR264 / 24DEC',
+                orig: 'WAW / EPWA', dest: 'DOH / OTBD',
+                sender: 'MedDent Instruments Sp. z o.o., ul. Kościuszki 33, 40-048 Katowice, Polska',
+                receiver: 'Al-Shifa Medical Supply WLL, Salwa Road, Doha, Katar',
+                customs: 'HS 9018.49.90, procedura EX1, FRAGILE / STERILE',
+                cargoDesc: '3 walizki transportowe — instrumenty stomatologiczne, kraj prod. PL.',
+                pieces: 3, l: 65, w: 45, h: 25, grossWeight: 54, chargeableWeight: 54,
+                currency: 'USD', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 172.80, otherAmount: 45.00,
+                otherDetails: 'Stawka frachtu 3,20 USD/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 14, docType: 'MAWB', awb: '235-56083193',
+                airline: 'Turkish Cargo (TK / THY)', flight: 'TK1266 / 24DEC',
+                orig: 'WAW / EPWA', dest: 'IST / LTFM',
+                sender: 'BosforCargo Sp. z o.o., ul. Gdańska 91, 85-022 Bydgoszcz, Polska',
+                receiver: 'Turkish Cargo Hub, Istanbul Airport Cargo, 34283 Stambuł, Turcja',
+                customs: 'HS 7308.90.98, procedura EX1, konsolidacja 4 HAWB',
+                cargoDesc: '11 skrzyń — okucia i elementy konstrukcyjne, kraj prod. PL.',
+                pieces: 11, l: 100, w: 70, h: 55, grossWeight: 460, chargeableWeight: 706,
+                currency: 'EUR', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 874.00, otherAmount: 78.00,
+                otherDetails: 'Stawka frachtu 1,90 EUR/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 15, docType: 'HAWB', awb: '057-67024812',
+                airline: 'Air France Cargo (AF / AFR)', flight: 'AF1147 / 25DEC',
+                orig: 'WAW / EPWA', dest: 'CDG / LFPG',
+                sender: 'Ceramika Bolesławiec Art Sp. z o.o., ul. Kościuszki 19, 59-700 Bolesławiec, Polska (Ref. MAWB 235-56083193)',
+                receiver: 'Galerie de la Table SAS, 14 Place des Vosges, 75004 Paryż, Francja',
+                customs: 'HS 6912.00.23, procedura EX1, FRAGILE / NO STACKING',
+                cargoDesc: '6 skrzyń — ceramika użytkowa ręcznie malowana, kraj prod. PL.',
+                pieces: 6, l: 70, w: 50, h: 45, grossWeight: 132, chargeableWeight: 158,
+                currency: 'EUR', wtVal: 'PP', otherTerms: 'CC',
+                freightAmount: 330.00, otherAmount: 48.00,
+                otherDetails: 'Stawka frachtu 2,50 EUR/kg (PP), opłaty dodatkowe (CC)'
+            },
+            {
+                station: 16, docType: 'AWB', awb: '125-78051945',
+                airline: 'British Airways World Cargo (BA / BAW)', flight: 'BA847 / 25DEC',
+                orig: 'WAW / EPWA', dest: 'LHR / EGLL',
+                sender: 'AeroSensory Sp. z o.o., ul. Lotnicza 7, 35-314 Rzeszów, Polska',
+                receiver: 'Albion Avionics Ltd., Farnborough Business Park, GU14 7XW, Wielka Brytania',
+                customs: 'HS 9026.80.20, procedura EX1, ubezpieczenie 12 000.00 EUR',
+                cargoDesc: '2 skrzynie — czujniki ciśnienia i telemetryczne, kraj prod. PL.',
+                pieces: 2, l: 60, w: 45, h: 35, grossWeight: 38, chargeableWeight: 38,
+                currency: 'EUR', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 114.00, otherAmount: 36.00,
+                otherDetails: 'Stawka frachtu 3,00 EUR/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 17, docType: 'MAWB', awb: '020-86094120',
+                airline: 'Lufthansa Cargo (LH / GEC)', flight: 'LH1615 / 26DEC',
+                orig: 'WAW / EPWA', dest: 'FRA / EDDF',
+                sender: 'EuroAir Consol Sp. z o.o., ul. Puławska 257, 02-768 Warszawa, Polska',
+                receiver: 'Lufthansa Cargo Handling, Cargo City Süd, 60549 Frankfurt, Niemcy',
+                customs: 'HS 8421.21.00, procedura EX1, konsolidacja 5 HAWB',
+                cargoDesc: '8 palet — moduły filtracyjne, kraj prod. PL.',
+                pieces: 8, l: 120, w: 80, h: 70, grossWeight: 390, chargeableWeight: 896,
+                currency: 'EUR', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 882.00, otherAmount: 72.00,
+                otherDetails: 'Stawka frachtu 2,10 EUR/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 18, docType: 'HAWB', awb: '074-94028756',
+                airline: 'KLM Cargo (KL / KLM)', flight: 'KL1366 / 26DEC',
+                orig: 'WAW / EPWA', dest: 'AMS / EHAM',
+                sender: 'FloraKujawy Sp. z o.o., ul. Broniewskiego 4, 87-100 Toruń, Polska (Ref. MAWB 020-86094120)',
+                receiver: 'Bloemen export Holland BV, Legmeerdijk 313, 1431 GB Aalsmeer, Holandia',
+                customs: 'HS 0603.19.70, procedura EX1, PERISHABLE / TEMP +2..+6°C',
+                cargoDesc: '5 pudeł — sadzonki i materiał roślinny, kraj prod. PL.',
+                pieces: 5, l: 80, w: 50, h: 35, grossWeight: 78, chargeableWeight: 117,
+                currency: 'EUR', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 171.60, otherAmount: 38.00,
+                otherDetails: 'Stawka frachtu 2,20 EUR/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 19, docType: 'AWB', awb: '080-15063915',
+                airline: 'LOT Polish Airlines (LO / LOT)', flight: 'LO045 / 27DEC',
+                orig: 'WAW / EPWA', dest: 'YYZ / CYYZ',
+                sender: 'WoodCraft Mazury Sp. z o.o., ul. Warszawska 105, 10-701 Olsztyn, Polska',
+                receiver: 'Maple Home & Design Inc., 1200 Britannia Rd E, Mississauga, ON L4W 4T5, Kanada',
+                customs: 'HS 9403.60.90, procedura EX1, KEEP DRY',
+                cargoDesc: '4 skrzynie — wyposażenie drewniane i akcesoria, kraj prod. PL.',
+                pieces: 4, l: 110, w: 60, h: 45, grossWeight: 164, chargeableWeight: 198,
+                currency: 'USD', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 475.60, otherAmount: 50.00,
+                otherDetails: 'Stawka frachtu 2,90 USD/kg (PP), opłaty dodatkowe (PP)'
+            },
+            {
+                station: 20, docType: 'HAWB', awb: '176-29071464',
+                airline: 'Emirates SkyCargo (EK / UAE)', flight: 'EK180 / 27DEC',
+                orig: 'WAW / EPWA', dest: 'DXB / OMDB',
+                sender: 'RoboDrive Systems Sp. z o.o., ul. Targowa 22, 87-100 Toruń, Polska (Ref. MAWB 176-27039180)',
+                receiver: 'Emirates Robotics & Automation LLC, Dubai Silicon Oasis, Dubaj, ZEA',
+                customs: 'HS 8501.31.00, procedura EX1, EORI PL8792990144',
+                cargoDesc: '3 paczki — serwosilniki i sterowniki ruchu, kraj prod. PL.',
+                pieces: 3, l: 65, w: 50, h: 40, grossWeight: 88, chargeableWeight: 88,
+                currency: 'USD', wtVal: 'PP', otherTerms: 'PP',
+                freightAmount: 272.80, otherAmount: 42.00,
+                otherDetails: 'Stawka frachtu 3,10 USD/kg (PP), opłaty dodatkowe (PP)'
+            }
+        ];
+
+        function calcAirAnswers(t) {
+            const singleVol = (t.l * t.w * t.h) / 1000000;
+            const totalVolume = round4(singleVol * t.pieces);
+            const totalCharges = round2(t.freightAmount + t.otherAmount);
+            return { totalVolume, totalCharges };
+        }
+
+        let activeTask = null;
+        let currentStudentName = '';
+        let currentStudentEmail = '';
+
+        function initSelectors() {
+            const sel = document.getElementById('stationSelect');
+            sel.innerHTML = '<option value="">-- Wybierz numer stanowiska (1–20) --</option>';
+            AIR_TASKS.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.station;
+                opt.textContent = `Stanowisko nr ${t.station} (${t.orig} → ${t.dest})`;
+                sel.appendChild(opt);
+            });
+        }
+
+        function randomStation() {
+            if (activeTask) return;
+            const rnd = Math.floor(Math.random() * 20) + 1;
+            document.getElementById('stationSelect').value = String(rnd);
+            document.getElementById('startError').classList.remove('show');
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function openTaskScreen() {
+            if (activeTask) return;
+            const nameVal = document.getElementById('studentName').value.trim();
+            const emailVal = document.getElementById('studentEmail').value.trim();
+            const stationVal = Number(document.getElementById('stationSelect').value);
+            const errBox = document.getElementById('startError');
+
+            if (nameVal.length < 3) {
+                errBox.textContent = '⚠ Wpisz swoje Imię i Nazwisko (minimum 3 znaki).';
+                errBox.classList.add('show');
+                return;
+            }
+            if (!isValidEmail(emailVal)) {
+                errBox.textContent = '⚠ Podaj poprawny adres e-mail ucznia.';
+                errBox.classList.add('show');
+                return;
+            }
+            if (!stationVal || stationVal < 1 || stationVal > 20) {
+                errBox.textContent = '⚠ Wybierz lub wylosuj numer stanowiska od 1 do 20.';
+                errBox.classList.add('show');
+                return;
+            }
+
+            errBox.classList.remove('show');
+            currentStudentName = nameVal;
+            currentStudentEmail = emailVal;
+            activeTask = AIR_TASKS.find(t => t.station === stationVal);
+
+            // Trwała blokada możliwości zmiany stanowiska po zatwierdzeniu
+            document.getElementById('stationSelect').disabled = true;
+            document.getElementById('studentName').disabled = true;
+            document.getElementById('studentEmail').disabled = true;
+
+            document.getElementById('hudStation').textContent = `Stanowisko #${activeTask.station} (${nameVal})`;
+            document.getElementById('hudScore').textContent = 'Wynik weryfikacji: w toku';
+            document.getElementById('taskStationBadge').textContent = `Stanowisko #${activeTask.station}/20 • ${activeTask.orig} → ${activeTask.dest}`;
+            document.getElementById('taskMainTitle').textContent = `Zadanie lotnicze dla Stanowiska #${activeTask.station}`;
+            document.getElementById('taskStudentMeta').textContent = `Uczeń: ${nameVal} (${emailVal}) • Lot: ${activeTask.flight} • Linia: ${activeTask.airline}`;
+
+            document.getElementById('partiesGrid').innerHTML = `
+                <div class="party-box">
+                    <h4>1. Nadawca (Shipper)</h4>
+                    <p>${activeTask.sender}</p>
+                </div>
+                <div class="party-box">
+                    <h4>2. Odbiorca (Consignee)</h4>
+                    <p>${activeTask.receiver}</p>
+                </div>
+                <div class="party-box">
+                    <h4>3. Lot, Porty IATA/ICAO i Cło</h4>
+                    <p><strong>Linia:</strong> ${activeTask.airline}</p>
+                    <p><strong>Lot / Data:</strong> ${activeTask.flight}</p>
+                    <p><strong>Trasa:</strong> ${activeTask.orig} → ${activeTask.dest}</p>
+                    <p style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-color);">
+                        <strong style="color: #93c5fd;">Cło / HS:</strong> ${activeTask.customs}
+                    </p>
+                </div>
+            `;
+
+            document.getElementById('cargoDescriptionText').textContent = `${activeTask.cargoDesc} Rozliczenie: ${activeTask.otherDetails}`;
+            document.getElementById('cargoKpisGrid').innerHTML = `
+                <div class="kpi-tile"><div class="lbl">Liczba sztuk</div><div class="val">${activeTask.pieces} szt.</div></div>
+                <div class="kpi-tile"><div class="lbl">Wymiary 1 szt. (dł×szer×wys)</div><div class="val">${activeTask.l} × ${activeTask.w} × ${activeTask.h} cm</div></div>
+                <div class="kpi-tile"><div class="lbl">Waga brutto / taryfowa</div><div class="val">${formatPL(activeTask.grossWeight)} kg / ${formatPL(activeTask.chargeableWeight)} kg</div></div>
+                <div class="kpi-tile"><div class="lbl">Waluta i warunki (WT/VAL / Other)</div><div class="val">${activeTask.currency} • ${activeTask.wtVal} / ${activeTask.otherTerms}</div></div>
+                <div class="kpi-tile"><div class="lbl">Fracht wagowy</div><div class="val">${formatPL(activeTask.freightAmount)} ${activeTask.currency}</div></div>
+                <div class="kpi-tile"><div class="lbl">Opłaty dodatkowe</div><div class="val">${formatPL(activeTask.otherAmount)} ${activeTask.currency}</div></div>
+            `;
+
+            document.querySelectorAll('input[name="docTypeChoice"]').forEach(r => r.checked = false);
+            ['optCardAWB', 'optCardMAWB', 'optCardHAWB'].forEach(id => document.getElementById(id).style.borderColor = '');
+            document.getElementById('inputAwbNumber').value = '';
+            document.getElementById('inputFlightRoute').value = '';
+            document.getElementById('inputTotalVolume').value = '';
+            document.getElementById('inputTotalCharges').value = '';
+            ['inputAwbNumber', 'inputFlightRoute', 'inputTotalVolume', 'inputTotalCharges'].forEach(id => {
+                document.getElementById(id).classList.remove('correct', 'incorrect');
+            });
+            document.getElementById('chkHeaderDone').checked = false;
+            document.getElementById('chkCargoDone').checked = false;
+            document.getElementById('verificationFeedback').className = 'feedback-banner';
+
+            fillCalcFromActiveTask();
+
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-task').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleHint() {
+            document.getElementById('formulaHintBox').classList.toggle('open');
+        }
+
+        let lastCalcVol = null;
+        let lastCalcTotalCharges = null;
+
+        function fillCalcFromActiveTask() {
+            if (!activeTask) return;
+            document.getElementById('calcPieces').value = String(activeTask.pieces);
+            document.getElementById('calcL').value = String(activeTask.l);
+            document.getElementById('calcW').value = String(activeTask.w);
+            document.getElementById('calcH').value = String(activeTask.h);
+            document.getElementById('calcGross').value = String(activeTask.grossWeight);
+            document.getElementById('calcFreightAmt').value = String(activeTask.freightAmount);
+            document.getElementById('calcOtherAmt').value = String(activeTask.otherAmount);
+            const digitsOnly = activeTask.awb.replace(/[^0-9]/g, '');
+            document.getElementById('calcSerial7').value = digitsOnly.slice(3, 10);
+            runMiniCalc();
+        }
+
+        function runMiniCalc() {
+            const pcs = parseUserNumber(document.getElementById('calcPieces').value);
+            const l = parseUserNumber(document.getElementById('calcL').value);
+            const w = parseUserNumber(document.getElementById('calcW').value);
+            const h = parseUserNumber(document.getElementById('calcH').value);
+            const fr = parseUserNumber(document.getElementById('calcFreightAmt').value);
+            const oth = parseUserNumber(document.getElementById('calcOtherAmt').value);
+            const s7 = (document.getElementById('calcSerial7').value || '').replace(/[^0-9]/g, '');
+            const curr = activeTask ? activeTask.currency : '';
+
+            lastCalcVol = null;
+            let volText = '— m³';
+            let volWText = '— kg';
+            if (!isNaN(pcs) && !isNaN(l) && !isNaN(w) && !isNaN(h)) {
+                lastCalcVol = round4(pcs * (l * w * h) / 1000000);
+                volText = `${formatPL(lastCalcVol)} m³`;
+                volWText = `${formatPL(round2(lastCalcVol * 166.67))} kg`;
+            }
+
+            lastCalcTotalCharges = null;
+            let totalText = '—';
+            if (!isNaN(fr) && !isNaN(oth)) {
+                lastCalcTotalCharges = round2(fr + oth);
+                totalText = `${formatPL(lastCalcTotalCharges)} ${curr}`;
+            }
+
+            let mod7Text = '—';
+            if (s7.length === 7) {
+                mod7Text = String(Number(s7) % 7);
+            }
+
+            document.getElementById('calcResVol').textContent = volText;
+            document.getElementById('calcResVolW').textContent = volWText;
+            document.getElementById('calcResTotal').textContent = totalText;
+            document.getElementById('calcResMod7').textContent = mod7Text;
+        }
+
+        function copyCalcToAnswerFields() {
+            if (lastCalcVol !== null) {
+                document.getElementById('inputTotalVolume').value = formatPL(lastCalcVol);
+            }
+            if (lastCalcTotalCharges !== null) {
+                document.getElementById('inputTotalCharges').value = formatPL(lastCalcTotalCharges);
+            }
+        }
+
+        function verifyStudentWork() {
+            if (!activeTask) return;
+            const ans = calcAirAnswers(activeTask);
+            let points = 0;
+            const maxPoints = 5;
+            const notes = [];
+
+            const chosenDoc = document.querySelector('input[name="docTypeChoice"]:checked')?.value || '';
+            ['optCardAWB', 'optCardMAWB', 'optCardHAWB'].forEach(id => document.getElementById(id).style.borderColor = '');
+            if (chosenDoc === activeTask.docType) {
+                points++;
+                document.getElementById('optCard' + chosenDoc).style.borderColor = 'var(--accent-emerald)';
+            } else {
+                if (chosenDoc) document.getElementById('optCard' + chosenDoc).style.borderColor = 'var(--accent-red)';
+                notes.push(`Wybierz właściwy typ dokumentu lotniczego (${activeTask.docType}).`);
+            }
+
+            const awbEl = document.getElementById('inputAwbNumber');
+            const fltEl = document.getElementById('inputFlightRoute');
+            const awbClean = awbEl.value.replace(/[^0-9]/g, '');
+            const expectedAwbClean = activeTask.awb.replace(/[^0-9]/g, '');
+            const fltVal = fltEl.value.toUpperCase();
+            awbEl.classList.remove('correct', 'incorrect');
+            fltEl.classList.remove('correct', 'incorrect');
+
+            const fltCode = activeTask.flight.split('/')[0].trim().toUpperCase();
+            const origIata = activeTask.orig.split('/')[0].trim().toUpperCase();
+            const destIata = activeTask.dest.split('/')[0].trim().toUpperCase();
+            const fltOk = fltVal.includes(fltCode) && fltVal.includes(origIata) && fltVal.includes(destIata);
+
+            if (awbClean === expectedAwbClean && fltOk) {
+                points++;
+                awbEl.classList.add('correct');
+                fltEl.classList.add('correct');
+            } else {
+                if (awbClean !== expectedAwbClean) awbEl.classList.add('incorrect');
+                if (!fltOk) fltEl.classList.add('incorrect');
+                notes.push(`Sprawdź numer AWB (${activeTask.awb}) oraz numer lotu i porty (${fltCode}, ${origIata} → ${destIata}).`);
+            }
+
+            const volEl = document.getElementById('inputTotalVolume');
+            const volVal = parseUserNumber(volEl.value);
+            volEl.classList.remove('correct', 'incorrect');
+            if (!isNaN(volVal) && Math.abs(volVal - ans.totalVolume) <= 0.01) {
+                points++;
+                volEl.classList.add('correct');
+            } else {
+                volEl.classList.add('incorrect');
+                notes.push(`Nieprawidłowa objętość całkowita [m³] — poprawna wartość to ok. ${formatPL(ans.totalVolume)} m³.`);
+            }
+
+            const chgEl = document.getElementById('inputTotalCharges');
+            const chgVal = parseUserNumber(chgEl.value);
+            chgEl.classList.remove('correct', 'incorrect');
+            if (!isNaN(chgVal) && Math.abs(chgVal - ans.totalCharges) <= 0.05) {
+                points++;
+                chgEl.classList.add('correct');
+            } else {
+                chgEl.classList.add('incorrect');
+                notes.push(`Nieprawidłowa suma opłat — fracht + opłaty dodatkowe = ${formatPL(ans.totalCharges)} ${activeTask.currency}.`);
+            }
+
+            if (document.getElementById('chkHeaderDone').checked && document.getElementById('chkCargoDone').checked) {
+                points++;
+            } else {
+                notes.push('Zaznacz oba potwierdzenia wypełnienia w generatorze AWB.');
+            }
+
+            document.getElementById('hudScore').textContent = `Wynik weryfikacji: ${points} / ${maxPoints} pkt`;
+            const fb = document.getElementById('verificationFeedback');
+
+            if (points === maxPoints) {
+                fb.className = 'feedback-banner success show';
+                fb.innerHTML = `✅ <strong>Świetnie! Komplet punktów (${points}/${maxPoints})</strong> dla stanowiska #${activeTask.station} (${activeTask.docType} ${activeTask.awb}).`;
+            } else {
+                fb.className = 'feedback-banner warning show';
+                fb.innerHTML = `⚠ <strong>Uzyskano ${points} / ${maxPoints} pkt.</strong><br><ul style="margin-left:18px;margin-top:6px;">${notes.map(n => `<li>${n}</li>`).join('')}</ul>`;
+            }
+        }
+
+        function openTeacherModal() { document.getElementById('teacherModal').classList.add('open'); }
+        function closeTeacherModal() { document.getElementById('teacherModal').classList.remove('open'); }
+
+        function unlockTeacherKey() {
+            const pin = document.getElementById('teacherPinInput').value.trim();
+            if (pin === '7559') {
+                document.getElementById('teacherPinGate').classList.add('hidden');
+                document.getElementById('teacherKeyContent').classList.remove('hidden');
+                renderTeacherKeyTable();
+            } else {
+                document.getElementById('teacherPinError').textContent = 'Nieprawidłowy kod PIN.';
+            }
+        }
+
+        function renderTeacherKeyTable() {
+            const tbody = document.getElementById('teacherKeyTableBody');
+            tbody.innerHTML = '';
+            AIR_TASKS.forEach(t => {
+                const ans = calcAirAnswers(t);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>#${t.station}</strong></td>
+                    <td><span class="tag tag-blue">${t.docType}</span></td>
+                    <td><code>${t.awb}</code></td>
+                    <td>${t.flight} (${t.orig} → ${t.dest})</td>
+                    <td><strong>${formatPL(ans.totalVolume)} m³</strong></td>
+                    <td><strong>${formatPL(ans.totalCharges)} ${t.currency}</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initSelectors();
+        });
+    </script>
+</body>
+</html>
