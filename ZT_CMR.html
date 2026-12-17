@@ -841,6 +841,49 @@
     </div>
 
     <script>
+
+        /* ===== REJESTRACJA RUCHÓW DO GOOGLE SHEETS (APPS SCRIPT) ===== */
+        const LOG_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbz_YtLculQdFRinAGgPFf6EGTjxqWhHv_xIzPP-cUg7nRS_i96tlTa4RNrMzGYB9vI0/exec';
+        let taskStartTime = null;
+        let hintsUsedCount = 0;
+
+        function formatWorkTime(ms) {
+            if (!ms || ms < 0) return '0:00';
+            const totalSec = Math.floor(ms / 1000);
+            const min = Math.floor(totalSec / 60);
+            const sec = totalSec % 60;
+            return `${min}:${String(sec).padStart(2, '0')}`;
+        }
+
+        function calcPolishGrade(pct) {
+            if (pct >= 98) return '6';
+            if (pct >= 90) return '5';
+            if (pct >= 75) return '4';
+            if (pct >= 55) return '3';
+            if (pct >= 35) return '2';
+            return '1';
+        }
+
+        function logMovement(eventName, detailsText, extra = {}) {
+            try {
+                if (!LOG_ENDPOINT_URL) return;
+                const payload = Object.assign({
+                    event: eventName,
+                    station: activeTask ? activeTask.station : (document.getElementById('stationSelect')?.value || ''),
+                    studentName: currentStudentName || document.getElementById('studentName')?.value.trim() || '',
+                    studentEmail: currentStudentEmail || document.getElementById('studentEmail')?.value.trim() || '',
+                    details: detailsText || ''
+                }, extra);
+
+                fetch(LOG_ENDPOINT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).catch(() => {});
+            } catch (e) {}
+        }
+
         let currentZoomScale = 1.0;
         function applyZoomScale(scale) {
             currentZoomScale = Math.min(1.8, Math.max(0.8, Math.round(scale * 10) / 10));
@@ -1403,6 +1446,7 @@
             const sel = document.getElementById('stationSelect');
             sel.value = String(rnd);
             document.getElementById('startError').classList.remove('show');
+            logMovement('LOSOWANIE_STANOWISKA', `Wylosowano stanowisko #${rnd}`, { station: rnd });
         }
 
         function isValidEmail(email) {
@@ -1528,6 +1572,9 @@
 
             document.getElementById('screen-start').classList.add('hidden');
             document.getElementById('screen-task').classList.remove('hidden');
+            taskStartTime = Date.now();
+            hintsUsedCount = 0;
+            logMovement('START_ZADANIA', `Otwarto stanowisko #${activeTask.station} (${activeTask.routeShort})`);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1545,7 +1592,13 @@
         }
 
         function toggleHint() {
-            document.getElementById('formulaHintBox').classList.toggle('open');
+            const box = document.getElementById('formulaHintBox');
+            const willOpen = !box.classList.contains('open');
+            box.classList.toggle('open');
+            if (willOpen) {
+                hintsUsedCount++;
+                logMovement('PODPOWIEDZ', `Otwarto wzory pomocnicze (użycie #${hintsUsedCount})`);
+            }
         }
 
         
@@ -1629,6 +1682,7 @@
                 </div>
                 <div>${chosen.reason}</div>
             `;
+            logMovement('WYBOR_TRASY', `Wariant: ${chosen.id} (${chosen.km} km, ${formatPL(chosen.hours)} h, DMC: ${chosen.dmcLimit}, opt: ${chosen.recommended ? 'TAK' : 'NIE'})`);
         }
 
         function verifyStudentWork() {
@@ -1751,6 +1805,25 @@
             }
 
             document.getElementById('hudScore').textContent = `Wynik weryfikacji: ${points} / ${maxPoints} pkt`;
+            const pct = Math.round((points / maxPoints) * 100);
+            const grade = calcPolishGrade(pct);
+            const statusZal = pct >= 35 ? 'ZALICZONE' : 'NIEZALICZONE';
+            const workTime = taskStartTime ? formatWorkTime(Date.now() - taskStartTime) : '—';
+            const verifyCode = `ZT-${String(activeTask.station).padStart(2, '0')}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+            const qaDetails = `Typ: ${chosenDoc || 'brak'} (popr: ${activeTask.type}) | ZL: ${orderNo || 'brak'} | List: ${waybillNo || 'brak'} | Kierowca: ${drvEl.value.trim() || 'brak'} | Pojazd: ${vehEl.value.trim() || 'brak'} | Masa: ${grossEl.value.trim() || 'brak'} (popr: ${formatPL(ans.grossWeight)}) | Obj: ${volEl.value.trim() || 'brak'} (popr: ${formatPL(ans.totalVolume)}) | Chk: ${chk1 ? 'ZL✓' : 'ZL✗'}/${chk2 ? 'LP✓' : 'LP✗'}`;
+
+            logMovement('WERYFIKACJA', qaDetails, {
+                score: `${points}/${maxPoints}`,
+                points: points,
+                maxPoints: maxPoints,
+                percent: `${pct}%`,
+                grade: grade,
+                status: statusZal,
+                workTime: workTime,
+                hintsUsed: hintsUsedCount,
+                verifyCode: verifyCode,
+                qaDetails: qaDetails
+            });
             const fb = document.getElementById('verificationFeedback');
 
             if (points === maxPoints) {
@@ -1821,6 +1894,7 @@
             document.getElementById('calcDimW').value = formatPL(activeTask.dimW);
             document.getElementById('calcDimH').value = formatPL(activeTask.dimH);
             runMiniCalc();
+            logMovement('KALKULATOR', 'Wczytano dane ładunku z zadania do kalkulatora');
         }
 
         function runMiniCalc() {
@@ -1866,10 +1940,16 @@
             if (lastCalcVol !== null) {
                 document.getElementById('inputTotalVolume').value = formatPL(lastCalcVol);
             }
+            logMovement('KALKULATOR', `Przeniesiono z kalkulatora: masa=${lastCalcGross ?? '—'} kg, obj=${lastCalcVol ?? '—'} m³`);
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             initSelectors();
+            document.querySelectorAll('a[href*="CMR.html"]').forEach(link => {
+                link.addEventListener('click', () => {
+                    logMovement('GENERATOR_LINK', 'Otwarto zewnętrzny generator dokumentów (CMR.html)');
+                });
+            });
         });
     </script>
 </body>
