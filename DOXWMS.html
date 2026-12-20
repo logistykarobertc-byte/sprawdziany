@@ -297,7 +297,7 @@
       <div id="fb-1" class="feedback"></div>
       <div class="step-footer">
         <button type="button" class="btn btn-primary" onclick="checkStep1()">✔ Sprawdź Krok 1</button>
-        <button type="button" class="btn btn-success" id="next-1" disabled onclick="goToStep(2)">Dalej: Pytania otwarte →</button>
+        <button type="button" class="btn btn-success" id="next-1" onclick="goToStep(2)">Dalej: Pytania otwarte →</button>
       </div>
     </section>
 
@@ -362,7 +362,7 @@
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(1)">← Wstecz</button>
         <button type="button" class="btn btn-primary" onclick="checkStep2()">✔ Sprawdź Krok 2</button>
-        <button type="button" class="btn btn-success" id="next-2" disabled onclick="goToStep(3)">Dalej: PZ i RW →</button>
+        <button type="button" class="btn btn-success" id="next-2" onclick="goToStep(3)">Dalej: PZ i RW →</button>
       </div>
     </section>
 
@@ -428,7 +428,7 @@
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(2)">← Wstecz</button>
         <button type="button" class="btn btn-primary" onclick="checkStep3()">✔ Sprawdź PZ i RW</button>
-        <button type="button" class="btn btn-success" id="next-3" disabled onclick="goToStep(4)">Dalej: PW i WZ →</button>
+        <button type="button" class="btn btn-success" id="next-3" onclick="goToStep(4)">Dalej: PW i WZ →</button>
       </div>
     </section>
 
@@ -456,7 +456,7 @@
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(3)">← Wstecz</button>
         <button type="button" class="btn btn-primary" onclick="checkStep4()">✔ Sprawdź PW i WZ</button>
-        <button type="button" class="btn btn-success" id="next-4" disabled onclick="goToStep(5)">Dalej: Faktura FV →</button>
+        <button type="button" class="btn btn-success" id="next-4" onclick="goToStep(5)">Dalej: Faktura FV →</button>
       </div>
     </section>
 
@@ -480,7 +480,7 @@
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(4)">← Wstecz</button>
         <button type="button" class="btn btn-primary" onclick="checkStep5()">✔ Sprawdź Fakturę FV</button>
-        <button type="button" class="btn btn-success" id="next-5" disabled onclick="goToStep(6)">Dalej: BIURO-LOG →</button>
+        <button type="button" class="btn btn-success" id="next-5" onclick="goToStep(6)">Dalej: BIURO-LOG →</button>
       </div>
     </section>
 
@@ -514,7 +514,7 @@
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(5)">← Wstecz</button>
         <button type="button" class="btn btn-primary" onclick="checkStep6()">✔ Sprawdź BIURO-LOG</button>
-        <button type="button" class="btn btn-success" id="next-6" disabled onclick="showCertificate('ZATWIERDŹ')">🏆 Zakończ i odbierz certyfikat →</button>
+        <button type="button" class="btn btn-success" id="next-6" onclick="showCertificate('ZATWIERDŹ')">🏆 Zakończ i odbierz certyfikat →</button>
       </div>
     </section>
 
@@ -723,8 +723,6 @@
         console.warn('Nie udało się pobrać blokad z Apps Script, używam localStorage:', e);
       }
       refreshStationOptions();
-    renderShuffledAbc(1);
-    syncTakenStationsFromServer();
     }
 
     function saveTakenStation(stNum, studentName) {
@@ -888,6 +886,18 @@
     }
 
     function goToStep(step) {
+      const prevStep = STATE.currentStep || 1;
+      if (prevStep >= 1 && prevStep <= 6 && step > prevStep && !STATE.completed[prevStep]) {
+        try {
+          if (prevStep === 1) checkStep1();
+          else if (prevStep === 2) checkStep2();
+          else if (prevStep === 3) checkStep3();
+          else if (prevStep === 4) checkStep4();
+          else if (prevStep === 5) checkStep5();
+          else if (prevStep === 6) checkStep6();
+        } catch (e) { console.warn('Auto-score step', prevStep, e); }
+      }
+      STATE.currentStep = step;
       for (let i = 1; i <= 7; i++) {
         document.getElementById(`screen-${i}`).classList.toggle('hidden', i !== step);
       }
@@ -1016,7 +1026,12 @@
 
       const w = st.wyrob;
       const srcHtml4 = `<strong>Wyrób gotowy (#${st.stanowisko}): ${w.nazwa}</strong> (${w.jm}) • Wydajność: <code>${st.opisWydajnosci}</code><br/>` +
-        `Raport produkcji <code>${st.numerRaportuProd}</code>: <strong>${w.pwIlosc}</strong> • Przesunięcie MM <code>${st.numerMm}</code>: <strong>${w.mmIlosc}</strong> • Zamówienie <code>${st.numerZamowienia}</code> (WZ): <strong>${w.wzIlosc}</strong>`;
+        `<div style="margin:8px 0; padding:10px 12px; background:rgba(15,23,42,0.75); border-left:3px solid var(--accent-emerald); border-radius:6px; font-size:13px;">` +
+        `<strong>Dane źródłowe dla stanowiska #${st.stanowisko}:</strong><br/>` +
+        `• Raport produkcji (<strong>PW</strong>, <code>${st.numerRaportuProd}</code>): <strong>${w.pwIlosc} ${w.jm}</strong><br/>` +
+        `• Przesunięcie międzymagazynowe (<strong>MM</strong>, <code>${st.numerMm}</code>): <strong>${w.mmIlosc} ${w.jm}</strong><br/>` +
+        `• Zamówienie klienta / wydanie (<strong>WZ</strong>, <code>${st.numerZamowienia}</code>): <strong>${w.wzIlosc} ${w.jm}</strong>` +
+        `</div>`;
       document.getElementById('sourcePanel4').innerHTML = srcHtml4;
 
       const rawQtyTable = (doc) => `<table><thead><tr><th>Lp.</th><th>Surowiec / owoc</th><th>J.m.</th><th>Ilość</th><th>Uwagi</th></tr></thead><tbody>${
@@ -1128,7 +1143,7 @@
         return `<div class="doc-sheet wz">
           <div class="doc-top">
             <div class="doc-cell"><strong>Sprzedawca:</strong> ${BUYER_ENTITY}</div>
-            <div class="doc-cell"><strong>Odbiorca:</strong> ${stParty.r}<br/><strong>Zamówienie:</strong> ${st.numerZamowienia}</div>
+            <div class="doc-cell"><strong>Odbiorca:</strong> ${stParty.r}<br/><strong>Zamówienie:</strong> ${st.numerZamowienia} (${w.wzIlosc} ${w.jm})</div>
             <div class="doc-badge wz">WZ<span style="font-size:10px;font-weight:600;">Wydanie zewn.</span></div>
             <div class="doc-cell"><strong>Nr:</strong> WZ-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}</div>
           </div>
@@ -1306,7 +1321,16 @@
       const pairDesc = document.getElementById('randomPairDesc');
       const pairForms = document.getElementById('randomPairForms');
       if (pairDesc && pairForms) {
-        pairDesc.innerHTML = `Wylosowany zestaw dla stanowiska #${st.stanowisko}: <strong>${d1}</strong> oraz <strong>${d2}</strong> (forma płatności dla FS: przelew 14 dni).`;
+        const pairHints = [d1, d2].map(code => {
+          if (code === 'PZ') return 'PZ: ' + st.surowce.map(p => `${p.nazwa} ${p.pzIlosc} ${p.jm}`).join(', ');
+          if (code === 'RW') return 'RW: ' + st.surowce.map(p => `${p.nazwa} ${p.rwIlosc} ${p.jm}`).join(', ');
+          if (code === 'PW') return `PW: ${w.pwIlosc} ${w.jm}`;
+          if (code === 'MM') return `MM: ${w.mmIlosc} ${w.jm}`;
+          if (code === 'WZ') return `WZ (zam. ${st.numerZamowienia}): ${w.wzIlosc} ${w.jm}`;
+          if (code === 'FS') return `FS: ${w.wzIlosc} ${w.jm} × ${w.cenaNetto.toFixed(2)} zł netto, VAT ${w.vat}%`;
+          return code;
+        }).join(' • ');
+        pairDesc.innerHTML = `Wylosowany zestaw dla stanowiska #${st.stanowisko}: <strong>${d1}</strong> oraz <strong>${d2}</strong> (forma płatności dla FS: przelew 14 dni).<br/><span style="color:#fde68a;">Dane z dokumentów źródłowych: ${pairHints}</span>`;
         pairForms.innerHTML = buildDocCardHtml(d1, st, stParty, BUYER_ENTITY, examDateStr) + buildDocCardHtml(d2, st, stParty, BUYER_ENTITY, examDateStr);
       }
     }
@@ -1372,14 +1396,8 @@
 
     function checkStep2() {
       const o1 = document.getElementById('open1').value.trim(), o2 = document.getElementById('open2').value.trim();
-      if (o1.length < 15 || o2.length < 15) {
-        const fb = document.getElementById('fb-2');
-        fb.className = 'feedback err show';
-        fb.textContent = 'Wpisz minimum 15 znaków w obu pytaniach.';
-        return;
-      }
-      const r4 = scoreOpen4(o1);
-      const r5 = scoreOpen5(o2);
+      const r4 = o1.length >= 15 ? scoreOpen4(o1) : { pts: 0, hits: [] };
+      const r5 = o2.length >= 15 ? scoreOpen5(o2) : { pts: 0, hits: [] };
       const total = r4.pts + r5.pts;
       STATE.scores[2] = total;
       STATE.completed[2] = true;
@@ -1448,18 +1466,30 @@
         buyerOk ? 'nabywca' : null,
         dVal === exp.d ? 'kierowca' : null
       ].filter(Boolean);
+      const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
       let pairPts = 0;
       const [pd1, pd2] = STATE.assignedDocPair || ['PZ', 'WZ'];
+      const pairRoot = document.getElementById('randomPairForms');
       const scorePairDoc = (code) => {
-        if (code === 'PZ') return scoreRawDoc('PZ', 'pzIlosc');
-        if (code === 'RW') return scoreRawDoc('RW', 'rwIlosc');
-        if (code === 'PW') return scoreOutDoc('PW', 'pwIlosc');
-        if (code === 'MM') return scoreOutDoc('MM', 'mmIlosc');
-        if (code === 'WZ') return scoreOutDoc('WZ', 'wzIlosc');
+        if (!pairRoot) return 0;
+        if (code === 'PZ' || code === 'RW') {
+          const key = code === 'PZ' ? 'pzIlosc' : 'rwIlosc';
+          let hits = 0;
+          st.surowce.forEach(p => {
+            const val = Number(pairRoot.querySelector(`[data-doc="${code}"][data-lp="${p.lp}"][data-f="qty"]`)?.value);
+            if (!Number.isNaN(val) && Math.abs(val - p[key]) < 0.01) hits += 1;
+          });
+          return Math.round((hits / Math.max(1, st.surowce.length)) * 3);
+        }
+        if (code === 'PW' || code === 'MM' || code === 'WZ') {
+          const key = code === 'PW' ? 'pwIlosc' : (code === 'MM' ? 'mmIlosc' : 'wzIlosc');
+          const val = Number(pairRoot.querySelector(`[data-doc="${code}"][data-lp="1"][data-f="qty"]`)?.value);
+          return (!Number.isNaN(val) && Math.abs(val - st.wyrob[key]) < 0.01) ? 3 : 0;
+        }
         if (code === 'FS') {
-          const q = Number(document.querySelector('[data-doc="FS_PAIR"][data-lp="1"][data-f="qty"]')?.value);
-          const p = Number(document.querySelector('[data-doc="FS_PAIR"][data-lp="1"][data-f="price"]')?.value);
-          const v = Number(document.querySelector('[data-doc="FS_PAIR"][data-lp="1"][data-f="vat"]')?.value);
+          const q = Number(pairRoot.querySelector('[data-doc="FS_PAIR"][data-lp="1"][data-f="qty"]')?.value);
+          const p = Number(pairRoot.querySelector('[data-doc="FS_PAIR"][data-lp="1"][data-f="price"]')?.value);
+          const v = Number(pairRoot.querySelector('[data-doc="FS_PAIR"][data-lp="1"][data-f="vat"]')?.value);
           let s = 0;
           if (Math.abs(q - st.wyrob.wzIlosc) < 0.01) s += 1;
           if (Math.abs(p - st.wyrob.cenaNetto) < 0.05) s += 1;
