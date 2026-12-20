@@ -197,6 +197,24 @@
       margin-top: 8px; padding: 8px 10px; background: #f1f5f9; border: 1px solid #475569;
       border-radius: 4px; font-size: 12px;
     }
+    .catalog-toolbar { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0; align-items:center; }
+    .catalog-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px; margin-top:10px; }
+    .promo-card {
+      background:#fff; color:#0f172a; border:2px solid #cbd5e1; border-radius:10px;
+      padding:12px; position:relative; box-shadow:0 4px 12px rgba(0,0,0,0.22);
+    }
+    .promo-card.active-st { border-color:#f59e0b; box-shadow:0 0 0 2px rgba(245,158,11,0.45); }
+    .promo-badge {
+      display:inline-block; background:#dc2626; color:#fff; font-weight:800; font-size:10px;
+      padding:2px 7px; border-radius:999px; text-transform:uppercase;
+    }
+    .promo-price {
+      margin-top:8px; background:#e11d48; color:#fff; border-radius:8px; padding:6px 8px;
+      text-align:center; font-weight:900; font-size:18px; line-height:1.1;
+    }
+    .promo-price small { display:block; font-size:10px; font-weight:700; opacity:0.95; }
+    .promo-meta { font-size:11.5px; color:#334155; margin-top:8px; }
+    .tab-mini.active { background:var(--accent-amber); color:#0b1120; border-color:var(--accent-amber); }
   </style>
 </head>
 <body>
@@ -466,6 +484,22 @@
         <span class="tag tag-amber">24 pkt</span>
       </div>
       <div id="sourcePanel5" class="data-panel"></div>
+      <div class="catalog-toolbar no-print">
+        <button type="button" class="btn btn-secondary tab-mini active" id="tabFvForm" onclick="switchFvTab('form')">📄 Faktura FV</button>
+        <button type="button" class="btn btn-secondary tab-mini" id="tabFvCatalog" onclick="switchFvTab('catalog')">📰 Katalog wyrobów (18 poz.)</button>
+      </div>
+      <div id="fvCatalogPanel" class="data-panel hidden" style="background:#0f172a;">
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;">
+          <div>
+            <strong style="color:var(--accent-amber);">Katalog ERP — gazetka wyrobów gotowych</strong>
+            <div style="font-size:12.5px; color:var(--text-secondary);">
+              Termin płatności w katalogu: <strong>&lt; 500 szt. → przelew 14 dni</strong>, <strong>≥ 500 szt. → przelew 30 dni</strong>.
+            </div>
+          </div>
+          <input id="catalogSearch" type="text" placeholder="Szukaj (np. mango, 1,5L, mus)..." oninput="renderFvCatalog()" style="max-width:260px;" />
+        </div>
+        <div id="catalogGrid" class="catalog-grid"></div>
+      </div>
       <div id="tblFV" class="table-wrap"></div>
       <div class="hint-row">
         <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5qty" onclick="revealHint('s5qty', 2)">💡 Podpowiedź ilość (-2 pkt)</button><div id="hintBox-s5qty" class="hint-box"></div></div>
@@ -650,6 +684,45 @@
       const base = Number(p.pzIlosc ?? p.wzDostawcyIlosc ?? p.bomIlosc ?? 0);
       const pct = Number(p.udzialPct ?? 100);
       return Math.round((base * pct) / 100);
+    }
+
+    function getPaymentTermsByQty(qty) {
+      return Number(qty) >= 500 ? 'przelew 30 dni' : 'przelew 14 dni';
+    }
+
+    function switchFvTab(tab) {
+      const isCatalog = tab === 'catalog';
+      document.getElementById('fvCatalogPanel')?.classList.toggle('hidden', !isCatalog);
+      document.getElementById('tblFV')?.classList.toggle('hidden', isCatalog);
+      document.getElementById('tabFvForm')?.classList.toggle('active', !isCatalog);
+      document.getElementById('tabFvCatalog')?.classList.toggle('active', isCatalog);
+      if (isCatalog) renderFvCatalog();
+    }
+
+    function renderFvCatalog() {
+      const grid = document.getElementById('catalogGrid');
+      if (!grid) return;
+      const q = normalizePl((document.getElementById('catalogSearch')?.value || '').trim());
+      const items = STATIONS.filter(s => {
+        if (!q) return true;
+        return normalizePl(`${s.stanowisko} ${s.wyrob.nazwa} ${s.wyrob.jm} ${s.wyrob.vat}`).includes(q);
+      });
+      grid.innerHTML = items.map(s => {
+        const w = s.wyrob;
+        const terms = getPaymentTermsByQty(w.wzIlosc);
+        const active = s.stanowisko === STATE.station ? 'active-st' : '';
+        return `<div class="promo-card ${active}">
+          <span class="promo-badge">${s.typ === 'sok' ? 'HIT SOK' : 'SUPERCENA'}</span>
+          <div style="font-weight:800; font-size:13.5px; margin-top:6px;">${w.nazwa}</div>
+          <div style="font-size:11.5px; color:#475569;">${w.jm} • WZ: ${w.wzIlosc} szt.</div>
+          <div class="promo-price"><small>NETTO</small>${w.cenaNetto.toFixed(2)} zł</div>
+          <div class="promo-meta">
+            <div><strong>VAT:</strong> ${w.vat}%</div>
+            <div><strong>Termin:</strong> ${terms}</div>
+            <div><strong>Stanowisko wzorcowe:</strong> #${s.stanowisko}</div>
+          </div>
+        </div>`;
+      }).join('');
     }
 
     function renderShuffledAbc(stationNum) {
@@ -967,8 +1040,8 @@
       if (key === 's4mm') return `MM (przesunięcie ${st.numerMm}): ${st.wyrob.mmIlosc} ${st.wyrob.jm}.`;
       if (key === 's4wz') return `WZ (zamówienie ${st.numerZamowienia}): ${st.wyrob.wzIlosc} ${st.wyrob.jm}.`;
       if (key === 's5qty') return `FV — ilość (wg WZ): ${st.wyrob.wzIlosc} ${st.wyrob.jm}.`;
-      if (key === 's5price') return `FV — cena netto z katalogu: ${st.wyrob.cenaNetto.toFixed(2)} zł.`;
-      if (key === 's5vat') return `FV — stawka VAT: ${st.wyrob.vat}%.`;
+      if (key === 's5price') return `FV — odszukaj cenę netto dla pozycji „${st.wyrob.nazwa}” w zakładce Katalog wyrobów.`;
+      if (key === 's5vat') return `FV — odszukaj stawkę VAT dla pozycji „${st.wyrob.nazwa}” w zakładce Katalog wyrobów.`;
       if (key === 's5gross') {
         const gross = (st.wyrob.wzIlosc * st.wyrob.cenaNetto * (1 + st.wyrob.vat / 100)).toFixed(2);
         return `FV — wartość brutto: ${gross} zł (ilość × cena netto × (1 + VAT/100)).`;
@@ -1058,14 +1131,17 @@
         `</div>`;
       document.getElementById('sourcePanel4').innerHTML = srcHtml4;
 
+      const termsSt = getPaymentTermsByQty(w.wzIlosc);
       const srcHtml5 = `<strong>Katalog wyrobów gotowych (stanowisko #${st.stanowisko}):</strong> ` +
-        `Wyszukaj pozycję <strong>${w.nazwa}</strong> (${w.jm}) w katalogu ERP — cena netto z katalogu wynosi <strong>${w.cenaNetto.toFixed(2)} zł</strong> (VAT <strong>${w.vat}%</strong>), ` +
-        `ilość wg WZ (<code>${st.numerZamowienia}</code>): <strong>${w.wzIlosc} ${w.jm}</strong> • <strong>Forma płatności: przelew 14 dni</strong>.`;
+        `Odszukaj w zakładce <strong>Katalog wyrobów (18 poz.)</strong> pozycję <strong>${w.nazwa}</strong> (${w.jm}), ` +
+        `ilość wg WZ (<code>${st.numerZamowienia}</code>): <strong>${w.wzIlosc} ${w.jm}</strong> • ` +
+        `<strong>Termin płatności (wg ilości WZ): ${termsSt}</strong>.`;
       const p5 = document.getElementById('sourcePanel5');
       if (p5) p5.innerHTML = srcHtml5;
       document.getElementById('fvHeadingBadge').textContent = STATE.fvNumber;
       const examDateStr = document.getElementById('examDate')?.value || `${dd}/${mm}/${yyyy}`;
       renderDocForms(st, stParty, BUYER_ENTITY, examDateStr);
+      renderFvCatalog();
     }
 
     const DOC_PAIRS = [
@@ -1087,6 +1163,7 @@
 
     function buildDocCardHtml(docCode, st, stParty, BUYER_ENTITY, examDateStr) {
       const w = st.wyrob;
+      const termsSt = getPaymentTermsByQty(w.wzIlosc);
       if (docCode === 'PZ') {
         const rows = st.surowce.map(p => `
           <tr>
@@ -1166,8 +1243,8 @@
         <div class="doc-top">
           <div class="doc-cell"><strong>Sprzedawca:</strong><br/>${BUYER_ENTITY}</div>
           <div class="doc-cell"><strong>Nabywca:</strong><br/>${stParty.r}</div>
-          <div class="doc-badge">FS<span style="font-size:10px;font-weight:600;">Faktura przelew 14 dni</span></div>
-          <div class="doc-cell"><strong>Nr:</strong> ${STATE.fvNumber}<br/><strong>Termin:</strong> przelew 14 dni</div>
+          <div class="doc-badge">FS<span style="font-size:10px;font-weight:600;">Faktura ${termsSt}</span></div>
+          <div class="doc-cell"><strong>Nr:</strong> ${STATE.fvNumber}<br/><strong>Termin:</strong> ${termsSt}</div>
         </div>
         <table><thead><tr><th>Lp.</th><th>Wyrób gotowy</th><th>Ilość</th><th>Cena netto</th><th>VAT %</th><th>Brutto</th></tr></thead><tbody>
           <tr>
@@ -1183,6 +1260,7 @@
 
     function renderDocForms(st, stParty, BUYER_ENTITY, examDateStr) {
       const w = st.wyrob;
+      const termsSt = getPaymentTermsByQty(w.wzIlosc);
       const pzRows = st.surowce.map(p => `
         <tr>
           <td>${p.lp}</td><td>${p.nazwa}</td>
@@ -1278,7 +1356,7 @@
             <div class="doc-cell"><strong>Sprzedawca:</strong><br/>${BUYER_ENTITY}</div>
             <div class="doc-cell"><strong>Nabywca:</strong><br/>${stParty.r}</div>
             <div class="doc-badge">FV<span style="font-size:10px;font-weight:600;">Faktura VAT</span></div>
-            <div class="doc-cell"><strong>Nr:</strong> ${STATE.fvNumber}<br/><strong>Data wystawienia:</strong> ${examDateStr}<br/><strong>Termin płatności:</strong> przelew 14 dni</div>
+            <div class="doc-cell"><strong>Nr:</strong> ${STATE.fvNumber}<br/><strong>Data wystawienia:</strong> ${examDateStr}<br/><strong>Termin płatności:</strong> ${termsSt}</div>
           </div>
           <table><thead><tr><th>Lp.</th><th>Nazwa wyrobu gotowego</th><th>Ilość (WZ)</th><th>J.m.</th><th>Cena netto</th><th>VAT %</th><th>Wartość brutto</th></tr></thead><tbody>
             <tr>
@@ -1291,7 +1369,7 @@
             </tr>
           </tbody></table>
           <div class="doc-pay-box">
-            <strong>Forma płatności:</strong> Przelew 14 dni &nbsp;|&nbsp;
+            <strong>Forma płatności:</strong> ${termsSt} &nbsp;|&nbsp;
             <strong>Wystawił(a):</strong> ${STATE.studentName || '—'} &nbsp;|&nbsp;
             <strong>Odebrał(a):</strong> ${stParty.r}
           </div>
@@ -1311,7 +1389,7 @@
           if (code === 'FS') return `FS: ${w.wzIlosc} ${w.jm} × ${w.cenaNetto.toFixed(2)} zł netto, VAT ${w.vat}%`;
           return code;
         }).join(' • ');
-        pairDesc.innerHTML = `Wylosowany zestaw dla stanowiska #${st.stanowisko}: <strong>${d1}</strong> oraz <strong>${d2}</strong> (forma płatności dla FS: przelew 14 dni).<br/><span style="color:#fde68a;">Dane z dokumentów źródłowych: ${pairHints}</span>`;
+        pairDesc.innerHTML = `Wylosowany zestaw dla stanowiska #${st.stanowisko}: <strong>${d1}</strong> oraz <strong>${d2}</strong> (forma płatności dla FS: ${termsSt}).<br/><span style="color:#fde68a;">Dane z dokumentów źródłowych: ${pairHints}</span>`;
         pairForms.innerHTML = buildDocCardHtml(d1, st, stParty, BUYER_ENTITY, examDateStr) + buildDocCardHtml(d2, st, stParty, BUYER_ENTITY, examDateStr);
       }
     }
