@@ -367,7 +367,7 @@
       <div class="card-header">
         <div>
           <span class="tag tag-blue">Krok 3 z 5 • Dokumenty przyjęcia i wydania wewnętrznego</span>
-          <h2 style="font-size:20px; margin-top:6px;">Wypełnij PZ (wg WZ dostawcy) oraz RW (wg BOM)</h2>
+          <h2 style="font-size:20px; margin-top:6px;">Wypełnij PZ (wg WZ dostawcy) oraz RW (oblicz % z BOM)</h2>
         </div>
         <span class="tag tag-amber">6 pkt</span>
       </div>
@@ -408,7 +408,7 @@
       </div>
       <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 6. Dokument PZ (na podstawie WZ dostawcy)</h3>
       <div id="tblPZ" class="table-wrap"></div>
-      <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 7. Dokument RW (na podstawie BOM)</h3>
+      <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 7. Dokument RW (oblicz % z BOM i wpisz wynik)</h3>
       <div id="tblRW" class="table-wrap"></div>
       <div class="hint-row">
         <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s3parties" onclick="revealHint('s3parties', 1)">💡 Podpowiedź kontrahenci (-1 pkt)</button><div id="hintBox-s3parties" class="hint-box"></div></div>
@@ -646,6 +646,12 @@
       return copy;
     }
 
+    function expectedRwQty(p) {
+      const base = Number(p.pzIlosc ?? p.wzDostawcyIlosc ?? p.bomIlosc ?? 0);
+      const pct = Number(p.udzialPct ?? 100);
+      return Math.round((base * pct) / 100);
+    }
+
     function renderShuffledAbc(stationNum) {
       const container = document.getElementById('abcDynamicContainer');
       if (!container) return;
@@ -712,7 +718,7 @@
 
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzd8SJm3qvEm3ax4UH7mYXn99_kenX5pbOKkOrp9gFWt_S8VuG-iSMv78aGZC2g4ZCq/exec';
     const LOCK_KEY = 'erp_ffl_taken_stations_v1';
-    const ADMIN_PIN = '1818';
+    const ADMIN_PIN = '7559';
     let REMOTE_TAKEN = null;
 
     function getTakenStations() {
@@ -956,7 +962,7 @@
       if (key === 's2q5') return 'Pyt. 5 (max 3 pkt): 1 pkt — WZ to dokument magazynowy (stan); 1 pkt — FV to księgowy/VAT; 1 pkt — rozróżnienie własności (WZ nie przenosi własności).';
       if (key === 's3parties') return `Kontrahenci: dostawca = ${exp.s || 'wg WZ'}, odbiorca = ${exp.r || 'wg wydania'}, kierowca = ${exp.d || 'wg transportu'}, nabywca = ${exp.b || 'Owocowy Raj S.C.'}.`;
       if (key === 's3pz') return `PZ (wg WZ dostawcy): ${st.surowce.map(p => p.nazwa + ' — ' + p.pzIlosc + ' ' + p.jm).join(', ')}.`;
-      if (key === 's3rw') return `RW (wg BOM): ${st.surowce.map(p => p.nazwa + ' — ' + p.rwIlosc + ' ' + p.jm).join(', ')}.`;
+      if (key === 's3rw') return `RW (wg BOM): ${st.surowce.map(p => `${p.nazwa} — ${p.udzialPct}% z ${p.pzIlosc} ${p.jm} (oblicz wynik)`).join(', ')}.`;
       if (key === 's4pw') return `PW (raport produkcji ${st.numerRaportuProd}): ${st.wyrob.pwIlosc} ${st.wyrob.jm}.`;
       if (key === 's4mm') return `MM (przesunięcie ${st.numerMm}): ${st.wyrob.mmIlosc} ${st.wyrob.jm}.`;
       if (key === 's4wz') return `WZ (zamówienie ${st.numerZamowienia}): ${st.wyrob.wzIlosc} ${st.wyrob.jm}.`;
@@ -1013,13 +1019,14 @@
       if (buyerInput) buyerInput.value = BUYER_ENTITY;
       const sigInput = document.getElementById('docSignature');
       if (sigInput && !sigInput.value && STATE.studentName) sigInput.value = STATE.studentName;
-      const rawRows = st.surowce.map(p => `<tr><td>${p.lp}</td><td>${p.nazwa}</td><td>${p.jm}</td><td>${p.wzDostawcyIlosc}</td><td>${p.bomIlosc} (${p.udzialPct}%)</td><td>${p.cenaNetto.toFixed(2)} zł</td><td>${p.vat}%</td></tr>`).join('');
+
+      const rawRows = st.surowce.map(p => `<tr><td>${p.lp}</td><td>${p.nazwa}</td><td>${p.jm}</td><td>${p.wzDostawcyIlosc}</td><td>${p.udzialPct}% z PZ (${p.pzIlosc} ${p.jm})</td><td>${p.cenaNetto.toFixed(2)} zł</td><td>${p.vat}%</td></tr>`).join('');
       const srcHtml3 = `<strong>Linia produkcyjna (#${st.stanowisko}): ${st.nazwaLinii}</strong> • Wydajność BOM: <code>${st.opisWydajnosci}</code><br/>` +
         `Dokumenty: WZ dostawcy <code>${st.numerWzDostawcy}</code> • BOM <code>${st.numerBom}</code> • Raport prod. <code>${st.numerRaportuProd}</code> • MM <code>${st.numerMm}</code> • Zamówienie <code>${st.numerZamowienia}</code>` +
         `<div style="margin:8px 0; padding:10px 12px; background:rgba(15,23,42,0.75); border-left:3px solid var(--accent-amber); border-radius:6px; font-size:13px;">` +
         `<strong>Treść dokumentów dla stanowiska #${st.stanowisko}:</strong> Dostawca na WZ dostawcy to <strong>${stParty.s}</strong>, transport realizuje <strong>${stParty.d}</strong>. Wydanie magazynowe kierowane jest do: <strong>${stParty.r}</strong>, natomiast dokumenty przyjęcia i rozliczenia wypełniasz w imieniu stałego nabywcy: <strong>${BUYER_ENTITY}</strong>.` +
         `</div>` +
-        `<div class="table-wrap"><table><thead><tr><th>Lp.</th><th>Surowiec / owoc</th><th>J.m.</th><th>WZ dost. (PZ)</th><th>BOM / RW</th><th>Cena netto</th><th>VAT</th></tr></thead><tbody>${rawRows}</tbody></table></div>`;
+        `<div class="table-wrap"><table><thead><tr><th>Lp.</th><th>Surowiec / owoc</th><th>J.m.</th><th>WZ dost. (PZ)</th><th>Udział BOM (do wyliczenia RW)</th><th>Cena netto</th><th>VAT</th></tr></thead><tbody>${rawRows}</tbody></table></div>`;
       document.getElementById('sourcePanel3').innerHTML = srcHtml3;
 
       const BUYER_OPTIONS = ['Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', 'FRUTA Sp. z o.o., NIP 6182940152', 'FOOD-FACTORY S.A., NIP 5263019482', 'VITAMINEX Sp. z o.o., NIP 8914027516', 'Przetwórnia Owoców i Warzyw "Jonagold" Sp. z o.o., NIP 7391826405', 'Soki Natury Sp. z o.o., NIP 6723194850', 'Tłocznia Owoców "Klara" Sp. z o.o., NIP 9512837460', 'Gospodarstwo Rolne Marcin Koszałek i Marlena Koszałek, NIP 7441902834'];
@@ -1102,9 +1109,9 @@
         const rows = st.surowce.map(p => `
           <tr>
             <td>${p.lp}</td><td>${p.nazwa}</td>
-            <td><input type="number" step="0.01" data-doc="RW" data-lp="${p.lp}" data-f="qty" placeholder="RW"/></td>
+            <td><input type="number" step="0.01" data-doc="RW" data-lp="${p.lp}" data-f="qty" placeholder="${p.udzialPct}% z ${p.pzIlosc}"/></td>
             <td>${p.jm}</td>
-            <td><input type="text" data-doc="RW" data-lp="${p.lp}" data-f="note" placeholder="BOM ${st.numerBom}"/></td>
+            <td><input type="text" data-doc="RW" data-lp="${p.lp}" data-f="note" placeholder="BOM ${st.numerBom}: ${p.udzialPct}%"/></td>
           </tr>`).join('');
         return `<div class="doc-sheet rw">
           <div class="doc-top">
@@ -1113,7 +1120,7 @@
             <div class="doc-badge rw">RW<span style="font-size:10px;font-weight:600;">Pobranie wewn.</span></div>
             <div class="doc-cell"><strong>Nr:</strong> RW-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}</div>
           </div>
-          <table><thead><tr><th>Lp.</th><th>Surowiec</th><th>Ilość</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>${rows}</tbody></table>
+          <table><thead><tr><th>Lp.</th><th>Surowiec</th><th>Ilość (oblicz %)</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>${rows}</tbody></table>
         </div>`;
       }
       if (docCode === 'PW') {
@@ -1186,10 +1193,10 @@
 
       const rwRows = st.surowce.map(p => `
         <tr>
-          <td>${p.lp}</td><td>${p.nazwa}</td>
-          <td><input type="number" step="0.01" data-doc="RW" data-lp="${p.lp}" data-f="qty" placeholder="wydana"/></td>
+          <td>${p.lp}</td><td>${p.nazwa} (${p.udzialPct}% z ${p.pzIlosc} ${p.jm})</td>
+          <td><input type="number" step="0.01" data-doc="RW" data-lp="${p.lp}" data-f="qty" placeholder="oblicz %"/></td>
           <td>${p.jm}</td>
-          <td><input type="text" data-doc="RW" data-lp="${p.lp}" data-f="note" placeholder="np. BOM ${st.numerBom}"/></td>
+          <td><input type="text" data-doc="RW" data-lp="${p.lp}" data-f="note" placeholder="BOM ${st.numerBom}: ${p.udzialPct}%"/></td>
         </tr>`).join('');
 
       document.getElementById('tblPZ').innerHTML = `
@@ -1217,7 +1224,7 @@
             <div class="doc-badge rw">RW<span style="font-size:10px;font-weight:600;">Pobranie wewn.</span></div>
             <div class="doc-cell"><strong>Nr mag.:</strong> RW-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}</div>
           </div>
-          <table><thead><tr><th>Lp.</th><th>Nazwa materiału / surowca</th><th>Ilość wydana</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>${rwRows}</tbody></table>
+          <table><thead><tr><th>Lp.</th><th>Nazwa materiału / udział BOM</th><th>Ilość wydana (wynik %)</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>${rwRows}</tbody></table>
           <div class="doc-footer">
             <div><strong>Wystawił:</strong> ${STATE.studentName || '—'}</div>
             <div><strong>Zatwierdził:</strong> Kierownik prod.</div>
@@ -1297,7 +1304,7 @@
       if (pairDesc && pairForms) {
         const pairHints = [d1, d2].map(code => {
           if (code === 'PZ') return 'PZ: ' + st.surowce.map(p => `${p.nazwa} ${p.pzIlosc} ${p.jm}`).join(', ');
-          if (code === 'RW') return 'RW: ' + st.surowce.map(p => `${p.nazwa} ${p.rwIlosc} ${p.jm}`).join(', ');
+          if (code === 'RW') return 'RW: ' + st.surowce.map(p => `${p.nazwa} ${p.udzialPct}% z ${p.pzIlosc} ${p.jm}`).join(', ');
           if (code === 'PW') return `PW: ${w.pwIlosc} ${w.jm}`;
           if (code === 'MM') return `MM: ${w.mmIlosc} ${w.jm}`;
           if (code === 'WZ') return `WZ (zam. ${st.numerZamowienia}): ${w.wzIlosc} ${w.jm}`;
@@ -1347,23 +1354,23 @@
     }
 
     function scoreOpen5(raw) {
-  const t = normalizePl(raw);
-  let pts = 0;
-  const hits = [];
-  const wzOk = /(magazynow|wydani|stan.*magazyn|rozchod|zmniejsz)/.test(t);
-  const fvOk = /(ksiegow|podatkow|finansow|rozliczen|vat|platnosc|nalez|sprzedaz)/.test(t);
-  const wrongWzOwnership = /(wz.*przenos.*wlasn|wydanie wz przenos.*wlasn)/.test(t);
-  if (wzOk) { pts += 1; hits.push('WZ = magazynowy'); }
-  if (fvOk) { pts += 1; hits.push('FV = księgowy/rozliczenie'); }
-  if (!wrongWzOwnership && (wzOk && fvOk || /(nie przenos|wlasn|umow|transakcj)/.test(t))) {
-    pts += 1; hits.push('poprawne rozróżnienie');
-  }
-  if (wrongWzOwnership) {
-    pts = Math.max(0, pts - 1);
-    hits.push('uwaga: WZ nie przenosi własności (-1 pkt)');
-  }
-  return { pts: Math.min(3, pts), hits };
-}
+      const t = normalizePl(raw);
+      let pts = 0;
+      const hits = [];
+      const wzOk = /(magazynow|wydani|stan.*magazyn|rozchod|zmniejsz)/.test(t);
+      const fvOk = /(ksiegow|podatkow|finansow|rozliczen|vat|platnosc|nalez|sprzedaz)/.test(t);
+      const wrongWzOwnership = /(wz.*przenos.*wlasn|wydanie wz przenos.*wlasn)/.test(t);
+      if (wzOk) { pts += 1; hits.push('WZ = magazynowy'); }
+      if (fvOk) { pts += 1; hits.push('FV = księgowy/rozliczenie'); }
+      if (!wrongWzOwnership && (wzOk && fvOk || /(nie przenos|wlasn|umow|transakcj)/.test(t))) {
+        pts += 1; hits.push('poprawne rozróżnienie');
+      }
+      if (wrongWzOwnership) {
+        pts = Math.max(0, pts - 1);
+        hits.push('uwaga: WZ nie przenosi własności (-1 pkt)');
+      }
+      return { pts: Math.min(3, pts), hits };
+    }
 
     function checkStep2() {
       const o1 = document.getElementById('open1').value.trim(), o2 = document.getElementById('open2').value.trim();
@@ -1416,8 +1423,9 @@
       const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
       let hits = 0;
       st.surowce.forEach(p => {
+        const expected = doc === 'RW' ? expectedRwQty(p) : p[key];
         const val = Number(document.querySelector(`[data-doc="${doc}"][data-lp="${p.lp}"][data-f="qty"]`)?.value);
-        if (!Number.isNaN(val) && Math.abs(val - p[key]) < 0.01) hits += 1;
+        if (!Number.isNaN(val) && Math.abs(val - expected) < 0.01) hits += 1;
       });
       return Math.round((hits / Math.max(1, st.surowce.length)) * 3);
     }
@@ -1442,11 +1450,11 @@
       const scorePairDoc = (code) => {
         if (!pairRoot) return 0;
         if (code === 'PZ' || code === 'RW') {
-          const key = code === 'PZ' ? 'pzIlosc' : 'rwIlosc';
           let hits = 0;
           st.surowce.forEach(p => {
+            const expected = code === 'RW' ? expectedRwQty(p) : p.pzIlosc;
             const val = Number(pairRoot.querySelector(`[data-doc="${code}"][data-lp="${p.lp}"][data-f="qty"]`)?.value);
-            if (!Number.isNaN(val) && Math.abs(val - p[key]) < 0.01) hits += 1;
+            if (!Number.isNaN(val) && Math.abs(val - expected) < 0.01) hits += 1;
           });
           return Math.round((hits / Math.max(1, st.surowce.length)) * 3);
         }
@@ -1552,14 +1560,6 @@
       const bVal = document.getElementById('selBuyer')?.value || 'Brak';
       const dVal = document.getElementById('selDriver')?.value || 'Brak';
       const sigFinal = (document.getElementById('docSignature')?.value || STATE.docSignature || 'Brak podpisu');
-      rows.push({
-       const exp = STATE.expectedParties || {};
-      const sVal = document.getElementById('selSupplier')?.value || 'Brak';
-      const rVal = document.getElementById('selRecipient')?.value || 'Brak';
-      const bVal = document.getElementById('selBuyer')?.value || 'Brak';
-      const dVal = document.getElementById('selDriver')?.value || 'Brak';
-      const sigFinal = (document.getElementById('docSignature')?.value || STATE.docSignature || 'Brak podpisu');
-
       const partyChecks = [
         sVal === exp.s,
         rVal === exp.r,
@@ -1568,13 +1568,21 @@
       ];
       const partyOkCount = partyChecks.filter(Boolean).length;
       const sigOk = sigFinal !== 'Brak podpisu' && sigFinal.trim().length >= 3;
-
       rows.push({
         step: 'Krok 3 (Kontrahenci)',
         q: 'Dostawca / Odbiorca / Nabywca / Kierowca / Podpis',
         a: `Dostawca: ${sVal} (${partyChecks[0] ? 'OK' : 'niezgodne'}) | Odbiorca: ${rVal} (${partyChecks[1] ? 'OK' : 'niezgodne'}) | Nabywca: ${bVal} (${partyChecks[2] ? 'OK' : 'niezgodne'}) | Kierowca: ${dVal} (${partyChecks[3] ? 'OK' : 'niezgodne'}) | Podpis: ${sigFinal} (${sigOk ? 'OK' : 'brak'})`,
         pts: `${partyOkCount}/4 OK${sigOk ? ' + podpis' : ' (brak podpisu)'}`
       });
+
+      const readRaw = (doc) => st.surowce.map(p => {
+        const val = document.querySelector(`[data-doc="${doc}"][data-lp="${p.lp}"][data-f="qty"]`)?.value || '—';
+        return doc === 'RW'
+          ? `${p.nazwa} (${p.udzialPct}% z ${p.pzIlosc}): ${val} ${p.jm}`
+          : `${p.nazwa}: ${val} ${p.jm}`;
+      }).join('; ');
+      rows.push({ step: 'Krok 3 (PZ)', q: `Przyjęcie PZ (${st.numerWzDostawcy})`, a: readRaw('PZ'), pts: `${scoreRawDoc('PZ','pzIlosc')} / 3 pkt` });
+      rows.push({ step: 'Krok 3 (RW)', q: `Wydanie RW (${st.numerBom} — udziały %)`, a: readRaw('RW'), pts: `${scoreRawDoc('RW','rwIlosc')} / 3 pkt` });
 
       const readOut = (doc) => `${st.wyrob.nazwa}: ${document.querySelector(`[data-doc="${doc}"][data-lp="1"][data-f="qty"]`)?.value || '—'} ${st.wyrob.jm}`;
       rows.push({ step: 'Krok 4 (PW)', q: `Przyjęcie wyrobu PW (${st.numerRaportuProd})`, a: readOut('PW'), pts: `${scoreOutDoc('PW','pwIlosc')} / 3 pkt` });
