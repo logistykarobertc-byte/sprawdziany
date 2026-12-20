@@ -156,6 +156,50 @@
     .btn-hint:disabled { opacity: 0.55; cursor: default; }
     .hidden { display: none !important; }
     @media print { .wms-header, .stepper-wrapper, .no-print { display: none !important; } body { background: #fff; color: #000; } .card, .cert-box { background: #fff; color: #000; border-color: #000; } }
+  
+    .doc-sheet {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 2px solid #1e293b;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 12px 0 18px;
+      font-size: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+    }
+    .doc-sheet.pz { border-color: #0f172a; }
+    .doc-sheet.wz { border-color: #1e3a8a; }
+    .doc-sheet.rw { border-color: #15803d; }
+    .doc-sheet.pw { border-color: #334155; }
+    .doc-sheet.mm { border-color: #166534; }
+    .doc-sheet.fv { border-color: #0f172a; }
+    .doc-top {
+      display: grid;
+      grid-template-columns: 1.4fr 1.6fr 0.9fr 1.1fr;
+      border: 1px solid #334155;
+      margin-bottom: 8px;
+    }
+    .doc-cell { border-right: 1px solid #334155; border-bottom: 1px solid #334155; padding: 5px 7px; }
+    .doc-cell:last-child { border-right: none; }
+    .doc-badge {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; text-align: center; padding: 6px; background: #e2e8f0;
+    }
+    .doc-badge.rw, .doc-badge.mm { background: #dcfce7; color: #14532d; }
+    .doc-badge.wz { background: #dbeafe; color: #1e3a8a; }
+    .doc-sheet table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 11.5px; }
+    .doc-sheet th, .doc-sheet td { border: 1px solid #475569; padding: 5px 6px; color: #0f172a; text-align: left; }
+    .doc-sheet th { background: #e2e8f0; color: #0f172a; font-size: 11px; text-transform: none; }
+    .doc-sheet input { background: #ffffff; color: #0f172a; border: 1px solid #64748b; padding: 4px 6px; font-size: 12px; border-radius: 4px; }
+    .doc-footer {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      margin-top: 8px; padding-top: 6px; border-top: 1px solid #475569; font-size: 11px;
+    }
+    .doc-pay-box {
+      margin-top: 8px; padding: 8px 10px; background: #f1f5f9; border: 1px solid #475569;
+      border-radius: 4px; font-size: 12px;
+    }
+
   </style>
 </head>
 <body>
@@ -165,12 +209,12 @@
         <div class="brand-icon">ERP</div>
         <div>
           <h1>Sprawdzian ERP FFL — Dokumenty Magazynowe i FV</h1>
-          <span>18 stanowisk • max 3 pozycje • VAT 5% / 8% / 23% • Limit: 45 min</span>
+          <span>18 stanowisk • max 3 pozycje • VAT 5% / 8% / 23% • + Teoria, FIFO/FEFO, Lokalizacje i BIURO-LOG • Limit: 45 min</span>
         </div>
       </div>
       <div class="hud-stats">
         <div class="hud-badge amber" id="hudStation">Stanowisko: —</div>
-        <div class="hud-badge emerald" id="hudScore">Punkty: 0 / 51</div>
+        <div class="hud-badge emerald" id="hudScore">Punkty: 0 / 101</div>
         <div class="hud-badge danger" id="hudPenalty">Kary: -0 pkt</div>
         <div class="hud-badge" id="hudTimer">⏱ 45:00</div>
       </div>
@@ -184,13 +228,14 @@
         <span id="progressPct">0%</span>
       </div>
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="stepper-grid">
-        <div class="step-pill active" data-step="1" onclick="goToStep(1)"><strong>Krok 1</strong><br/>ABC (3 pyt.)</div>
-        <div class="step-pill" data-step="2" onclick="goToStep(2)"><strong>Krok 2</strong><br/>Otwarte (2 pyt.)</div>
+      <div class="stepper-grid" style="grid-template-columns: repeat(7, 1fr);">
+        <div class="step-pill active" data-step="1" onclick="goToStep(1)"><strong>Krok 1</strong><br/>ABC (13 pyt.)</div>
+        <div class="step-pill" data-step="2" onclick="goToStep(2)"><strong>Krok 2</strong><br/>Otwarte (4 pyt.)</div>
         <div class="step-pill" data-step="3" onclick="goToStep(3)"><strong>Krok 3</strong><br/>PZ + RW</div>
         <div class="step-pill" data-step="4" onclick="goToStep(4)"><strong>Krok 4</strong><br/>PW + MM + WZ</div>
         <div class="step-pill" data-step="5" onclick="goToStep(5)"><strong>Krok 5</strong><br/>Faktura FV</div>
-        <div class="step-pill" data-step="6" onclick="goToStep(6)"><strong>Finał</strong><br/>Certyfikat</div>
+        <div class="step-pill" data-step="6" onclick="goToStep(6)"><strong>Krok 6</strong><br/>BIURO-LOG</div>
+        <div class="step-pill" data-step="7" onclick="goToStep(7)"><strong>Finał</strong><br/>Certyfikat</div>
       </div>
     </div>
 
@@ -242,30 +287,12 @@
           <span class="tag tag-blue">Krok 1 z 5 • Pytania zamknięte ABC</span>
           <h2 style="font-size:20px; margin-top:6px;">Test jednokrotnego wyboru (3 pytania)</h2>
         </div>
-        <span class="tag tag-amber">6 pkt</span>
+        <span class="tag tag-amber">22 pkt</span>
       </div>
+      <div id="abcDynamicContainer"></div>
       <div class="quiz-q">
-        <strong>1. Na jakiej podstawie wystawiany jest dokument PZ w systemie ERP?</strong>
-        <label class="opt-lbl"><input type="radio" name="abc1" value="0" /> A. Wyłącznie na podstawie zamówienia klienta (ZK)</label>
-        <label class="opt-lbl"><input type="radio" name="abc1" value="2" /> B. Na podstawie zewnętrznej dostawy / WZ dostawcy po weryfikacji ilościowo-jakościowej</label>
-        <label class="opt-lbl"><input type="radio" name="abc1" value="0" /> C. Na podstawie raportu produkcji (PW)</label>
-      </div>
-      <div class="quiz-q">
-        <strong>2. Która para dokumentów prawidłowo odwzorowuje zużycie surowców i przyjęcie wyrobu gotowego?</strong>
-        <label class="opt-lbl"><input type="radio" name="abc2" value="0" /> A. PZ oraz WZ</label>
-        <label class="opt-lbl"><input type="radio" name="abc2" value="2" /> B. RW (na podstawie BOM) oraz PW (na podstawie raportu produkcji)</label>
-        <label class="opt-lbl"><input type="radio" name="abc2" value="0" /> C. Wyłącznie faktura sprzedaży FV</label>
-      </div>
-      <div class="quiz-q">
-        <strong>3. Która faktura powoduje zbycie towaru i przeniesienie własności na klienta?</strong>
-        <label class="opt-lbl"><input type="radio" name="abc3" value="0" /> A. Zakupu FZ</label>
-        <label class="opt-lbl"><input type="radio" name="abc3" value="0" /> B. Faktura Proforma ZK</label>
-        <label class="opt-lbl"><input type="radio" name="abc3" value="2" /> C. Faktura sprzedaży FS</label>
-      </div>
-<div class="hint-row">
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s1q1" onclick="revealHint('s1q1', 1)">💡 Podpowiedź pyt. 1 (-1 pkt)</button><div id="hintBox-s1q1" class="hint-box"></div></div>
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s1q2" onclick="revealHint('s1q2', 1)">💡 Podpowiedź pyt. 2 (-1 pkt)</button><div id="hintBox-s1q2" class="hint-box"></div></div>
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s1q3" onclick="revealHint('s1q3', 1)">💡 Podpowiedź pyt. 3 (-1 pkt)</button><div id="hintBox-s1q3" class="hint-box"></div></div>
+        <strong>Zadanie 2. Dopasuj dokument do jego zastosowania (6 × 1 pkt)</strong>
+        <div class="table-wrap"><table><thead><tr><th>Opis operacji</th><th>Dokument</th></tr></thead><tbody id="matchDynamicBody"></tbody></table></div>
       </div>
       <div id="fb-1" class="feedback"></div>
       <div class="step-footer">
@@ -280,7 +307,7 @@
           <span class="tag tag-blue">Krok 2 z 5 • Pytania otwarte</span>
           <h2 style="font-size:20px; margin-top:6px;">Odpowiedzi opisowe (2 pytania • punktacja cząstkowa)</h2>
         </div>
-        <span class="tag tag-amber">6 pkt</span>
+        <span class="tag tag-amber">22 pkt</span>
       </div>
 
       <div class="quiz-q">
@@ -294,6 +321,42 @@
 <div class="hint-row">
       <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s2q4" onclick="revealHint('s2q4', 2)">💡 Podpowiedź pyt. 4 (-2 pkt)</button><div id="hintBox-s2q4" class="hint-box"></div></div>
       <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s2q5" onclick="revealHint('s2q5', 2)">💡 Podpowiedź pyt. 5 (-2 pkt)</button><div id="hintBox-s2q5" class="hint-box"></div></div>
+      </div>
+      <div class="quiz-q">
+        <strong>Zadanie 3. Odpowiedz krótko na pytania (4 pkt)</strong>
+        <label style="margin-top:8px;">3.1. Wymień dwa przykłady czynności wykonywanych podczas kontroli jakościowej dostawy.</label>
+        <textarea id="open3_1" rows="2" placeholder="np. sprawdzenie opakowań/plomb, weryfikacja terminu ważności..."></textarea>
+        <label style="margin-top:8px;">3.2. Podaj dwie informacje, które powinny znaleźć się na dokumencie WZ.</label>
+        <textarea id="open3_2" rows="2" placeholder="np. dane stron (wydawca/odbiorca), wykaz towarów i ilości..."></textarea>
+      </div>
+      <div class="quiz-q">
+        <strong>Zadanie 4. Dobieranie lokalizacji magazynowej (4 pkt)</strong>
+        <p style="font-size:12.5px; color:var(--text-secondary); margin:4px 0 8px;">A-01: drobnicowe/półkowe • A-02: palety • B-01: chłodnia • C-01: wielkogabarytowe • D-01: uszkodzone</p>
+        <div class="form-grid">
+          <div><label>1. Paleta z 500 kg cementu</label><select id="loc1"><option value="">--</option><option>A-01</option><option>A-02</option><option>B-01</option><option>C-01</option><option>D-01</option></select></div>
+          <div><label>2. Kartony z artykułami biurowymi</label><select id="loc2"><option value="">--</option><option>A-01</option><option>A-02</option><option>B-01</option><option>C-01</option><option>D-01</option></select></div>
+          <div><label>3. Uszkodzone opakowania papieru</label><select id="loc3"><option value="">--</option><option>A-01</option><option>A-02</option><option>B-01</option><option>C-01</option><option>D-01</option></select></div>
+          <div><label>4. Duże elementy konstrukcji stalowych</label><select id="loc4"><option value="">--</option><option>A-01</option><option>A-02</option><option>B-01</option><option>C-01</option><option>D-01</option></select></div>
+        </div>
+      </div>
+      <div class="quiz-q">
+        <strong>Zadanie 5. Metody FIFO i FEFO — zamówienie 70 szt. (Partie: A=40 [5.12], B=60 [10.12], C=50 [15.12]) (4 pkt)</strong>
+        <div class="form-grid" style="margin-top:8px;">
+          <div><label>1. Wydać z partii A (FIFO)</label><input type="number" id="fifoA" /></div>
+          <div><label>2. Wydać z partii B (FIFO)</label><input type="number" id="fifoB" /></div>
+          <div><label>3. Pozostanie w partii B</label><input type="number" id="fifoRemB" /></div>
+        </div>
+        <label style="margin-top:8px;">4. Dlaczego metoda FEFO może być ważniejsza od FIFO w spożywce?</label>
+        <textarea id="fefoWhy" rows="2" placeholder="Wyjaśnij rolę terminu przydatności do spożycia..."></textarea>
+      </div>
+      <div class="quiz-q">
+        <strong>Zadanie 6. Kompletacja zamówień (Papier: 5+3+2, Długopisy: 10+5+8, Segregatory: 2+4+3) (4 pkt)</strong>
+        <div class="form-grid" style="margin-top:8px;">
+          <div><label>1. Łącznie ryz papieru</label><input type="number" id="compPaper" /></div>
+          <div><label>2. Łącznie długopisów</label><input type="number" id="compPens" /></div>
+          <div><label>3. Łącznie segregatorów</label><input type="number" id="compBinders" /></div>
+          <div><label>4. Nazwa metody kompletacji</label><input type="text" id="compMethod" placeholder="np. kompletacja zbiorcza" /></div>
+        </div>
       </div>
       <div id="fb-2" class="feedback"></div>
       <div class="step-footer">
@@ -355,6 +418,12 @@
       <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s3pz" onclick="revealHint('s3pz', 1)">💡 Podpowiedź PZ (-1 pkt)</button><div id="hintBox-s3pz" class="hint-box"></div></div>
       <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s3rw" onclick="revealHint('s3rw', 1)">💡 Podpowiedź RW (-1 pkt)</button><div id="hintBox-s3rw" class="hint-box"></div></div>
       </div>
+      
+      <div class="data-panel" id="randomPairPanel" style="border-color: rgba(16,185,129,0.5);">
+        <h3 style="color:var(--accent-emerald); margin-bottom:6px;">Zadanie losowe — para dokumentów dla stanowiska</h3>
+        <p id="randomPairDesc" style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;"></p>
+        <div id="randomPairForms"></div>
+      </div>
       <div id="fb-3" class="feedback"></div>
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(2)">← Wstecz</button>
@@ -411,16 +480,50 @@
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(4)">← Wstecz</button>
         <button type="button" class="btn btn-primary" onclick="checkStep5()">✔ Sprawdź Fakturę FV</button>
-        <button type="button" class="btn btn-success" id="next-5" disabled onclick="showCertificate('ZATWIERDŹ')">🏆 Zakończ i odbierz certyfikat →</button>
+        <button type="button" class="btn btn-success" id="next-5" disabled onclick="goToStep(6)">Dalej: BIURO-LOG →</button>
       </div>
     </section>
 
     <section id="screen-6" class="card hidden">
+      <div class="card-header">
+        <div>
+          <span class="tag tag-blue">Krok 6 z 6 • Przypadek praktyczny</span>
+          <h2 style="font-size:20px; margin-top:6px;">Zadanie 7. BIURO-LOG Sp. z o.o. — PZ, RW, PW, MM, WZ i FV</h2>
+        </div>
+        <span class="tag tag-amber">18 pkt</span>
+      </div>
+      <div class="data-panel" style="font-size:13px;">
+        <strong>BIURO-LOG Sp. z o.o.</strong> (NIP 744-180-22-10, Magazyn A – główny, Magazyn B – pomocniczy) •
+        Dostawca: <strong>PapierPlus Sp. z o.o.</strong> (NIP 739-200-11-22) •
+        Odbiorca: <strong>Szkoła Techniczna Sp. z o.o.</strong> (NIP 877-150-33-44).<br/>
+        Op.1 (02.12): PZ 01/12/2026 = 100 ryz × 18,00 zł (Mag. A) •
+        Op.2 (03.12): RW 01/12/2026 = 10 ryz (Mag. A) •
+        Op.3 (04.12): PW 01/12/2026 = 2 ryz (Mag. A) •
+        Op.4 (05.12): MM 01/12/2026 = 30 ryz (A → B) •
+        Op.5–6 (07.12): WZ 01/12/2026 = 20 ryz (Mag. B) &amp; FV 01/12/2026 = 20 ryz × 25,00 zł, VAT 23%, forma płatności: <strong>przelew 14 dni</strong>.
+      </div>
+      <div class="form-grid">
+        <div><label>A. PZ 01/12/2026 — wartość netto (zł)</label><input type="number" step="0.01" id="bl_pz_netto" /></div>
+        <div><label>B. RW 01/12/2026 — ilość (ryz)</label><input type="number" id="bl_rw_qty" /></div>
+        <div><label>C. PW 01/12/2026 — ilość (ryz)</label><input type="number" id="bl_pw_qty" /></div>
+        <div><label>D. MM 01/12/2026 — ilość (ryz)</label><input type="number" id="bl_mm_qty" /></div>
+        <div><label>E. WZ 01/12/2026 — ilość (ryz)</label><input type="number" id="bl_wz_qty" /></div>
+        <div><label>F. FV 01/12/2026 — wartość brutto (zł)</label><input type="number" step="0.01" id="bl_fv_brutto" /></div>
+      </div>
+      <div id="fb-6" class="feedback"></div>
+      <div class="step-footer">
+        <button type="button" class="btn btn-secondary" onclick="goToStep(5)">← Wstecz</button>
+        <button type="button" class="btn btn-primary" onclick="checkStep6()">✔ Sprawdź BIURO-LOG</button>
+        <button type="button" class="btn btn-success" id="next-6" disabled onclick="showCertificate('ZATWIERDŹ')">🏆 Zakończ i odbierz certyfikat →</button>
+      </div>
+    </section>
+
+    <section id="screen-7" class="card hidden">
       <div class="cert-box">
         <span class="tag tag-emerald">Sprawdzian Ukończony</span>
         <h2 style="font-size:24px; margin-top:10px;">Certyfikat ERP FFL — Dokumenty i FV</h2>
         <p style="color:var(--text-secondary); margin-top:6px;" id="certMeta"></p>
-        <div style="font-size:34px; font-weight:800; color:var(--accent-emerald); margin:16px 0;" id="certScore">0 / 51 pkt</div>
+        <div style="font-size:34px; font-weight:800; color:var(--accent-emerald); margin:16px 0;" id="certScore">0 / 101 pkt</div>
         <div style="background:var(--bg-input); border:1px dashed var(--border-color); padding:10px; border-radius:8px; font-family:monospace; font-size:12px; color:var(--accent-emerald); max-width:640px; margin:0 auto 16px;" id="certCode"></div>
         <div id="reportSendStatus" style="font-size:13px; color:#fde68a; margin-bottom:14px;"></div>
         <div class="no-print" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
@@ -438,14 +541,139 @@
 
   <script>
     const STATIONS = [{"stanowisko": 1, "typ": "sok", "nazwaLinii": "Sok jabłkowy 100% (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/01/2026", "numerBom": "BOM-OW/01/2026", "numerRaportuProd": "RP-OW/01/2026", "numerMm": "MM-OW/01/2026", "numerZamowienia": "ZK-OW/01/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 1000, "pzIlosc": 1000, "bomIlosc": 1000, "rwIlosc": 1000, "udzialPct": 100.0}], "wyrob": {"nazwa": "Sok jabłkowy 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 540, "wzIlosc": 480, "cenaNetto": 5.2, "vat": 5}}, {"stanowisko": 2, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–gruszka (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/02/2026", "numerBom": "BOM-OW/02/2026", "numerRaportuProd": "RP-OW/02/2026", "numerMm": "MM-OW/02/2026", "numerZamowienia": "ZK-OW/02/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka przemysłowe", "jm": "kg", "cenaNetto": 2.2, "vat": 5, "wzDostawcyIlosc": 700, "pzIlosc": 700, "bomIlosc": 700, "rwIlosc": 700, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Gruszki konferencja", "jm": "kg", "cenaNetto": 3.6, "vat": 5, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 30.0}], "wyrob": {"nazwa": "Sok jabłko–gruszka 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 400, "mmIlosc": 360, "wzIlosc": 320, "cenaNetto": 7.8, "vat": 5}}, {"stanowisko": 3, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–marchew (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/03/2026", "numerBom": "BOM-OW/03/2026", "numerRaportuProd": "RP-OW/03/2026", "numerMm": "MM-OW/03/2026", "numerZamowienia": "ZK-OW/03/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 600, "pzIlosc": 600, "bomIlosc": 600, "rwIlosc": 600, "udzialPct": 60.0}, {"lp": 2, "nazwa": "Marchew świeża", "jm": "kg", "cenaNetto": 1.9, "vat": 5, "wzDostawcyIlosc": 400, "pzIlosc": 400, "bomIlosc": 400, "rwIlosc": 400, "udzialPct": 40.0}], "wyrob": {"nazwa": "Sok jabłko–marchew 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 550, "wzIlosc": 500, "cenaNetto": 4.9, "vat": 5}}, {"stanowisko": 4, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–brzoskwinia (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/04/2026", "numerBom": "BOM-OW/04/2026", "numerRaportuProd": "RP-OW/04/2026", "numerMm": "MM-OW/04/2026", "numerZamowienia": "ZK-OW/04/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 650, "pzIlosc": 650, "bomIlosc": 650, "rwIlosc": 650, "udzialPct": 65.0}, {"lp": 2, "nazwa": "Brzoskwinie", "jm": "kg", "cenaNetto": 5.4, "vat": 8, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 35.0}], "wyrob": {"nazwa": "Sok jabłko–brzoskwinia 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 400, "mmIlosc": 380, "wzIlosc": 340, "cenaNetto": 8.9, "vat": 8}}, {"stanowisko": 5, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–pomarańcza (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/05/2026", "numerBom": "BOM-OW/05/2026", "numerRaportuProd": "RP-OW/05/2026", "numerMm": "MM-OW/05/2026", "numerZamowienia": "ZK-OW/05/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 500, "pzIlosc": 500, "bomIlosc": 500, "rwIlosc": 500, "udzialPct": 50.0}, {"lp": 2, "nazwa": "Pomarańcze", "jm": "kg", "cenaNetto": 4.2, "vat": 8, "wzDostawcyIlosc": 500, "pzIlosc": 500, "bomIlosc": 500, "rwIlosc": 500, "udzialPct": 50.0}], "wyrob": {"nazwa": "Sok jabłko–pomarańcza 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 560, "wzIlosc": 520, "cenaNetto": 6.4, "vat": 8}}, {"stanowisko": 6, "typ": "mus", "nazwaLinii": "Mus jabłkowy klasyczny (100 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/06/2026", "numerBom": "BOM-OW/06/2026", "numerRaportuProd": "RP-OW/06/2026", "numerMm": "MM-OW/06/2026", "numerZamowienia": "ZK-OW/06/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 500, "pzIlosc": 500, "bomIlosc": 500, "rwIlosc": 500, "udzialPct": 100.0}], "wyrob": {"nazwa": "Mus jabłkowy 100ml", "jm": "szt. 100ml", "pojemnoscL": 0.1, "pwIlosc": 2000, "mmIlosc": 1800, "wzIlosc": 1600, "cenaNetto": 2.1, "vat": 5}}, {"stanowisko": 7, "typ": "mus", "nazwaLinii": "Mus jabłko–gruszka (150 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/07/2026", "numerBom": "BOM-OW/07/2026", "numerRaportuProd": "RP-OW/07/2026", "numerMm": "MM-OW/07/2026", "numerZamowienia": "ZK-OW/07/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Gruszki konferencja", "jm": "kg", "cenaNetto": 3.6, "vat": 5, "wzDostawcyIlosc": 150, "pzIlosc": 150, "bomIlosc": 150, "rwIlosc": 150, "udzialPct": 30.0}], "wyrob": {"nazwa": "Mus jabłko–gruszka 150ml", "jm": "szt. 150ml", "pojemnoscL": 0.15, "pwIlosc": 1333, "mmIlosc": 1200, "wzIlosc": 1100, "cenaNetto": 3.1, "vat": 5}}, {"stanowisko": 8, "typ": "mus", "nazwaLinii": "Mus jabłko–marakuja (200 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/08/2026", "numerBom": "BOM-OW/08/2026", "numerRaportuProd": "RP-OW/08/2026", "numerMm": "MM-OW/08/2026", "numerZamowienia": "ZK-OW/08/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 400, "pzIlosc": 400, "bomIlosc": 400, "rwIlosc": 400, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Marakuja", "jm": "kg", "cenaNetto": 14.0, "vat": 8, "wzDostawcyIlosc": 100, "pzIlosc": 100, "bomIlosc": 100, "rwIlosc": 100, "udzialPct": 20.0}], "wyrob": {"nazwa": "Mus jabłko–marakuja 200ml", "jm": "szt. 200ml", "pojemnoscL": 0.2, "pwIlosc": 1000, "mmIlosc": 920, "wzIlosc": 850, "cenaNetto": 4.4, "vat": 8}}, {"stanowisko": 9, "typ": "mus", "nazwaLinii": "Mus jabłko–mango (150 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/09/2026", "numerBom": "BOM-OW/09/2026", "numerRaportuProd": "RP-OW/09/2026", "numerMm": "MM-OW/09/2026", "numerZamowienia": "ZK-OW/09/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 60.0}, {"lp": 2, "nazwa": "Mango", "jm": "kg", "cenaNetto": 9.5, "vat": 8, "wzDostawcyIlosc": 200, "pzIlosc": 200, "bomIlosc": 200, "rwIlosc": 200, "udzialPct": 40.0}], "wyrob": {"nazwa": "Mus jabłko–mango 150ml", "jm": "szt. 150ml", "pojemnoscL": 0.15, "pwIlosc": 1333, "mmIlosc": 1250, "wzIlosc": 1150, "cenaNetto": 3.9, "vat": 8}}, {"stanowisko": 10, "typ": "sok", "nazwaLinii": "Sok jabłkowy tłoczony (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/10/2026", "numerBom": "BOM-OW/10/2026", "numerRaportuProd": "RP-OW/10/2026", "numerMm": "MM-OW/10/2026", "numerZamowienia": "ZK-OW/10/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka szara reneta", "jm": "kg", "cenaNetto": 2.6, "vat": 5, "wzDostawcyIlosc": 1500, "pzIlosc": 1500, "bomIlosc": 1500, "rwIlosc": 1500, "udzialPct": 100.0}], "wyrob": {"nazwa": "Sok jabłkowy 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 600, "mmIlosc": 540, "wzIlosc": 500, "cenaNetto": 7.2, "vat": 5}}, {"stanowisko": 11, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–wiśnia (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/11/2026", "numerBom": "BOM-OW/11/2026", "numerRaportuProd": "RP-OW/11/2026", "numerMm": "MM-OW/11/2026", "numerZamowienia": "ZK-OW/11/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 700, "pzIlosc": 700, "bomIlosc": 700, "rwIlosc": 700, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Wiśnie", "jm": "kg", "cenaNetto": 6.2, "vat": 8, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 30.0}], "wyrob": {"nazwa": "Sok jabłko–wiśnia 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 570, "wzIlosc": 520, "cenaNetto": 6.3, "vat": 8}}, {"stanowisko": 12, "typ": "mus", "nazwaLinii": "Mus jabłko–malina (100 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/12/2026", "numerBom": "BOM-OW/12/2026", "numerRaportuProd": "RP-OW/12/2026", "numerMm": "MM-OW/12/2026", "numerZamowienia": "ZK-OW/12/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 400, "pzIlosc": 400, "bomIlosc": 400, "rwIlosc": 400, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Maliny", "jm": "kg", "cenaNetto": 12.5, "vat": 8, "wzDostawcyIlosc": 100, "pzIlosc": 100, "bomIlosc": 100, "rwIlosc": 100, "udzialPct": 20.0}], "wyrob": {"nazwa": "Mus jabłko–malina 100ml", "jm": "szt. 100ml", "pojemnoscL": 0.1, "pwIlosc": 2000, "mmIlosc": 1850, "wzIlosc": 1700, "cenaNetto": 2.75, "vat": 8}}, {"stanowisko": 13, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–seler naciowy (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/13/2026", "numerBom": "BOM-OW/13/2026", "numerRaportuProd": "RP-OW/13/2026", "numerMm": "MM-OW/13/2026", "numerZamowienia": "ZK-OW/13/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 650, "pzIlosc": 650, "bomIlosc": 650, "rwIlosc": 650, "udzialPct": 65.0}, {"lp": 2, "nazwa": "Seler naciowy", "jm": "kg", "cenaNetto": 3.8, "vat": 8, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 35.0}], "wyrob": {"nazwa": "Sok jabłko–seler 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 520, "wzIlosc": 480, "cenaNetto": 5.7, "vat": 8}}, {"stanowisko": 14, "typ": "mus", "nazwaLinii": "Mus jabłko–banan (200 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/14/2026", "numerBom": "BOM-OW/14/2026", "numerRaportuProd": "RP-OW/14/2026", "numerMm": "MM-OW/14/2026", "numerZamowienia": "ZK-OW/14/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Banany", "jm": "kg", "cenaNetto": 4.1, "vat": 5, "wzDostawcyIlosc": 150, "pzIlosc": 150, "bomIlosc": 150, "rwIlosc": 150, "udzialPct": 30.0}], "wyrob": {"nazwa": "Mus jabłko–banan 200ml", "jm": "szt. 200ml", "pojemnoscL": 0.2, "pwIlosc": 1000, "mmIlosc": 950, "wzIlosc": 900, "cenaNetto": 3.6, "vat": 5}}, {"stanowisko": 15, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–aronia (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/15/2026", "numerBom": "BOM-OW/15/2026", "numerRaportuProd": "RP-OW/15/2026", "numerMm": "MM-OW/15/2026", "numerZamowienia": "ZK-OW/15/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 800, "pzIlosc": 800, "bomIlosc": 800, "rwIlosc": 800, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Aronia", "jm": "kg", "cenaNetto": 4.8, "vat": 5, "wzDostawcyIlosc": 200, "pzIlosc": 200, "bomIlosc": 200, "rwIlosc": 200, "udzialPct": 20.0}], "wyrob": {"nazwa": "Sok jabłko–aronia 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 400, "mmIlosc": 370, "wzIlosc": 330, "cenaNetto": 7.9, "vat": 5}}, {"stanowisko": 16, "typ": "mus", "nazwaLinii": "Mus jabłko–truskawka (150 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/16/2026", "numerBom": "BOM-OW/16/2026", "numerRaportuProd": "RP-OW/16/2026", "numerMm": "MM-OW/16/2026", "numerZamowienia": "ZK-OW/16/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 320, "pzIlosc": 320, "bomIlosc": 320, "rwIlosc": 320, "udzialPct": 64.0}, {"lp": 2, "nazwa": "Truskawki", "jm": "kg", "cenaNetto": 8.2, "vat": 8, "wzDostawcyIlosc": 180, "pzIlosc": 180, "bomIlosc": 180, "rwIlosc": 180, "udzialPct": 36.0}], "wyrob": {"nazwa": "Mus jabłko–truskawka 150ml", "jm": "szt. 150ml", "pojemnoscL": 0.15, "pwIlosc": 1333, "mmIlosc": 1200, "wzIlosc": 1120, "cenaNetto": 3.5, "vat": 8}}, {"stanowisko": 17, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–cytryna–imbir (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/17/2026", "numerBom": "BOM-OW/17/2026", "numerRaportuProd": "RP-OW/17/2026", "numerMm": "MM-OW/17/2026", "numerZamowienia": "ZK-OW/17/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 800, "pzIlosc": 800, "bomIlosc": 800, "rwIlosc": 800, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Cytryny", "jm": "kg", "cenaNetto": 4.9, "vat": 8, "wzDostawcyIlosc": 150, "pzIlosc": 150, "bomIlosc": 150, "rwIlosc": 150, "udzialPct": 15.0}, {"lp": 3, "nazwa": "Imbir świeży", "jm": "kg", "cenaNetto": 15.0, "vat": 8, "wzDostawcyIlosc": 50, "pzIlosc": 50, "bomIlosc": 50, "rwIlosc": 50, "udzialPct": 5.0}], "wyrob": {"nazwa": "Sok jabłko–cytryna–imbir 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 540, "wzIlosc": 500, "cenaNetto": 6.1, "vat": 8}}, {"stanowisko": 18, "typ": "mus", "nazwaLinii": "Mus jabłko–brzoskwinia (200 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/18/2026", "numerBom": "BOM-OW/18/2026", "numerRaportuProd": "RP-OW/18/2026", "numerMm": "MM-OW/18/2026", "numerZamowienia": "ZK-OW/18/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 60.0}, {"lp": 2, "nazwa": "Brzoskwinie", "jm": "kg", "cenaNetto": 5.4, "vat": 8, "wzDostawcyIlosc": 200, "pzIlosc": 200, "bomIlosc": 200, "rwIlosc": 200, "udzialPct": 40.0}], "wyrob": {"nazwa": "Mus jabłko–brzoskwinia 200ml", "jm": "szt. 200ml", "pojemnoscL": 0.2, "pwIlosc": 1000, "mmIlosc": 900, "wzIlosc": 840, "cenaNetto": 3.85, "vat": 8}}];
+
+    const ABC_QUESTIONS = [
+      { id: 'abc1', pts: 2, q: '1. Na jakiej podstawie wystawiany jest dokument PZ w systemie ERP?', opts: [
+        { v: 0, t: 'A. Wyłącznie na podstawie zamówienia klienta (ZK)' },
+        { v: 2, t: 'B. Na podstawie zewnętrznej dostawy / WZ dostawcy po weryfikacji ilościowo-jakościowej' },
+        { v: 0, t: 'C. Na podstawie raportu produkcji (PW)' }
+      ]},
+      { id: 'abc2', pts: 2, q: '2. Która para dokumentów prawidłowo odwzorowuje zużycie surowców i przyjęcie wyrobu gotowego?', opts: [
+        { v: 0, t: 'A. PZ oraz WZ' },
+        { v: 2, t: 'B. RW (na podstawie BOM) oraz PW (na podstawie raportu produkcji)' },
+        { v: 0, t: 'C. Wyłącznie faktura sprzedaży FV' }
+      ]},
+      { id: 'abc3', pts: 2, q: '3. Która faktura powoduje zbycie towaru i przeniesienie własności na klienta?', opts: [
+        { v: 0, t: 'A. Zakupu FZ' },
+        { v: 0, t: 'B. Faktura Proforma ZK' },
+        { v: 2, t: 'C. Faktura sprzedaży FS' }
+      ]},
+      { id: 'abc4', pts: 1, q: '4. Dokumentem potwierdzającym przyjęcie towaru do magazynu z zewnątrz jest:', opts: [
+        { v: 0, t: 'WZ' }, { v: 1, t: 'PZ' }, { v: 0, t: 'RW' }, { v: 0, t: 'MM' }
+      ]},
+      { id: 'abc5', pts: 1, q: '5. Który dokument potwierdza wydanie materiałów na potrzeby własne przedsiębiorstwa?', opts: [
+        { v: 0, t: 'PW' }, { v: 0, t: 'PZ' }, { v: 1, t: 'RW' }, { v: 0, t: 'WZ' }
+      ]},
+      { id: 'abc6', pts: 1, q: '6. Dokument PW służy do:', opts: [
+        { v: 0, t: 'Przyjęcia towaru od dostawcy.' },
+        { v: 1, t: 'Przyjęcia do magazynu towarów lub materiałów z przyczyn wewnętrznych, np. z produkcji.' },
+        { v: 0, t: 'Wydania towaru klientowi.' },
+        { v: 0, t: 'Przesunięcia towaru pomiędzy magazynami.' }
+      ]},
+      { id: 'abc7', pts: 1, q: '7. Dokument MM stosuje się w przypadku:', opts: [
+        { v: 0, t: 'Zakupu towarów.' },
+        { v: 0, t: 'Sprzedaży towarów.' },
+        { v: 1, t: 'Przesunięcia zapasów pomiędzy magazynami tego samego przedsiębiorstwa.' },
+        { v: 0, t: 'Wydania materiałów do produkcji.' }
+      ]},
+      { id: 'abc8', pts: 1, q: '8. Który dokument potwierdza wydanie towaru odbiorcy?', opts: [
+        { v: 0, t: 'PZ' }, { v: 1, t: 'WZ' }, { v: 0, t: 'PW' }, { v: 0, t: 'RW' }
+      ]},
+      { id: 'abc9', pts: 1, q: '9. Faktura zakupu jest dokumentem, który:', opts: [
+        { v: 0, t: 'Potwierdza wyłącznie przesunięcie międzymagazynowe.' },
+        { v: 1, t: 'Dokumentuje zakup towarów lub usług.' },
+        { v: 0, t: 'Potwierdza zwrot towaru do magazynu.' },
+        { v: 0, t: 'Zastępuje zawsze dokument PZ.' }
+      ]},
+      { id: 'abc10', pts: 1, q: '10. Zasada FIFO oznacza, że:', opts: [
+        { v: 0, t: 'W pierwszej kolejności wydaje się towary najdroższe.' },
+        { v: 0, t: 'W pierwszej kolejności wydaje się towary przyjęte jako ostatnie.' },
+        { v: 1, t: 'W pierwszej kolejności wydaje się towary przyjęte jako pierwsze.' },
+        { v: 0, t: 'Wydaje się towary o najkrótszym terminie ważności.' }
+      ]},
+      { id: 'abc11', pts: 1, q: '11. Metoda kompletacji polegająca na zbieraniu wszystkich produktów dla jednego zamówienia osobno to:', opts: [
+        { v: 0, t: 'Kompletacja strefowa.' },
+        { v: 1, t: 'Kompletacja jednostkowa.' },
+        { v: 0, t: 'Kompletacja falowa.' },
+        { v: 0, t: 'Kompletacja zbiorcza.' }
+      ]},
+      { id: 'abc12', pts: 1, q: '12. Podczas przyjęcia dostawy pracownik magazynu powinien przede wszystkim:', opts: [
+        { v: 0, t: 'Od razu umieścić towar na dowolnej wolnej półce.' },
+        { v: 1, t: 'Sprawdzić zgodność dostawy z dokumentami oraz stan ilościowy i jakościowy towaru.' },
+        { v: 0, t: 'Wystawić fakturę sprzedaży.' },
+        { v: 0, t: 'Przygotować dokument MM.' }
+      ]},
+      { id: 'abc13', pts: 1, q: '13. FEFO oznacza wydawanie w pierwszej kolejności towarów:', opts: [
+        { v: 0, t: 'Najdroższych.' },
+        { v: 0, t: 'Najstarszych pod względem daty przyjęcia.' },
+        { v: 1, t: 'Z najkrótszym terminem przydatności do użycia.' },
+        { v: 0, t: 'Przyjętych w największej ilości.' }
+      ]}
+    ];
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function seededShuffle(arr, rng) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderShuffledAbc(stationNum) {
+      const container = document.getElementById('abcDynamicContainer');
+      if (!container) return;
+      const rng = mulberry32(stationNum * 9973 + 1337);
+      const shuffledQuestions = seededShuffle(ABC_QUESTIONS, rng);
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const matchItems = [
+        { id: 'match1', label: 'Przyjęcie towaru od dostawcy' },
+        { id: 'match2', label: 'Wydanie materiałów do zużycia wewnętrznego' },
+        { id: 'match3', label: 'Przyjęcie wyrobów gotowych z produkcji' },
+        { id: 'match4', label: 'Przesunięcie towaru z magazynu A do B' },
+        { id: 'match5', label: 'Wydanie towaru klientowi' },
+        { id: 'match6', label: 'Udokumentowanie sprzedaży i należności od klienta' }
+      ];
+      const matchOpts = ['PZ', 'WZ', 'RW', 'PW', 'MM', 'faktura sprzedaży'];
+      const matchBody = document.getElementById('matchDynamicBody');
+      if (matchBody) {
+        const shuffledMatch = seededShuffle(matchItems, rng);
+        matchBody.innerHTML = shuffledMatch.map((m, i) => {
+          const optsShuffled = seededShuffle(matchOpts, rng);
+          return `<tr><td>${i + 1}. ${m.label}</td><td><select id="${m.id}"><option value="">-- wybierz --</option>${optsShuffled.map(o => `<option>${o}</option>`).join('')}</select></td></tr>`;
+        }).join('');
+      }
+
+      container.innerHTML = shuffledQuestions.map((item, idx) => {
+        const opts = seededShuffle(item.opts, rng);
+        const cleanQ = item.q.replace(/^\d+\.\s*/, '');
+        const optsHtml = opts.map((o, oIdx) => {
+          const cleanT = o.t.replace(/^[A-D]\.\s*/, '');
+          return `<label class="opt-lbl"><input type="radio" name="${item.id}" value="${o.v}" /> ${letters[oIdx]}. ${cleanT}</label>`;
+        }).join('');
+        return `<div class="quiz-q"><strong>${idx + 1}. ${cleanQ}</strong>${optsHtml}</div>`;
+      }).join('');
+    }
+
     const STATE = {
       station: 1,
       fvNumber: '',
       studentName: '',
       studentEmail: '',
-      scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
-      maxScores: { 1: 6, 2: 6, 3: 6, 4: 9, 5: 24 },
-      completed: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+      maxScores: { 1: 22, 2: 22, 3: 6, 4: 9, 5: 24, 6: 18 },
+      completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false },
       hintsUsed: {},
       penaltyTotal: 0,
       secondsLeft: 45 * 60,
@@ -495,6 +723,7 @@
         console.warn('Nie udało się pobrać blokad z Apps Script, używam localStorage:', e);
       }
       refreshStationOptions();
+    renderShuffledAbc(1);
     syncTakenStationsFromServer();
     }
 
@@ -637,6 +866,7 @@
         fvNumber: STATE.fvNumber
       });
       document.getElementById('hudStation').textContent = `Stanowisko #${STATE.station} (${name})`;
+      renderShuffledAbc(STATE.station);
       renderTables();
       document.getElementById('screen-0').classList.add('hidden');
       document.getElementById('stepperWrapper').classList.remove('hidden');
@@ -658,7 +888,7 @@
     }
 
     function goToStep(step) {
-      for (let i = 1; i <= 6; i++) {
+      for (let i = 1; i <= 7; i++) {
         document.getElementById(`screen-${i}`).classList.toggle('hidden', i !== step);
       }
       document.querySelectorAll('.step-pill').forEach(p => {
@@ -667,9 +897,9 @@
         p.classList.toggle('completed', !!STATE.completed[s]);
       });
       const done = Object.values(STATE.completed).filter(Boolean).length;
-      document.getElementById('progressFill').style.width = `${Math.round((done / 5) * 100)}%`;
-      document.getElementById('progressPct').textContent = `${Math.round((done / 5) * 100)}%`;
-      document.getElementById('progressLabel').textContent = step <= 5 ? `Etap ${step} z 5` : 'Certyfikat';
+      document.getElementById('progressFill').style.width = `${Math.round((done / 6) * 100)}%`;
+      document.getElementById('progressPct').textContent = `${Math.round((done / 6) * 100)}%`;
+      document.getElementById('progressLabel').textContent = step <= 6 ? `Etap ${step} z 6` : 'Certyfikat';
       updateHud();
     }
 
@@ -684,7 +914,7 @@
 
     function updateHud() {
       const { raw, pen, net } = getNetScore();
-      document.getElementById('hudScore').textContent = `Punkty: ${net} / 51 (sur.: ${raw})`;
+      document.getElementById('hudScore').textContent = `Punkty: ${net} / 101 (sur.: ${raw})`;
       const pBadge = document.getElementById('hudPenalty');
       if (pBadge) pBadge.textContent = `Kary: -${pen} pkt`;
     }
@@ -804,19 +1034,302 @@
 
       const srcHtml5 = `<strong>Katalog wyrobów gotowych (stanowisko #${st.stanowisko}):</strong> ` +
         `Wyszukaj pozycję <strong>${w.nazwa}</strong> (${w.jm}) w katalogu ERP — cena netto z katalogu wynosi <strong>${w.cenaNetto.toFixed(2)} zł</strong> (VAT <strong>${w.vat}%</strong>), ` +
-        `ilość wg WZ (<code>${st.numerZamowienia}</code>): <strong>${w.wzIlosc} ${w.jm}</strong>.`;
+        `ilość wg WZ (<code>${st.numerZamowienia}</code>): <strong>${w.wzIlosc} ${w.jm}</strong> • <strong>Forma płatności: przelew 14 dni</strong>.`;
       const p5 = document.getElementById('sourcePanel5');
       if (p5) p5.innerHTML = srcHtml5;
       document.getElementById('fvHeadingBadge').textContent = STATE.fvNumber;
-      document.getElementById('tblFV').innerHTML = `<table><thead><tr><th>Lp.</th><th>Wyrób gotowy</th><th>J.m.</th><th>Ilość (WZ)</th><th>Cena netto</th><th>VAT %</th><th>Brutto</th></tr></thead><tbody>` +
-        `<tr><td>1</td><td>${w.nazwa}</td><td>${w.jm}</td><td><input type="number" step="1" data-doc="FV" data-lp="1" data-f="qty"/></td><td><input type="number" step="0.01" data-doc="FV" data-lp="1" data-f="price"/></td><td><input type="number" step="1" data-doc="FV" data-lp="1" data-f="vat"/></td><td><input type="number" step="0.01" data-doc="FV" data-lp="1" data-f="gross"/></td></tr></tbody></table>`;
+      const examDateStr = document.getElementById('examDate')?.value || `${dd}/${mm}/${yyyy}`;
+      renderDocForms(st, stParty, BUYER_ENTITY, examDateStr);
+    }
+
+
+    const DOC_PAIRS = [
+      ['PZ', 'WZ'],
+      ['RW', 'PW'],
+      ['WZ', 'FS'],
+      ['MM', 'PZ'],
+      ['PZ', 'RW'],
+      ['PW', 'MM'],
+      ['MM', 'WZ'],
+      ['RW', 'FS']
+    ];
+
+    function getStationDocPair(stationNum) {
+      const rng = mulberry32(stationNum * 7919 + 4242);
+      const idx = Math.floor(rng() * DOC_PAIRS.length);
+      return DOC_PAIRS[idx];
+    }
+
+    function buildDocCardHtml(docCode, st, stParty, BUYER_ENTITY, examDateStr) {
+      const w = st.wyrob;
+      if (docCode === 'PZ') {
+        const rows = st.surowce.map(p => `
+          <tr>
+            <td>${p.lp}</td><td>${p.nazwa}</td>
+            <td><input type="number" step="0.01" data-doc="PZ" data-lp="${p.lp}" data-f="qty" placeholder="PZ"/></td>
+            <td>${p.jm}</td><td>${p.cenaNetto.toFixed(2)} zł</td>
+            <td><input type="text" data-doc="PZ" data-lp="${p.lp}" data-f="note" placeholder="uwagi"/></td>
+          </tr>`).join('');
+        return `<div class="doc-sheet pz">
+          <div class="doc-top">
+            <div class="doc-cell"><strong>Dostawca:</strong><br/>${stParty.s}</div>
+            <div class="doc-cell"><strong>Nabywca:</strong><br/>${BUYER_ENTITY}<br/><strong>WZ dost.:</strong> ${st.numerWzDostawcy}</div>
+            <div class="doc-badge">PZ<span style="font-size:10px;font-weight:600;">Przyjęcie zewn.</span></div>
+            <div class="doc-cell"><strong>Nr:</strong> PZ-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}</div>
+          </div>
+          <table><thead><tr><th>Lp.</th><th>Surowiec</th><th>Ilość</th><th>J.m.</th><th>Cena</th><th>Uwagi</th></tr></thead><tbody>${rows}</tbody></table>
+        </div>`;
+      }
+      if (docCode === 'RW') {
+        const rows = st.surowce.map(p => `
+          <tr>
+            <td>${p.lp}</td><td>${p.nazwa}</td>
+            <td><input type="number" step="0.01" data-doc="RW" data-lp="${p.lp}" data-f="qty" placeholder="RW"/></td>
+            <td>${p.jm}</td>
+            <td><input type="text" data-doc="RW" data-lp="${p.lp}" data-f="note" placeholder="BOM ${st.numerBom}"/></td>
+          </tr>`).join('');
+        return `<div class="doc-sheet rw">
+          <div class="doc-top">
+            <div class="doc-cell"><strong>Skąd:</strong> Magazyn A</div>
+            <div class="doc-cell"><strong>Dokąd:</strong> Produkcja (${st.nazwaLinii})</div>
+            <div class="doc-badge rw">RW<span style="font-size:10px;font-weight:600;">Pobranie wewn.</span></div>
+            <div class="doc-cell"><strong>Nr:</strong> RW-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}</div>
+          </div>
+          <table><thead><tr><th>Lp.</th><th>Surowiec</th><th>Ilość</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>${rows}</tbody></table>
+        </div>`;
+      }
+      if (docCode === 'PW') {
+        return `<div class="doc-sheet pw">
+          <div class="doc-top">
+            <div class="doc-cell"><strong>Wydział:</strong> Produkcja #${st.stanowisko}</div>
+            <div class="doc-cell"><strong>Raport:</strong> ${st.numerRaportuProd}</div>
+            <div class="doc-badge">PW<span style="font-size:10px;font-weight:600;">Przyjęcie wyrobów</span></div>
+            <div class="doc-cell"><strong>Nr:</strong> PW-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}</div>
+          </div>
+          <table><thead><tr><th>Lp.</th><th>Wyrób gotowy</th><th>Ilość</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>
+            <tr><td>1</td><td>${w.nazwa}</td><td><input type="number" step="1" data-doc="PW" data-lp="1" data-f="qty" placeholder="PW"/></td><td>${w.jm}</td><td><input type="text" data-doc="PW" data-lp="1" data-f="note" placeholder="partia"/></td></tr>
+          </tbody></table>
+        </div>`;
+      }
+      if (docCode === 'MM') {
+        return `<div class="doc-sheet mm">
+          <div class="doc-top">
+            <div class="doc-cell"><strong>Skąd:</strong> Magazyn prod.</div>
+            <div class="doc-cell"><strong>Dokąd:</strong> Magazyn wysyłkowy</div>
+            <div class="doc-badge mm">MM<span style="font-size:10px;font-weight:600;">Przesunięcie</span></div>
+            <div class="doc-cell"><strong>Nr:</strong> MM-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}</div>
+          </div>
+          <table><thead><tr><th>Lp.</th><th>Wyrób gotowy</th><th>Ilość</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>
+            <tr><td>1</td><td>${w.nazwa}</td><td><input type="number" step="1" data-doc="MM" data-lp="1" data-f="qty" placeholder="MM"/></td><td>${w.jm}</td><td><input type="text" data-doc="MM" data-lp="1" data-f="note" placeholder="A → B"/></td></tr>
+          </tbody></table>
+        </div>`;
+      }
+      if (docCode === 'WZ') {
+        return `<div class="doc-sheet wz">
+          <div class="doc-top">
+            <div class="doc-cell"><strong>Sprzedawca:</strong> ${BUYER_ENTITY}</div>
+            <div class="doc-cell"><strong>Odbiorca:</strong> ${stParty.r}<br/><strong>Zamówienie:</strong> ${st.numerZamowienia}</div>
+            <div class="doc-badge wz">WZ<span style="font-size:10px;font-weight:600;">Wydanie zewn.</span></div>
+            <div class="doc-cell"><strong>Nr:</strong> WZ-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}</div>
+          </div>
+          <table><thead><tr><th>Lp.</th><th>Wyrób gotowy</th><th>Ilość</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>
+            <tr><td>1</td><td>${w.nazwa}</td><td><input type="number" step="1" data-doc="WZ" data-lp="1" data-f="qty" placeholder="WZ"/></td><td>${w.jm}</td><td><input type="text" data-doc="WZ" data-lp="1" data-f="note" placeholder="uwagi"/></td></tr>
+          </tbody></table>
+        </div>`;
+      }
+      // FS (Faktura Sprzedaży — przelew 14 dni)
+      return `<div class="doc-sheet fv">
+        <div class="doc-top">
+          <div class="doc-cell"><strong>Sprzedawca:</strong><br/>${BUYER_ENTITY}</div>
+          <div class="doc-cell"><strong>Nabywca:</strong><br/>${stParty.r}</div>
+          <div class="doc-badge">FS<span style="font-size:10px;font-weight:600;">Faktura przelew 14 dni</span></div>
+          <div class="doc-cell"><strong>Nr:</strong> ${STATE.fvNumber}<br/><strong>Termin:</strong> przelew 14 dni</div>
+        </div>
+        <table><thead><tr><th>Lp.</th><th>Wyrób gotowy</th><th>Ilość</th><th>Cena netto</th><th>VAT %</th><th>Brutto</th></tr></thead><tbody>
+          <tr>
+            <td>1</td><td>${w.nazwa}</td>
+            <td><input type="number" step="1" data-doc="FS_PAIR" data-lp="1" data-f="qty" placeholder="ilość"/></td>
+            <td><input type="number" step="0.01" data-doc="FS_PAIR" data-lp="1" data-f="price" placeholder="netto"/></td>
+            <td><input type="number" step="1" data-doc="FS_PAIR" data-lp="1" data-f="vat" placeholder="VAT"/></td>
+            <td><input type="number" step="0.01" data-doc="FS_PAIR" data-lp="1" data-f="gross" placeholder="brutto"/></td>
+          </tr>
+        </tbody></table>
+      </div>`;
+    }
+
+    function renderDocForms(st, stParty, BUYER_ENTITY, examDateStr) {
+      const w = st.wyrob;
+      const pzRows = st.surowce.map(p => `
+        <tr>
+          <td>${p.lp}</td>
+          <td>${p.nazwa}</td>
+          <td><input type="number" step="0.01" data-doc="PZ" data-lp="${p.lp}" data-f="qty" placeholder="przyjęta"/></td>
+          <td>${p.jm}</td>
+          <td>${p.cenaNetto.toFixed(2)} zł</td>
+          <td><input type="text" data-doc="PZ" data-lp="${p.lp}" data-f="note" placeholder="uwagi / niezgodności"/></td>
+        </tr>`).join('');
+
+      const rwRows = st.surowce.map(p => `
+        <tr>
+          <td>${p.lp}</td>
+          <td>${p.nazwa}</td>
+          <td><input type="number" step="0.01" data-doc="RW" data-lp="${p.lp}" data-f="qty" placeholder="wydana"/></td>
+          <td>${p.jm}</td>
+          <td><input type="text" data-doc="RW" data-lp="${p.lp}" data-f="note" placeholder="np. BOM ${st.numerBom}"/></td>
+        </tr>`).join('');
+
+      const pzHtml = `
+        <div class="doc-sheet pz">
+          <div class="doc-top">
+            <div class="doc-cell"><strong>Dostawca:</strong><br/>${stParty.s}</div>
+            <div class="doc-cell"><strong>Nabywca / Przeznaczenie:</strong><br/>${BUYER_ENTITY}<br/><strong>Zamówienie/WZ dost.:</strong> ${st.numerWzDostawcy}</div>
+            <div class="doc-badge">PZ<span style="font-size:10px;font-weight:600;">Przyjęcie zewn.</span></div>
+            <div class="doc-cell"><strong>Nr mag.:</strong> PZ-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}<br/><strong>Transport:</strong> ${stParty.d}</div>
+          </div>
+          <table><thead><tr><th>Lp.</th><th>Nazwa materiału / surowca</th><th>Ilość przyjęta</th><th>J.m.</th><th>Cena jedn.</th><th>Uwagi</th></tr></thead><tbody>${pzRows}</tbody></table>
+          <div class="doc-footer">
+            <div><strong>Wystawił:</strong> ${STATE.studentName || '—'}</div>
+            <div><strong>Zatwierdził:</strong> Kierownik mag.</div>
+            <div><strong>Dostarczył:</strong> ${stParty.d}</div>
+            <div><strong>Przyjął:</strong> ${STATE.docSignature || STATE.studentName || '—'}</div>
+          </div>
+        </div>`;
+
+      const rwHtml = `
+        <div class="doc-sheet rw">
+          <div class="doc-top">
+            <div class="doc-cell"><strong>Skąd:</strong> Magazyn surowców A</div>
+            <div class="doc-cell"><strong>Dokąd:</strong> Wydział produkcji (${st.nazwaLinii})<br/><strong>Nr zlecenia / BOM:</strong> ${st.numerBom}</div>
+            <div class="doc-badge rw">RW<span style="font-size:10px;font-weight:600;">Pobranie wewn.</span></div>
+            <div class="doc-cell"><strong>Nr mag.:</strong> RW-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}</div>
+          </div>
+          <table><thead><tr><th>Lp.</th><th>Nazwa materiału / surowca</th><th>Ilość wydana</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>${rwRows}</tbody></table>
+          <div class="doc-footer">
+            <div><strong>Wystawił:</strong> ${STATE.studentName || '—'}</div>
+            <div><strong>Zatwierdził:</strong> Kierownik prod.</div>
+            <div><strong>Wydał:</strong> Magazyn A</div>
+            <div><strong>Pobrał:</strong> ${STATE.docSignature || STATE.studentName || '—'}</div>
+          </div>
+        </div>`;
+
+      const pwHtml = `
+        <div class="doc-sheet pw">
+          <div class="doc-top">
+            <div class="doc-cell"><strong>Wydział / Dział:</strong> Produkcja (${st.nazwaLinii})</div>
+            <div class="doc-cell"><strong>Od kogo:</strong> Linia prod. #${st.stanowisko}<br/><strong>Dla kogo:</strong> Magazyn wyrobów gotowych<br/><strong>Raport:</strong> ${st.numerRaportuProd}</div>
+            <div class="doc-badge">PW<span style="font-size:10px;font-weight:600;">Przyjęcie wyrobów</span></div>
+            <div class="doc-cell"><strong>Nr mag.:</strong> PW-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}</div>
+          </div>
+          <table><thead><tr><th>Lp.</th><th>Nazwa wyrobu gotowego</th><th>Ilość przyjęta</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>
+            <tr><td>1</td><td>${w.nazwa}</td><td><input type="number" step="1" data-doc="PW" data-lp="1" data-f="qty" placeholder="PW"/></td><td>${w.jm}</td><td><input type="text" data-doc="PW" data-lp="1" data-f="note" placeholder="nr partii / raport"/></td></tr>
+          </tbody></table>
+          <div class="doc-footer">
+            <div><strong>Wystawił:</strong> ${STATE.studentName || '—'}</div>
+            <div><strong>Zatwierdził:</strong> Kierownik prod.</div>
+            <div><strong>Wydał:</strong> Wydział prod.</div>
+            <div><strong>Przyjął:</strong> Magazyn WG</div>
+          </div>
+        </div>`;
+
+      const mmHtml = `
+        <div class="doc-sheet mm">
+          <div class="doc-top">
+            <div class="doc-cell"><strong>Skąd:</strong> Magazyn produkcji (WG)</div>
+            <div class="doc-cell"><strong>Dokąd:</strong> Magazyn wysyłkowy<br/><strong>Dokument:</strong> ${st.numerMm}</div>
+            <div class="doc-badge mm">MM<span style="font-size:10px;font-weight:600;">Przesunięcie</span></div>
+            <div class="doc-cell"><strong>Nr mag.:</strong> MM-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}</div>
+          </div>
+          <table><thead><tr><th>Lp.</th><th>Nazwa wyrobu / opakowania</th><th>Ilość przesunięta</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>
+            <tr><td>1</td><td>${w.nazwa}</td><td><input type="number" step="1" data-doc="MM" data-lp="1" data-f="qty" placeholder="MM"/></td><td>${w.jm}</td><td><input type="text" data-doc="MM" data-lp="1" data-f="note" placeholder="A → B"/></td></tr>
+          </tbody></table>
+          <div class="doc-footer">
+            <div><strong>Wystawił:</strong> ${STATE.studentName || '—'}</div>
+            <div><strong>Zatwierdził:</strong> Kierownik mag.</div>
+            <div><strong>Wydał:</strong> Magazyn WG</div>
+            <div><strong>Pobrał:</strong> Magazyn wysyłkowy</div>
+          </div>
+        </div>`;
+
+      const wzHtml = `
+        <div class="doc-sheet wz">
+          <div class="doc-top">
+            <div class="doc-cell"><strong>Sprzedawca:</strong> ${BUYER_ENTITY}</div>
+            <div class="doc-cell"><strong>Odbiorca:</strong> ${stParty.r}<br/><strong>Zamówienie:</strong> ${st.numerZamowienia}</div>
+            <div class="doc-badge wz">WZ<span style="font-size:10px;font-weight:600;">Wydanie zewn.</span></div>
+            <div class="doc-cell"><strong>Nr mag.:</strong> WZ-${String(st.stanowisko).padStart(2,'0')}/2026<br/><strong>Data:</strong> ${examDateStr}<br/><strong>Transport:</strong> ${stParty.d}</div>
+          </div>
+          <table><thead><tr><th>Lp.</th><th>Nazwa wyrobu / towaru</th><th>Ilość wydana</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>
+            <tr><td>1</td><td>${w.nazwa}</td><td><input type="number" step="1" data-doc="WZ" data-lp="1" data-f="qty" placeholder="WZ"/></td><td>${w.jm}</td><td><input type="text" data-doc="WZ" data-lp="1" data-f="note" placeholder="nr plomby / uwag"/></td></tr>
+          </tbody></table>
+          <div class="doc-footer">
+            <div><strong>Wystawił:</strong> ${STATE.studentName || '—'}</div>
+            <div><strong>Zatwierdził:</strong> Kierownik mag.</div>
+            <div><strong>Wydał:</strong> Magazyn wysyłkowy</div>
+            <div><strong>Odebrał:</strong> ${stParty.r}</div>
+          </div>
+        </div>`;
+
+      const fvHtml = `
+        <div class="doc-sheet fv">
+          <div class="doc-top">
+            <div class="doc-cell"><strong>Sprzedawca:</strong><br/>${BUYER_ENTITY}</div>
+            <div class="doc-cell"><strong>Nabywca:</strong><br/>${stParty.r}</div>
+            <div class="doc-badge">FV<span style="font-size:10px;font-weight:600;">Faktura VAT</span></div>
+            <div class="doc-cell"><strong>Nr:</strong> ${STATE.fvNumber}<br/><strong>Data wystawienia:</strong> ${examDateStr}<br/><strong>Termin płatności:</strong> przelew 14 dni</div>
+          </div>
+          <table><thead><tr><th>Lp.</th><th>Nazwa wyrobu gotowego</th><th>Ilość (WZ)</th><th>J.m.</th><th>Cena netto</th><th>VAT %</th><th>Wartość brutto</th></tr></thead><tbody>
+            <tr>
+              <td>1</td>
+              <td>${w.nazwa}</td>
+              <td><input type="number" step="1" data-doc="FV" data-lp="1" data-f="qty" placeholder="ilość"/></td>
+              <td>${w.jm}</td>
+              <td><input type="number" step="0.01" data-doc="FV" data-lp="1" data-f="price" placeholder="cena netto"/></td>
+              <td><input type="number" step="1" data-doc="FV" data-lp="1" data-f="vat" placeholder="VAT"/></td>
+              <td><input type="number" step="0.01" data-doc="FV" data-lp="1" data-f="gross" placeholder="brutto"/></td>
+            </tr>
+          </tbody></table>
+          <div class="doc-pay-box">
+            <strong>Forma płatności:</strong> Przelew 14 dni &nbsp;|&nbsp;
+            <strong>Wystawił(a):</strong> ${STATE.studentName || '—'} &nbsp;|&nbsp;
+            <strong>Odebrał(a):</strong> ${stParty.r}
+          </div>
+        </div>`;
+
+      document.getElementById('tblPZ').innerHTML = pzHtml;
+      document.getElementById('tblRW').innerHTML = rwHtml;
+      document.getElementById('tblPW').innerHTML = pwHtml;
+      document.getElementById('tblMM').innerHTML = mmHtml;
+      document.getElementById('tblWZ').innerHTML = wzHtml;
+      document.getElementById('tblFV').innerHTML = fvHtml;
+      const [d1, d2] = getStationDocPair(st.stanowisko);
+      STATE.assignedDocPair = [d1, d2];
+      const pairDesc = document.getElementById('randomPairDesc');
+      const pairForms = document.getElementById('randomPairForms');
+      if (pairDesc && pairForms) {
+        pairDesc.innerHTML = `Wylosowany zestaw dla stanowiska #${st.stanowisko}: <strong>${d1}</strong> oraz <strong>${d2}</strong> (forma płatności dla FS: przelew 14 dni).`;
+        pairForms.innerHTML = buildDocCardHtml(d1, st, stParty, BUYER_ENTITY, examDateStr) + buildDocCardHtml(d2, st, stParty, BUYER_ENTITY, examDateStr);
+      }
     }
 
     function checkStep1() {
       let pts = 0;
-      ['abc1','abc2','abc3'].forEach(n => { const c = document.querySelector(`input[name="${n}"]:checked`); if (c) pts += Number(c.value); });
-      STATE.scores[1] = pts; STATE.completed[1] = true; document.getElementById('next-1').disabled = false;
-      const fb = document.getElementById('fb-1'); fb.className = 'feedback ok show'; fb.innerHTML = `Zapisano Krok 1: <strong>${pts} / 6 pkt</strong>.`; updateHud();
+      ['abc1','abc2','abc3','abc4','abc5','abc6','abc7','abc8','abc9','abc10','abc11','abc12','abc13'].forEach(n => {
+        const c = document.querySelector(`input[name="${n}"]:checked`);
+        if (c) pts += Number(c.value);
+      });
+      const expectedMatch = {
+        match1: 'PZ', match2: 'RW', match3: 'PW',
+        match4: 'MM', match5: 'WZ', match6: 'faktura sprzedaży'
+      };
+      let matchPts = 0;
+      Object.keys(expectedMatch).forEach(id => {
+        if (document.getElementById(id)?.value === expectedMatch[id]) matchPts += 1;
+      });
+      const total = pts + matchPts;
+      STATE.scores[1] = total; STATE.completed[1] = true; document.getElementById('next-1').disabled = false;
+      const fb = document.getElementById('fb-1'); fb.className = 'feedback ok show';
+      fb.innerHTML = `Zapisano Krok 1: <strong>${total} / 22 pkt</strong> (ABC: ${pts}/16, dopasowanie: ${matchPts}/6).`;
+      updateHud();
     }
 
     function normalizePl(txt) {
@@ -873,9 +1386,41 @@
       document.getElementById('next-2').disabled = false;
       const fb = document.getElementById('fb-2');
       fb.className = 'feedback ok show';
-      fb.innerHTML = `Zapisano Krok 2 (klucz cząstkowy): <strong>${total} / 6 pkt</strong><br/>` +
-        `• Pyt. 4: <strong>${r4.pts} / 3 pkt</strong> (${r4.hits.join(', ') || 'brak trafień wg klucza'})<br/>` +
-        `• Pyt. 5: <strong>${r5.pts} / 3 pkt</strong> (${r5.hits.join(', ') || 'brak trafień wg klucza'})`;
+      let s3Pts = 0;
+      if (normalizePl(document.getElementById('open3_1')?.value || '').length >= 12) s3Pts += 2;
+      if (normalizePl(document.getElementById('open3_2')?.value || '').length >= 12) s3Pts += 2;
+      let s4Pts = 0;
+      if (document.getElementById('loc1')?.value === 'A-02') s4Pts += 1;
+      if (document.getElementById('loc2')?.value === 'A-01') s4Pts += 1;
+      if (document.getElementById('loc3')?.value === 'D-01') s4Pts += 1;
+      if (document.getElementById('loc4')?.value === 'C-01') s4Pts += 1;
+      let s5Pts = 0;
+      if (Number(document.getElementById('fifoA')?.value) === 40) s5Pts += 1;
+      if (Number(document.getElementById('fifoB')?.value) === 30) s5Pts += 1;
+      if (Number(document.getElementById('fifoRemB')?.value) === 30) s5Pts += 1;
+      if (normalizePl(document.getElementById('fefoWhy')?.value || '').includes('termin')) s5Pts += 1;
+      let s6Pts = 0;
+      if (Number(document.getElementById('compPaper')?.value) === 10) s6Pts += 1;
+      if (Number(document.getElementById('compPens')?.value) === 23) s6Pts += 1;
+      if (Number(document.getElementById('compBinders')?.value) === 9) s6Pts += 1;
+      if (normalizePl(document.getElementById('compMethod')?.value || '').includes('zbiorcz')) s6Pts += 1;
+      const grand = total + s3Pts + s4Pts + s5Pts + s6Pts;
+      STATE.scores[2] = grand;
+      fb.innerHTML = `Zapisano Krok 2: <strong>${grand} / 22 pkt</strong> (otwarte: ${total}/6, zad.3: ${s3Pts}/4, lokalizacje: ${s4Pts}/4, FIFO/FEFO: ${s5Pts}/4, kompletacja: ${s6Pts}/4).`;
+      updateHud();
+    }
+
+    function checkStep6() {
+      let pts = 0;
+      if (Math.abs(Number(document.getElementById('bl_pz_netto')?.value) - 1800) < 0.05) pts += 3;
+      if (Number(document.getElementById('bl_rw_qty')?.value) === 10) pts += 3;
+      if (Number(document.getElementById('bl_pw_qty')?.value) === 2) pts += 3;
+      if (Number(document.getElementById('bl_mm_qty')?.value) === 30) pts += 3;
+      if (Number(document.getElementById('bl_wz_qty')?.value) === 20) pts += 3;
+      if (Math.abs(Number(document.getElementById('bl_fv_brutto')?.value) - 615) < 0.05) pts += 3;
+      STATE.scores[6] = pts; STATE.completed[6] = true; document.getElementById('next-6').disabled = false;
+      const fb = document.getElementById('fb-6'); fb.className = 'feedback ok show';
+      fb.innerHTML = `Zapisano BIURO-LOG: <strong>${pts} / 18 pkt</strong>.`;
       updateHud();
     }
 
@@ -903,7 +1448,28 @@
         buyerOk ? 'nabywca' : null,
         dVal === exp.d ? 'kierowca' : null
       ].filter(Boolean);
-      STATE.scores[3] = qtyPts; STATE.completed[3] = true; document.getElementById('next-3').disabled = false;
+      let pairPts = 0;
+      const [pd1, pd2] = STATE.assignedDocPair || ['PZ', 'WZ'];
+      const scorePairDoc = (code) => {
+        if (code === 'PZ') return scoreRawDoc('PZ', 'pzIlosc');
+        if (code === 'RW') return scoreRawDoc('RW', 'rwIlosc');
+        if (code === 'PW') return scoreOutDoc('PW', 'pwIlosc');
+        if (code === 'MM') return scoreOutDoc('MM', 'mmIlosc');
+        if (code === 'WZ') return scoreOutDoc('WZ', 'wzIlosc');
+        if (code === 'FS') {
+          const q = Number(document.querySelector('[data-doc="FS_PAIR"][data-lp="1"][data-f="qty"]')?.value);
+          const p = Number(document.querySelector('[data-doc="FS_PAIR"][data-lp="1"][data-f="price"]')?.value);
+          const v = Number(document.querySelector('[data-doc="FS_PAIR"][data-lp="1"][data-f="vat"]')?.value);
+          let s = 0;
+          if (Math.abs(q - st.wyrob.wzIlosc) < 0.01) s += 1;
+          if (Math.abs(p - st.wyrob.cenaNetto) < 0.05) s += 1;
+          if (v === st.wyrob.vat) s += 1;
+          return s;
+        }
+        return 0;
+      };
+      pairPts = scorePairDoc(pd1) + scorePairDoc(pd2);
+      STATE.scores[3] = Math.min(6, Math.round((qtyPts + pairPts) / 2)); STATE.completed[3] = true; document.getElementById('next-3').disabled = false;
       const fb = document.getElementById('fb-3');
       fb.className = 'feedback ok show';
       const sig = (document.getElementById('docSignature')?.value || '').trim();
@@ -1018,19 +1584,19 @@
     function showCertificate(mode = 'ZATWIERDŹ') {
       if (STATE.timerId) { clearInterval(STATE.timerId); STATE.timerId = null; }
       const { raw, pen, net: sum, anyHint } = getNetScore();
-      const pct = Math.round((sum / 51) * 100);
+      const pct = Math.round((sum / 101) * 100);
       const grade = computeGrade(pct);
       STATE.grade = grade;
       STATE.pct = pct;
       document.getElementById('certMeta').textContent = `${STATE.studentName} • Stanowisko #${STATE.station} • Ocena: ${grade} • ${STATE.fvNumber}`;
-      document.getElementById('certScore').textContent = `${sum} / 51 pkt (${pct}%) — Ocena: ${grade}`;
+      document.getElementById('certScore').textContent = `${sum} / 101 pkt (${pct}%) — Ocena: ${grade}`;
       document.getElementById('certCode').textContent = `KOD: ERPFFL-ST${String(STATE.station).padStart(2,'0')}-${sum}PKT-${pct}PCT-OC${grade.replace('+','P').replace('-','M')}`;
 
       document.getElementById('summaryMeta').innerHTML =
         `<strong>Uczeń:</strong> ${STATE.studentName}` +
         (STATE.studentEmail ? ` (${STATE.studentEmail})` : '') +
         ` • <strong>Stanowisko:</strong> #${STATE.station}` +
-        ` • <strong>Wynik netto:</strong> ${sum} / 51 pkt (surowy: ${raw}, kary za podpowiedzi: -${pen} pkt, ${pct}%)` +
+        ` • <strong>Wynik netto:</strong> ${sum} / 101 pkt (surowy: ${raw}, kary za podpowiedzi: -${pen} pkt, ${pct}%)` +
         (anyHint ? ` • <span style="color:#fde68a;">Podpowiedzi: ${Object.keys(STATE.hintsUsed || {}).length} (-${pen} pkt)</span>` : '') +
         ` • <strong>Ocena:</strong> <span style="color:var(--accent-emerald); font-weight:700;">${grade}</span>` +
         ` (skala: ≤39% → 2-, na skrajach ocen + i -, 100% → 6)`;
@@ -1073,7 +1639,7 @@
         });
       }
 
-      goToStep(6);
+      goToStep(7);
     }
 
     async function copyJson() {
