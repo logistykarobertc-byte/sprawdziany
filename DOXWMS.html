@@ -1347,26 +1347,23 @@
     }
 
     function scoreOpen5(raw) {
-      const t = normalizePl(raw);
-      let pts = 0;
-      const hits = [];
-      const wzOk = /(magazynow|wydani|stan.*magazyn|rozchod|zmniejsz)/.test(t);
-      const fvOk = /(ksiegow|podatkow|finansow|rozliczen|vat|platnosc|nalez)/.test(t);
-      const wrongWzOwnership = /(wz.*przenos.*wlasn|wydanie wz przenos.*wlasn)/.test(t);
-      if (wzOk) { pts += 1; hits.push('WZ = magazynowy'); }
-      if (fvOk) { pts += 1; hits.push('FV = księgowy/rozliczenie'); }
-      const diffOk = /(wlasn|sprzedaz|umow|rozrozn|nie przenos|podstaw.*rozliczen|rozliczen.*finansow|rozliczen.*podatkow|transakcj)/.test(t);
-      if (!wrongWzOwnership && diffOk) {
-        pts += 1; hits.push('poprawne rozróżnienie funkcji/własności');
-      } else if (!wrongWzOwnership && wzOk && fvOk) {
-        hits.push('brak błędu własności na WZ');
-      }
-      if (wrongWzOwnership) {
-        pts = Math.max(0, pts - 1);
-        hits.push('uwaga: WZ nie przenosi własności (-1 pkt)');
-      }
-      return { pts: Math.min(3, pts), hits };
-    }
+  const t = normalizePl(raw);
+  let pts = 0;
+  const hits = [];
+  const wzOk = /(magazynow|wydani|stan.*magazyn|rozchod|zmniejsz)/.test(t);
+  const fvOk = /(ksiegow|podatkow|finansow|rozliczen|vat|platnosc|nalez|sprzedaz)/.test(t);
+  const wrongWzOwnership = /(wz.*przenos.*wlasn|wydanie wz przenos.*wlasn)/.test(t);
+  if (wzOk) { pts += 1; hits.push('WZ = magazynowy'); }
+  if (fvOk) { pts += 1; hits.push('FV = księgowy/rozliczenie'); }
+  if (!wrongWzOwnership && (wzOk && fvOk || /(nie przenos|wlasn|umow|transakcj)/.test(t))) {
+    pts += 1; hits.push('poprawne rozróżnienie');
+  }
+  if (wrongWzOwnership) {
+    pts = Math.max(0, pts - 1);
+    hits.push('uwaga: WZ nie przenosi własności (-1 pkt)');
+  }
+  return { pts: Math.min(3, pts), hits };
+}
 
     function checkStep2() {
       const o1 = document.getElementById('open1').value.trim(), o2 = document.getElementById('open2').value.trim();
