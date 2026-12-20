@@ -139,6 +139,18 @@
       background: linear-gradient(135deg, #111827, #1e293b); border: 2px solid var(--accent-amber);
       border-radius: var(--radius-lg); padding: 28px; text-align: center;
     }
+    .hint-box {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.09); border: 1px dashed rgba(245, 158, 11, 0.55);
+      color: #fde68a; font-size: 13px;
+    }
+    .hint-box.show { display: block; }
+    .btn-hint {
+      background: rgba(245, 158, 11, 0.14); color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.45); padding: 6px 12px; font-size: 12.5px;
+      border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; margin-top: 8px;
+    }
+    .btn-hint:disabled { opacity: 0.55; cursor: default; }
     .hidden { display: none !important; }
     @media print { .wms-header, .stepper-wrapper, .no-print { display: none !important; } body { background: #fff; color: #000; } .card, .cert-box { background: #fff; color: #000; border-color: #000; } }
   </style>
@@ -156,6 +168,7 @@
       <div class="hud-stats">
         <div class="hud-badge amber" id="hudStation">Stanowisko: —</div>
         <div class="hud-badge emerald" id="hudScore">Punkty: 0 / 51</div>
+        <div class="hud-badge danger" id="hudPenalty">Kary: -0 pkt</div>
         <div class="hud-badge" id="hudTimer">⏱ 45:00</div>
       </div>
     </div>
@@ -246,6 +259,10 @@
         <label class="opt-lbl"><input type="radio" name="abc3" value="0" /> B. Faktura Proforma ZK</label>
         <label class="opt-lbl"><input type="radio" name="abc3" value="2" /> C. Faktura sprzedaży FS</label>
       </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn-hint" id="hintBtn-s1" onclick="revealHint('s1', 6)">💡 Podpowiedź do Kroku 1 (-6 pkt)</button>
+      </div>
+      <div id="hintBox-s1" class="hint-box"></div>
       <div id="fb-1" class="feedback"></div>
       <div class="step-footer">
         <button type="button" class="btn btn-primary" onclick="checkStep1()">✔ Sprawdź Krok 1</button>
@@ -276,6 +293,10 @@
         <strong>5. Wyjaśnij różnicę między wydaniem magazynowym WZ a fakturą sprzedaży FV.</strong>
         <textarea id="open2" rows="4" placeholder="Wpisz odpowiedź (min. 25 znaków)..."></textarea>
       </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn-hint" id="hintBtn-s2" onclick="revealHint('s2', 6)">💡 Podpowiedź do Kroku 2 (-6 pkt)</button>
+      </div>
+      <div id="hintBox-s2" class="hint-box"></div>
       <div id="fb-2" class="feedback"></div>
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(1)">← Wstecz</button>
@@ -331,6 +352,10 @@
       <div id="tblPZ" class="table-wrap"></div>
       <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 7. Dokument RW (na podstawie BOM)</h3>
       <div id="tblRW" class="table-wrap"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn-hint" id="hintBtn-s3" onclick="revealHint('s3', 6)">💡 Podpowiedź do Kroku 3 (-6 pkt)</button>
+      </div>
+      <div id="hintBox-s3" class="hint-box"></div>
       <div id="fb-3" class="feedback"></div>
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(2)">← Wstecz</button>
@@ -354,6 +379,10 @@
       <div id="tblMM" class="table-wrap"></div>
       <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 9. Dokument WZ — wydanie zewnętrzne dla klienta</h3>
       <div id="tblWZ" class="table-wrap"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn-hint" id="hintBtn-s4" onclick="revealHint('s4', 6)">💡 Podpowiedź do Kroku 4 (-6 pkt)</button>
+      </div>
+      <div id="hintBox-s4" class="hint-box"></div>
       <div id="fb-4" class="feedback"></div>
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(3)">← Wstecz</button>
@@ -370,7 +399,12 @@
         </div>
         <span class="tag tag-amber">24 pkt</span>
       </div>
+      <div id="sourcePanel5" class="data-panel"></div>
       <div id="tblFV" class="table-wrap"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn-hint" id="hintBtn-s5" onclick="revealHint('s5', 6)">💡 Podpowiedź do Kroku 5 (-6 pkt)</button>
+      </div>
+      <div id="hintBox-s5" class="hint-box"></div>
       <div id="fb-5" class="feedback"></div>
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(4)">← Wstecz</button>
@@ -409,6 +443,8 @@
       scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
       maxScores: { 1: 6, 2: 6, 3: 6, 4: 9, 5: 24 },
       completed: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      hintsUsed: {},
+      penaltyTotal: 0,
       secondsLeft: 45 * 60,
       timerId: null
     };
@@ -586,9 +622,51 @@
       updateHud();
     }
 
+    function getNetScore() {
+      const raw = Object.values(STATE.scores).reduce((a, b) => a + b, 0);
+      const anyHint = Object.keys(STATE.hintsUsed || {}).length > 0;
+      const pen = STATE.penaltyTotal || 0;
+      let net = Math.max(0, raw - pen);
+      if (anyHint) {
+        const capFor2Plus = Math.floor(51 * 0.49); // 25 pkt -> 49% -> ocena 2+
+        net = Math.min(net, capFor2Plus);
+      }
+      return { raw, pen, net, anyHint };
+    }
+
     function updateHud() {
-      const sum = Object.values(STATE.scores).reduce((a, b) => a + b, 0);
-      document.getElementById('hudScore').textContent = `Punkty: ${sum} / 51`;
+      const { raw, pen, net } = getNetScore();
+      document.getElementById('hudScore').textContent = `Punkty: ${net} / 51 (sur.: ${raw})`;
+      const pBadge = document.getElementById('hudPenalty');
+      if (pBadge) pBadge.textContent = `Kary: -${pen} pkt`;
+    }
+
+    function buildHintText(key) {
+      const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
+      const exp = STATE.expectedParties || {};
+      if (key === 's1') return 'Odpowiedzi ABC: 1 → B (WZ dostawcy po weryfikacji), 2 → B (RW wg BOM oraz PW wg raportu produkcji), 3 → C (faktura sprzedaży FS).';
+      if (key === 's2') return 'Pyt. 4: przyjęcie ilości faktycznej (PZ), zgłoszenie przełożonemu, protokół niezgodności/reklamacja. Pyt. 5: WZ = dokument magazynowy (stan), FV = księgowy/VAT; WZ nie przenosi własności.';
+      if (key === 's3') return `PZ = WZ dostawcy (${st.surowce.map(p => p.nazwa + ': ' + p.pzIlosc).join(', ')}). RW = BOM (${st.surowce.map(p => p.nazwa + ': ' + p.rwIlosc).join(', ')}). Nabywca: ${exp.b || 'Owocowy Raj S.C.'}.`;
+      if (key === 's4') return `PW = ${st.wyrob.pwIlosc}, MM = ${st.wyrob.mmIlosc}, WZ = ${st.wyrob.wzIlosc} (${st.wyrob.nazwa}).`;
+      if (key === 's5') {
+        const gross = (st.wyrob.wzIlosc * st.wyrob.cenaNetto * (1 + st.wyrob.vat / 100)).toFixed(2);
+        return `FV: ilość = ${st.wyrob.wzIlosc}, cena netto = ${st.wyrob.cenaNetto.toFixed(2)}, VAT = ${st.wyrob.vat}%, brutto ≈ ${gross} zł.`;
+      }
+      return '';
+    }
+
+    function revealHint(key, penaltyPts) {
+      if (STATE.hintsUsed[key]) return;
+      STATE.hintsUsed[key] = penaltyPts;
+      STATE.penaltyTotal = Object.values(STATE.hintsUsed).reduce((a, b) => a + b, 0);
+      const box = document.getElementById(`hintBox-${key}`);
+      const btn = document.getElementById(`hintBtn-${key}`);
+      if (box) {
+        box.innerHTML = `<strong>Podpowiedź (-${penaltyPts} pkt karnych):</strong> ${buildHintText(key)}`;
+        box.classList.add('show');
+      }
+      if (btn) btn.disabled = true;
+      updateHud();
     }
 
     function renderTables() {
@@ -666,6 +744,11 @@
       document.getElementById('tblMM').innerHTML = outQtyTable('MM');
       document.getElementById('tblWZ').innerHTML = outQtyTable('WZ');
 
+      const srcHtml5 = `<strong>Katalog wyrobów gotowych (stanowisko #${st.stanowisko}):</strong> ` +
+        `Wyszukaj pozycję <strong>${w.nazwa}</strong> (${w.jm}) w katalogu ERP — cena netto z katalogu wynosi <strong>${w.cenaNetto.toFixed(2)} zł</strong> (VAT <strong>${w.vat}%</strong>), ` +
+        `ilość wg WZ (<code>${st.numerZamowienia}</code>): <strong>${w.wzIlosc} ${w.jm}</strong>.`;
+      const p5 = document.getElementById('sourcePanel5');
+      if (p5) p5.innerHTML = srcHtml5;
       document.getElementById('fvHeadingBadge').textContent = STATE.fvNumber;
       document.getElementById('tblFV').innerHTML = `<table><thead><tr><th>Lp.</th><th>Wyrób gotowy</th><th>J.m.</th><th>Ilość (WZ)</th><th>Cena netto</th><th>VAT %</th><th>Brutto</th></tr></thead><tbody>` +
         `<tr><td>1</td><td>${w.nazwa}</td><td>${w.jm}</td><td><input type="number" step="1" data-doc="FV" data-lp="1" data-f="qty"/></td><td><input type="number" step="0.01" data-doc="FV" data-lp="1" data-f="price"/></td><td><input type="number" step="1" data-doc="FV" data-lp="1" data-f="vat"/></td><td><input type="number" step="0.01" data-doc="FV" data-lp="1" data-f="gross"/></td></tr></tbody></table>`;
@@ -874,7 +957,7 @@
     }
 
     function showCertificate() {
-      const sum = Object.values(STATE.scores).reduce((a, b) => a + b, 0);
+      const { raw, pen, net: sum, anyHint } = getNetScore();
       const pct = Math.round((sum / 51) * 100);
       const grade = computeGrade(pct);
       STATE.grade = grade;
@@ -887,7 +970,8 @@
         `<strong>Uczeń:</strong> ${STATE.studentName}` +
         (STATE.studentEmail ? ` (${STATE.studentEmail})` : '') +
         ` • <strong>Stanowisko:</strong> #${STATE.station}` +
-        ` • <strong>Wynik:</strong> ${sum} / 51 pkt (${pct}%)` +
+        ` • <strong>Wynik netto:</strong> ${sum} / 51 pkt (surowy: ${raw}, kary za podpowiedzi: -${pen} pkt, ${pct}%)` +
+        (anyHint ? ' • <span style="color:#fde68a;">Limit podpowiedzi: max ocena 2+</span>' : '') +
         ` • <strong>Ocena:</strong> <span style="color:var(--accent-emerald); font-weight:700;">${grade}</span>` +
         ` (skala: ≤39% → 2-, na skrajach ocen + i -, 100% → 6)`;
 
@@ -909,7 +993,10 @@
         numerStanowiska: STATE.station,
         numerFakturyFV: STATE.fvNumber,
         punkty: STATE.scores,
-        suma: Object.values(STATE.scores).reduce((a, b) => a + b, 0),
+        sumaSurowa: Object.values(STATE.scores).reduce((a, b) => a + b, 0),
+        karyZaPodpowiedzi: STATE.penaltyTotal || 0,
+        uzytePodpowiedzi: STATE.hintsUsed || {},
+        suma: getNetScore().net,
         nabywcaStaly: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301',
         podpisDokumentow: STATE.docSignature || (document.getElementById('docSignature')?.value || ''),
         procent: STATE.pct ?? 0,
