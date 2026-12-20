@@ -145,6 +145,9 @@
       color: #fde68a; font-size: 13px;
     }
     .hint-box.show { display: block; }
+    .hint-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .hint-item { flex: 1 1 220px; }
+
     .btn-hint {
       background: rgba(245, 158, 11, 0.14); color: var(--accent-amber);
       border: 1px solid rgba(245, 158, 11, 0.45); padding: 6px 12px; font-size: 12.5px;
@@ -259,10 +262,11 @@
         <label class="opt-lbl"><input type="radio" name="abc3" value="0" /> B. Faktura Proforma ZK</label>
         <label class="opt-lbl"><input type="radio" name="abc3" value="2" /> C. Faktura sprzedaży FS</label>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-        <button type="button" class="btn-hint" id="hintBtn-s1" onclick="revealHint('s1', 6)">💡 Podpowiedź do Kroku 1 (-6 pkt)</button>
+<div class="hint-row">
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s1q1" onclick="revealHint('s1q1', 1)">💡 Podpowiedź pyt. 1 (-1 pkt)</button><div id="hintBox-s1q1" class="hint-box"></div></div>
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s1q2" onclick="revealHint('s1q2', 1)">💡 Podpowiedź pyt. 2 (-1 pkt)</button><div id="hintBox-s1q2" class="hint-box"></div></div>
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s1q3" onclick="revealHint('s1q3', 1)">💡 Podpowiedź pyt. 3 (-1 pkt)</button><div id="hintBox-s1q3" class="hint-box"></div></div>
       </div>
-      <div id="hintBox-s1" class="hint-box"></div>
       <div id="fb-1" class="feedback"></div>
       <div class="step-footer">
         <button type="button" class="btn btn-primary" onclick="checkStep1()">✔ Sprawdź Krok 1</button>
@@ -287,10 +291,10 @@
         <strong>5. Wyjaśnij różnicę między wydaniem magazynowym WZ a fakturą sprzedaży FV.</strong>
         <textarea id="open2" rows="4" placeholder="Wpisz odpowiedź (min. 25 znaków)..."></textarea>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-        <button type="button" class="btn-hint" id="hintBtn-s2" onclick="revealHint('s2', 6)">💡 Podpowiedź do Kroku 2 (-6 pkt)</button>
+<div class="hint-row">
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s2q4" onclick="revealHint('s2q4', 2)">💡 Podpowiedź pyt. 4 (-2 pkt)</button><div id="hintBox-s2q4" class="hint-box"></div></div>
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s2q5" onclick="revealHint('s2q5', 2)">💡 Podpowiedź pyt. 5 (-2 pkt)</button><div id="hintBox-s2q5" class="hint-box"></div></div>
       </div>
-      <div id="hintBox-s2" class="hint-box"></div>
       <div id="fb-2" class="feedback"></div>
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(1)">← Wstecz</button>
@@ -346,10 +350,11 @@
       <div id="tblPZ" class="table-wrap"></div>
       <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 7. Dokument RW (na podstawie BOM)</h3>
       <div id="tblRW" class="table-wrap"></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-        <button type="button" class="btn-hint" id="hintBtn-s3" onclick="revealHint('s3', 6)">💡 Podpowiedź do Kroku 3 (-6 pkt)</button>
+<div class="hint-row">
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s3parties" onclick="revealHint('s3parties', 1)">💡 Podpowiedź kontrahenci (-1 pkt)</button><div id="hintBox-s3parties" class="hint-box"></div></div>
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s3pz" onclick="revealHint('s3pz', 1)">💡 Podpowiedź PZ (-1 pkt)</button><div id="hintBox-s3pz" class="hint-box"></div></div>
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s3rw" onclick="revealHint('s3rw', 1)">💡 Podpowiedź RW (-1 pkt)</button><div id="hintBox-s3rw" class="hint-box"></div></div>
       </div>
-      <div id="hintBox-s3" class="hint-box"></div>
       <div id="fb-3" class="feedback"></div>
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(2)">← Wstecz</button>
@@ -373,10 +378,11 @@
       <div id="tblMM" class="table-wrap"></div>
       <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 9. Dokument WZ — wydanie zewnętrzne dla klienta</h3>
       <div id="tblWZ" class="table-wrap"></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-        <button type="button" class="btn-hint" id="hintBtn-s4" onclick="revealHint('s4', 6)">💡 Podpowiedź do Kroku 4 (-6 pkt)</button>
+<div class="hint-row">
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s4pw" onclick="revealHint('s4pw', 1)">💡 Podpowiedź PW (-1 pkt)</button><div id="hintBox-s4pw" class="hint-box"></div></div>
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s4mm" onclick="revealHint('s4mm', 1)">💡 Podpowiedź MM (-1 pkt)</button><div id="hintBox-s4mm" class="hint-box"></div></div>
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s4wz" onclick="revealHint('s4wz', 1)">💡 Podpowiedź WZ (-1 pkt)</button><div id="hintBox-s4wz" class="hint-box"></div></div>
       </div>
-      <div id="hintBox-s4" class="hint-box"></div>
       <div id="fb-4" class="feedback"></div>
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(3)">← Wstecz</button>
@@ -395,10 +401,12 @@
       </div>
       <div id="sourcePanel5" class="data-panel"></div>
       <div id="tblFV" class="table-wrap"></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-        <button type="button" class="btn-hint" id="hintBtn-s5" onclick="revealHint('s5', 6)">💡 Podpowiedź do Kroku 5 (-6 pkt)</button>
+<div class="hint-row">
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5qty" onclick="revealHint('s5qty', 2)">💡 Podpowiedź ilość (-2 pkt)</button><div id="hintBox-s5qty" class="hint-box"></div></div>
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5price" onclick="revealHint('s5price', 2)">💡 Podpowiedź cena netto (-2 pkt)</button><div id="hintBox-s5price" class="hint-box"></div></div>
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5vat" onclick="revealHint('s5vat', 2)">💡 Podpowiedź VAT (-2 pkt)</button><div id="hintBox-s5vat" class="hint-box"></div></div>
+      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5gross" onclick="revealHint('s5gross', 2)">💡 Podpowiedź brutto (-2 pkt)</button><div id="hintBox-s5gross" class="hint-box"></div></div>
       </div>
-      <div id="hintBox-s5" class="hint-box"></div>
       <div id="fb-5" class="feedback"></div>
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(4)">← Wstecz</button>
@@ -460,7 +468,7 @@
 
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzd8SJm3qvEm3ax4UH7mYXn99_kenX5pbOKkOrp9gFWt_S8VuG-iSMv78aGZC2g4ZCq/exec';
     const LOCK_KEY = 'erp_ffl_taken_stations_v1';
-    const ADMIN_PIN = '7559';
+    const ADMIN_PIN = '1818';
     let REMOTE_TAKEN = null;
 
     function getTakenStations() {
@@ -667,14 +675,11 @@
 
     function getNetScore() {
       const raw = Object.values(STATE.scores).reduce((a, b) => a + b, 0);
-      const anyHint = Object.keys(STATE.hintsUsed || {}).length > 0;
+      const hintsCount = Object.keys(STATE.hintsUsed || {}).length;
+      const anyHint = hintsCount > 0;
       const pen = STATE.penaltyTotal || 0;
-      let net = Math.max(0, raw - pen);
-      if (anyHint) {
-        const capFor2Plus = Math.floor(51 * 0.49); // 25 pkt -> 49% -> ocena 2+
-        net = Math.min(net, capFor2Plus);
-      }
-      return { raw, pen, net, anyHint };
+      const net = Math.max(0, raw - pen);
+      return { raw, pen, net, anyHint, hintsCount };
     }
 
     function updateHud() {
@@ -687,13 +692,23 @@
     function buildHintText(key) {
       const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
       const exp = STATE.expectedParties || {};
-      if (key === 's1') return 'Odpowiedzi ABC: 1 → B (WZ dostawcy po weryfikacji), 2 → B (RW wg BOM oraz PW wg raportu produkcji), 3 → C (faktura sprzedaży FS).';
-      if (key === 's2') return 'Klucz (po 3 pkt): Pyt. 4 — 1 pkt: PZ na ilość faktyczną, 1 pkt: zgłoszenie przełożonemu, 1 pkt: protokół niezgodności/reklamacja. Pyt. 5 — 1 pkt: WZ = magazynowy, 1 pkt: FV = księgowy/VAT, 1 pkt: rozróżnienie własności (WZ nie przenosi własności).';
-      if (key === 's3') return `PZ = WZ dostawcy (${st.surowce.map(p => p.nazwa + ': ' + p.pzIlosc).join(', ')}). RW = BOM (${st.surowce.map(p => p.nazwa + ': ' + p.rwIlosc).join(', ')}). Nabywca: ${exp.b || 'Owocowy Raj S.C.'}.`;
-      if (key === 's4') return `PW = ${st.wyrob.pwIlosc}, MM = ${st.wyrob.mmIlosc}, WZ = ${st.wyrob.wzIlosc} (${st.wyrob.nazwa}).`;
-      if (key === 's5') {
+      if (key === 's1q1') return 'Pyt. 1: PZ wystawiasz na podstawie zewnętrznej dostawy / WZ dostawcy po weryfikacji (odpowiedź B).';
+      if (key === 's1q2') return 'Pyt. 2: Zużycie surowców to RW (wg BOM), a przyjęcie wyrobu to PW (wg raportu produkcji) — odpowiedź B.';
+      if (key === 's1q3') return 'Pyt. 3: Zbycie towaru i przeniesienie własności dokumentuje faktura sprzedaży FS (odpowiedź C).';
+      if (key === 's2q4') return 'Pyt. 4 (max 3 pkt): 1 pkt — przyjęcie na PZ ilości faktycznej; 1 pkt — zgłoszenie przełożonemu; 1 pkt — protokół niezgodności / uwaga / reklamacja.';
+      if (key === 's2q5') return 'Pyt. 5 (max 3 pkt): 1 pkt — WZ to dokument magazynowy (stan); 1 pkt — FV to księgowy/VAT; 1 pkt — rozróżnienie własności (WZ nie przenosi własności).';
+      if (key === 's3parties') return `Kontrahenci: dostawca = ${exp.s || 'wg WZ'}, odbiorca = ${exp.r || 'wg wydania'}, kierowca = ${exp.d || 'wg transportu'}, nabywca = ${exp.b || 'Owocowy Raj S.C.'}.`;
+      if (key === 's3pz') return `PZ (wg WZ dostawcy): ${st.surowce.map(p => p.nazwa + ' — ' + p.pzIlosc + ' ' + p.jm).join(', ')}.`;
+      if (key === 's3rw') return `RW (wg BOM): ${st.surowce.map(p => p.nazwa + ' — ' + p.rwIlosc + ' ' + p.jm).join(', ')}.`;
+      if (key === 's4pw') return `PW (raport produkcji ${st.numerRaportuProd}): ${st.wyrob.pwIlosc} ${st.wyrob.jm}.`;
+      if (key === 's4mm') return `MM (przesunięcie ${st.numerMm}): ${st.wyrob.mmIlosc} ${st.wyrob.jm}.`;
+      if (key === 's4wz') return `WZ (zamówienie ${st.numerZamowienia}): ${st.wyrob.wzIlosc} ${st.wyrob.jm}.`;
+      if (key === 's5qty') return `FV — ilość (wg WZ): ${st.wyrob.wzIlosc} ${st.wyrob.jm}.`;
+      if (key === 's5price') return `FV — cena netto z katalogu: ${st.wyrob.cenaNetto.toFixed(2)} zł.`;
+      if (key === 's5vat') return `FV — stawka VAT: ${st.wyrob.vat}%.`;
+      if (key === 's5gross') {
         const gross = (st.wyrob.wzIlosc * st.wyrob.cenaNetto * (1 + st.wyrob.vat / 100)).toFixed(2);
-        return `FV: ilość = ${st.wyrob.wzIlosc}, cena netto = ${st.wyrob.cenaNetto.toFixed(2)}, VAT = ${st.wyrob.vat}%, brutto ≈ ${gross} zł.`;
+        return `FV — wartość brutto: ${gross} zł (ilość × cena netto × (1 + VAT/100)).`;
       }
       return '';
     }
@@ -1016,7 +1031,7 @@
         (STATE.studentEmail ? ` (${STATE.studentEmail})` : '') +
         ` • <strong>Stanowisko:</strong> #${STATE.station}` +
         ` • <strong>Wynik netto:</strong> ${sum} / 51 pkt (surowy: ${raw}, kary za podpowiedzi: -${pen} pkt, ${pct}%)` +
-        (anyHint ? ' • <span style="color:#fde68a;">Limit podpowiedzi: max ocena 2+</span>' : '') +
+        (anyHint ? ` • <span style="color:#fde68a;">Podpowiedzi: ${Object.keys(STATE.hintsUsed || {}).length} (-${pen} pkt)</span>` : '') +
         ` • <strong>Ocena:</strong> <span style="color:var(--accent-emerald); font-weight:700;">${grade}</span>` +
         ` (skala: ≤39% → 2-, na skrajach ocen + i -, 100% → 6)`;
 
