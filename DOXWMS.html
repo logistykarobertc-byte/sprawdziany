@@ -409,7 +409,7 @@
       <div class="step-footer">
         <button type="button" class="btn btn-secondary" onclick="goToStep(4)">← Wstecz</button>
         <button type="button" class="btn btn-primary" onclick="checkStep5()">✔ Sprawdź Fakturę FV</button>
-        <button type="button" class="btn btn-success" id="next-5" disabled onclick="showCertificate()">🏆 Zakończ i odbierz certyfikat →</button>
+        <button type="button" class="btn btn-success" id="next-5" disabled onclick="showCertificate('ZATWIERDŹ')">🏆 Zakończ i odbierz certyfikat →</button>
       </div>
     </section>
 
@@ -420,6 +420,7 @@
         <p style="color:var(--text-secondary); margin-top:6px;" id="certMeta"></p>
         <div style="font-size:34px; font-weight:800; color:var(--accent-emerald); margin:16px 0;" id="certScore">0 / 51 pkt</div>
         <div style="background:var(--bg-input); border:1px dashed var(--border-color); padding:10px; border-radius:8px; font-family:monospace; font-size:12px; color:var(--accent-emerald); max-width:640px; margin:0 auto 16px;" id="certCode"></div>
+        <div id="reportSendStatus" style="font-size:13px; color:#fde68a; margin-bottom:14px;"></div>
         <div class="no-print" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
           <button type="button" class="btn btn-primary" onclick="copyJson()">📋 Kopiuj JSON</button>
           <button type="button" class="btn btn-secondary" onclick="window.print()">🖨 Drukuj / PDF</button>
@@ -463,10 +464,13 @@
     const yyyy = now.getFullYear();
     document.getElementById('examDate').value = `${dd}/${mm}/${yyyy}`;
 
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzd8SJm3qvEm3ax4UH7mYXn99_kenX5pbOKkOrp9gFWt_S8VuG-iSMv78aGZC2g4ZCq/exec';
     const LOCK_KEY = 'erp_ffl_taken_stations_v1';
     const ADMIN_PIN = '1818';
+    let REMOTE_TAKEN = null;
 
     function getTakenStations() {
+      if (REMOTE_TAKEN && typeof REMOTE_TAKEN === 'object') return REMOTE_TAKEN;
       try {
         const raw = JSON.parse(localStorage.getItem(LOCK_KEY) || '{}');
         return raw && typeof raw === 'object' ? raw : {};
@@ -475,14 +479,47 @@
       }
     }
 
+    async function syncTakenStationsFromServer() {
+      const bar = document.getElementById('takenStationsBar');
+      if (bar) bar.textContent = 'Łączenie z rejestrem Google Sheets...';
+      try {
+        const res = await fetch(WEB_APP_URL + '?t=' + Date.now(), { method: 'GET' });
+        const data = await res.json();
+        if (data && data.ok && data.taken) {
+          REMOTE_TAKEN = data.taken;
+          localStorage.setItem(LOCK_KEY, JSON.stringify(data.taken));
+        }
+      } catch (e) {
+        console.warn('Nie udało się pobrać blokad z Apps Script, używam localStorage:', e);
+      }
+      refreshStationOptions();
+    syncTakenStationsFromServer();
+    }
+
     function saveTakenStation(stNum, studentName) {
       const taken = getTakenStations();
       taken[String(stNum)] = {
         studentName: studentName,
         timestamp: new Date().toISOString()
       };
+      if (REMOTE_TAKEN) REMOTE_TAKEN[String(stNum)] = taken[String(stNum)];
       localStorage.setItem(LOCK_KEY, JSON.stringify(taken));
       refreshStationOptions();
+    }
+
+    async function postToAppsScript(payload) {
+      try {
+        await fetch(WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (e) {
+        console.error('Błąd wysyłki do Apps Script:', e);
+        return false;
+      }
     }
 
     function refreshStationOptions() {
@@ -532,10 +569,15 @@
       const choice = prompt(`Wpisz numer stanowiska (1-18) do odblokowania lub "ALL" (zajęte: ${keys.join(', ')}):`);
       if (!choice) return;
       if (choice.trim().toUpperCase() === 'ALL') {
+        const allKeys = Object.keys(taken);
+        allKeys.forEach(k => postToAppsScript({ action: 'unlockStation', station: Number(k), pin: ADMIN_PIN }));
+        REMOTE_TAKEN = {};
         localStorage.removeItem(LOCK_KEY);
       } else {
         const num = String(Number(choice.trim()));
+        postToAppsScript({ action: 'unlockStation', station: Number(num), pin: ADMIN_PIN });
         delete taken[num];
+        if (REMOTE_TAKEN) delete REMOTE_TAKEN[num];
         localStorage.setItem(LOCK_KEY, JSON.stringify(taken));
       }
       refreshStationOptions();
@@ -585,6 +627,13 @@
       STATE.station = chosenStation;
       saveTakenStation(chosenStation, name);
       STATE.fvNumber = buildFvNumber(STATE.station);
+      postToAppsScript({
+        action: 'lockStation',
+        station: STATE.station,
+        studentName: STATE.studentName,
+        studentEmail: STATE.studentEmail,
+        fvNumber: STATE.fvNumber
+      });
       document.getElementById('hudStation').textContent = `Stanowisko #${STATE.station} (${name})`;
       renderTables();
       document.getElementById('screen-0').classList.add('hidden');
@@ -602,7 +651,7 @@
         const badge = document.getElementById('hudTimer');
         badge.textContent = `⏱ ${m}:${s}`;
         if (STATE.secondsLeft <= 300) badge.classList.add('danger');
-        if (STATE.secondsLeft === 0) { clearInterval(STATE.timerId); showCertificate(); }
+        if (STATE.secondsLeft === 0) { clearInterval(STATE.timerId); showCertificate('KONIEC_CZASU'); }
       }, 1000);
     }
 
@@ -956,7 +1005,8 @@
       return rows;
     }
 
-    function showCertificate() {
+    function showCertificate(mode = 'ZATWIERDŹ') {
+      if (STATE.timerId) { clearInterval(STATE.timerId); STATE.timerId = null; }
       const { raw, pen, net: sum, anyHint } = getNetScore();
       const pct = Math.round((sum / 51) * 100);
       const grade = computeGrade(pct);
@@ -981,6 +1031,37 @@
         `<table><thead><tr><th>Etap</th><th>Pytanie / Zadanie</th><th>Odpowiedź ucznia</th><th>Punkty</th></tr></thead><tbody>` +
         rows.map(r => `<tr><td>${r.step}</td><td>${r.q}</td><td>${r.a}</td><td><strong>${r.pts}</strong></td></tr>`).join('') +
         `</tbody></table>`;
+
+      if (!STATE.reportSent) {
+        STATE.reportSent = true;
+        const payload = {
+          action: 'submitFinal',
+          uczen: STATE.studentName,
+          emailUcznia: STATE.studentEmail,
+          numerStanowiska: STATE.station,
+          numerFakturyFV: STATE.fvNumber,
+          punkty: STATE.scores,
+          sumaSurowa: raw,
+          karyZaPodpowiedzi: pen,
+          uzytePodpowiedzi: STATE.hintsUsed || {},
+          suma: sum,
+          nabywcaStaly: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301',
+          podpisDokumentow: STATE.docSignature || (document.getElementById('docSignature')?.value || ''),
+          procent: pct,
+          ocena: grade,
+          trybZakonczenia: mode,
+          wykazOdpowiedzi: rows
+        };
+        const statusEl = document.getElementById('reportSendStatus');
+        if (statusEl) statusEl.innerHTML = '⏳ Wysyłanie raportu do rejestru Google Sheets i na e-mail nauczyciela...';
+        postToAppsScript(payload).then(ok => {
+          if (statusEl) {
+            statusEl.innerHTML = ok
+              ? '✅ Raport wysłany automatycznie do Google Sheets oraz na e-mail nauczyciela (tryb: ' + mode + ').'
+              : '⚠️ Nie udało się wysłać automatycznie — użyj przycisku „Kopiuj JSON”.';
+          }
+        });
+      }
 
       goToStep(6);
     }
