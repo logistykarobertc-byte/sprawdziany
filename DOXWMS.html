@@ -278,13 +278,7 @@
         </div>
         <span class="tag tag-amber">6 pkt</span>
       </div>
-      <div class="data-panel" style="margin-bottom:14px; font-size:13px;">
-        <strong>Klucz punktacji cząstkowej (po 3 pkt na pytanie):</strong>
-        <ul style="margin:6px 0 0 18px; color:var(--text-secondary);">
-          <li><strong>Pyt. 4 (WZ dostawcy &gt; rozładunek):</strong> 1 pkt – przyjęcie ilości faktycznej / PZ na stan faktyczny; 1 pkt – zgłoszenie/powiadomienie przełożonego; 1 pkt – protokół niezgodności / uwaga / reklamacja.</li>
-          <li><strong>Pyt. 5 (WZ vs FV):</strong> 1 pkt – WZ to dokument magazynowy (wydanie / stan magazynowy); 1 pkt – FV to dokument księgowy/podatkowy (rozliczenie finansowe / VAT); 1 pkt – rozróżnienie własności/sprzedaży (brak przypisywania przeniesienia własności wyłącznie do WZ).</li>
-        </ul>
-      </div>
+
       <div class="quiz-q">
         <strong>4. Opisz postępowanie magazyniera, gdy ilość na WZ dostawcy jest większa niż rozładowana na rampie.</strong>
         <textarea id="open1" rows="4" placeholder="Wpisz odpowiedź (min. 25 znaków)..."></textarea>
@@ -694,7 +688,7 @@
       const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
       const exp = STATE.expectedParties || {};
       if (key === 's1') return 'Odpowiedzi ABC: 1 → B (WZ dostawcy po weryfikacji), 2 → B (RW wg BOM oraz PW wg raportu produkcji), 3 → C (faktura sprzedaży FS).';
-      if (key === 's2') return 'Pyt. 4: przyjęcie ilości faktycznej (PZ), zgłoszenie przełożonemu, protokół niezgodności/reklamacja. Pyt. 5: WZ = dokument magazynowy (stan), FV = księgowy/VAT; WZ nie przenosi własności.';
+      if (key === 's2') return 'Klucz (po 3 pkt): Pyt. 4 — 1 pkt: PZ na ilość faktyczną, 1 pkt: zgłoszenie przełożonemu, 1 pkt: protokół niezgodności/reklamacja. Pyt. 5 — 1 pkt: WZ = magazynowy, 1 pkt: FV = księgowy/VAT, 1 pkt: rozróżnienie własności (WZ nie przenosi własności).';
       if (key === 's3') return `PZ = WZ dostawcy (${st.surowce.map(p => p.nazwa + ': ' + p.pzIlosc).join(', ')}). RW = BOM (${st.surowce.map(p => p.nazwa + ': ' + p.rwIlosc).join(', ')}). Nabywca: ${exp.b || 'Owocowy Raj S.C.'}.`;
       if (key === 's4') return `PW = ${st.wyrob.pwIlosc}, MM = ${st.wyrob.mmIlosc}, WZ = ${st.wyrob.wzIlosc} (${st.wyrob.nazwa}).`;
       if (key === 's5') {
