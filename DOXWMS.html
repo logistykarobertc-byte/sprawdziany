@@ -829,8 +829,9 @@
       const wrongWzOwnership = /(wz.*przenos.*wlasn|wydanie wz przenos.*wlasn)/.test(t);
       if (wzOk) { pts += 1; hits.push('WZ = magazynowy'); }
       if (fvOk) { pts += 1; hits.push('FV = księgowy/rozliczenie'); }
-      if (!wrongWzOwnership && /(wlasn|sprzedaz|umow|rozrozn|nie przenos)/.test(t)) {
-        pts += 1; hits.push('poprawne rozróżnienie własności');
+      const diffOk = /(wlasn|sprzedaz|umow|rozrozn|nie przenos|podstaw.*rozliczen|rozliczen.*finansow|rozliczen.*podatkow|transakcj)/.test(t);
+      if (!wrongWzOwnership && diffOk) {
+        pts += 1; hits.push('poprawne rozróżnienie funkcji/własności');
       } else if (!wrongWzOwnership && wzOk && fvOk) {
         hits.push('brak błędu własności na WZ');
       }
