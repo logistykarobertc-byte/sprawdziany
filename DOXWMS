@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERP FFL — Sprawdzian Dokumentów (18 stanowisk)</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-card-elevated: #1e293b;
+      --bg-input: #0f172a;
+      --border-color: #334155;
+      --border-focus: #f59e0b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-red: #ef4444;
+      --accent-blue: #3b82f6;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(at 15% 15%, rgba(245, 158, 11, 0.08) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .wms-header {
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 12px 20px;
+    }
+    .wms-header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-amber), #ea580c);
+      color: #0b1120; font-weight: 800; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; }
+    .brand span { font-size: 12px; color: var(--text-secondary); display: block; }
+    .hud-stats { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .hud-badge {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    }
+    .hud-badge.amber { border-color: rgba(245, 158, 11, 0.45); color: var(--accent-amber); }
+    .hud-badge.emerald { border-color: rgba(16, 185, 129, 0.45); color: var(--accent-emerald); }
+    .hud-badge.danger { border-color: rgba(239, 68, 68, 0.7); color: #fca5a5; background: rgba(239, 68, 68, 0.16); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+    .stepper-wrapper {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 20px; box-shadow: var(--shadow-card);
+    }
+    .progress-track { width: 100%; height: 8px; background: var(--bg-input); border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-amber), var(--accent-emerald)); transition: width 0.3s ease; }
+    .stepper-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    @media (max-width: 820px) { .stepper-grid { grid-template-columns: repeat(3, 1fr); } }
+    .step-pill {
+      background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-md);
+      padding: 8px; text-align: center; font-size: 12px; color: var(--text-muted); cursor: pointer;
+    }
+    .step-pill.active { background: rgba(245,158,11,0.14); border-color: var(--accent-amber); color: var(--text-primary); font-weight: 700; }
+    .step-pill.completed { background: rgba(16,185,129,0.14); border-color: var(--accent-emerald); color: var(--accent-emerald); }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 24px; margin-bottom: 20px; box-shadow: var(--shadow-card);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-color); padding-bottom: 14px; margin-bottom: 18px;
+    }
+    .tag { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; display: inline-block; }
+    .tag-amber { background: rgba(245,158,11,0.14); color: var(--accent-amber); border: 1px solid rgba(245,158,11,0.35); }
+    .tag-emerald { background: rgba(16,185,129,0.14); color: var(--accent-emerald); border: 1px solid rgba(16,185,129,0.35); }
+    .tag-blue { background: rgba(59,130,246,0.14); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border-color);
+      color: var(--text-primary); padding: 10px 12px; border-radius: var(--radius-md); font-size: 14px; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--border-focus); }
+    .quiz-q { background: var(--bg-card-elevated); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 14px; }
+    .opt-lbl {
+      display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-top: 8px;
+      background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; font-size: 14px;
+    }
+    .opt-lbl input { width: auto; margin-top: 3px; accent-color: var(--accent-amber); }
+    .data-panel {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px;
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); margin: 10px 0 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); text-align: left; }
+    th { background: var(--bg-card-elevated); color: var(--accent-amber); font-size: 12px; text-transform: uppercase; }
+    td input { padding: 7px 9px; font-size: 13px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px; border-radius: var(--radius-md); font-size: 14px; font-weight: 700; border: none; cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-amber), #ea580c); color: #0b1120; }
+    .btn-success { background: linear-gradient(135deg, var(--accent-emerald), #059669); color: #0b1120; }
+    .btn-secondary { background: var(--bg-card-elevated); color: var(--text-primary); border: 1px solid var(--border-color); }
+    .step-footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-color);
+    }
+    .feedback { display: none; padding: 14px 16px; border-radius: var(--radius-md); margin-top: 14px; font-size: 14px; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: rgba(16,185,129,0.14); border: 1px solid var(--accent-emerald); color: #a7f3d0; }
+    .feedback.err { background: rgba(239,68,68,0.14); border: 1px solid var(--accent-red); color: #fecaca; }
+    .cert-box {
+      background: linear-gradient(135deg, #111827, #1e293b); border: 2px solid var(--accent-amber);
+      border-radius: var(--radius-lg); padding: 28px; text-align: center;
+    }
+    .hidden { display: none !important; }
+    @media print { .wms-header, .stepper-wrapper, .no-print { display: none !important; } body { background: #fff; color: #000; } .card, .cert-box { background: #fff; color: #000; border-color: #000; } }
+  </style>
+</head>
+<body>
+  <header class="wms-header">
+    <div class="wms-header-inner">
+      <div class="brand">
+        <div class="brand-icon">ERP</div>
+        <div>
+          <h1>Sprawdzian ERP FFL — Dokumenty Magazynowe i FV</h1>
+          <span>18 stanowisk • max 3 pozycje • VAT 5% / 8% / 23% • Limit: 45 min</span>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <div class="hud-badge amber" id="hudStation">Stanowisko: —</div>
+        <div class="hud-badge emerald" id="hudScore">Punkty: 0 / 51</div>
+        <div class="hud-badge" id="hudTimer">⏱ 45:00</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="stepper-wrapper hidden" id="stepperWrapper">
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-secondary); font-weight:600;">
+        <span id="progressLabel">Etap 1 z 5</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="stepper-grid">
+        <div class="step-pill active" data-step="1" onclick="goToStep(1)"><strong>Krok 1</strong><br/>ABC (3 pyt.)</div>
+        <div class="step-pill" data-step="2" onclick="goToStep(2)"><strong>Krok 2</strong><br/>Otwarte (2 pyt.)</div>
+        <div class="step-pill" data-step="3" onclick="goToStep(3)"><strong>Krok 3</strong><br/>PZ + RW</div>
+        <div class="step-pill" data-step="4" onclick="goToStep(4)"><strong>Krok 4</strong><br/>PW + MM + WZ</div>
+        <div class="step-pill" data-step="5" onclick="goToStep(5)"><strong>Krok 5</strong><br/>Faktura FV</div>
+        <div class="step-pill" data-step="6" onclick="goToStep(6)"><strong>Finał</strong><br/>Certyfikat</div>
+      </div>
+    </div>
+
+    <section id="screen-0" class="card">
+      <div class="card-header">
+        <div>
+          <span class="tag tag-amber">Styl WMS / ERP FFL • 18 Stanowisk</span>
+          <h2 style="font-size:22px; margin-top:8px;">Sprawdzian: Obieg dokumentów magazynowych i Faktura Sprzedaży FV</h2>
+        </div>
+      </div>
+      <p style="color:var(--text-secondary); margin-bottom:18px;">
+        Wybierz stanowisko (1–18) lub wylosuj numer. Każde stanowisko posiada inny asortyment (maks. 3 pozycje), ceny netto oraz stawki VAT (5%, 8%, 23%).
+        W finale wygenerujesz numer faktury w formacie <strong>FV &lt;wylosowane stanowisko&gt;/DD/MM/RRRR</strong>.
+      </p>
+      <div class="form-grid" style="max-width:760px;">
+        <div>
+          <label for="studentName">Imię i nazwisko ucznia *</label>
+          <input id="studentName" type="text" placeholder="np. Jan Kowalski" />
+        </div>
+        <div>
+          <label for="studentEmail">E-mail ucznia (opcjonalnie)</label>
+          <input id="studentEmail" type="email" placeholder="uczen@szkola.pl" />
+        </div>
+        <div>
+          <label for="stationSelect">Stanowisko (1–18) *</label>
+          <div style="display:flex; gap:8px;">
+            <select id="stationSelect"></select>
+            <button type="button" class="btn btn-secondary" onclick="randomStation()">🎲</button>
+          </div>
+        </div>
+        <div>
+          <label for="examDate">Data dokumentów (DD/MM/RRRR)</label>
+          <input id="examDate" type="text" />
+        </div>
+      </div>
+      <div id="takenStationsBar" style="margin-top:12px; font-size:12.5px; color:var(--text-secondary);"></div>
+      <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:12.5px;" onclick="unlockStationAdmin()">🔓 Odblokuj stanowisko (hasło nauczyciela)</button>
+      </div>
+      <div id="startErr" class="feedback err"></div>
+      <div style="margin-top:18px;">
+        <button type="button" class="btn btn-primary" onclick="startExam()">Rozpocznij sprawdzian →</button>
+      </div>
+    </section>
+
+    <section id="screen-1" class="card hidden">
+      <div class="card-header">
+        <div>
+          <span class="tag tag-blue">Krok 1 z 5 • Pytania zamknięte ABC</span>
+          <h2 style="font-size:20px; margin-top:6px;">Test jednokrotnego wyboru (3 pytania)</h2>
+        </div>
+        <span class="tag tag-amber">6 pkt</span>
+      </div>
+      <div class="quiz-q">
+        <strong>1. Na jakiej podstawie wystawiany jest dokument PZ w systemie ERP?</strong>
+        <label class="opt-lbl"><input type="radio" name="abc1" value="0" /> A. Wyłącznie na podstawie zamówienia klienta (ZK)</label>
+        <label class="opt-lbl"><input type="radio" name="abc1" value="2" /> B. Na podstawie zewnętrznej dostawy / WZ dostawcy po weryfikacji ilościowo-jakościowej</label>
+        <label class="opt-lbl"><input type="radio" name="abc1" value="0" /> C. Na podstawie raportu produkcji (PW)</label>
+      </div>
+      <div class="quiz-q">
+        <strong>2. Która para dokumentów prawidłowo odwzorowuje zużycie surowców i przyjęcie wyrobu gotowego?</strong>
+        <label class="opt-lbl"><input type="radio" name="abc2" value="0" /> A. PZ oraz WZ</label>
+        <label class="opt-lbl"><input type="radio" name="abc2" value="2" /> B. RW (na podstawie BOM) oraz PW (na podstawie raportu produkcji)</label>
+        <label class="opt-lbl"><input type="radio" name="abc2" value="0" /> C. Wyłącznie faktura sprzedaży FV</label>
+      </div>
+      <div class="quiz-q">
+        <strong>3. Która faktura powoduje zbycie towaru i przeniesienie własności na klienta?</strong>
+        <label class="opt-lbl"><input type="radio" name="abc3" value="0" /> A. Zakupu FZ</label>
+        <label class="opt-lbl"><input type="radio" name="abc3" value="0" /> B. Faktura Proforma ZK</label>
+        <label class="opt-lbl"><input type="radio" name="abc3" value="2" /> C. Faktura sprzedaży FS</label>
+      </div>
+      <div id="fb-1" class="feedback"></div>
+      <div class="step-footer">
+        <button type="button" class="btn btn-primary" onclick="checkStep1()">✔ Sprawdź Krok 1</button>
+        <button type="button" class="btn btn-success" id="next-1" disabled onclick="goToStep(2)">Dalej: Pytania otwarte →</button>
+      </div>
+    </section>
+
+    <section id="screen-2" class="card hidden">
+      <div class="card-header">
+        <div>
+          <span class="tag tag-blue">Krok 2 z 5 • Pytania otwarte</span>
+          <h2 style="font-size:20px; margin-top:6px;">Odpowiedzi opisowe (2 pytania • punktacja cząstkowa)</h2>
+        </div>
+        <span class="tag tag-amber">6 pkt</span>
+      </div>
+      <div class="data-panel" style="margin-bottom:14px; font-size:13px;">
+        <strong>Klucz punktacji cząstkowej (po 3 pkt na pytanie):</strong>
+        <ul style="margin:6px 0 0 18px; color:var(--text-secondary);">
+          <li><strong>Pyt. 4 (WZ dostawcy &gt; rozładunek):</strong> 1 pkt – przyjęcie ilości faktycznej / PZ na stan faktyczny; 1 pkt – zgłoszenie/powiadomienie przełożonego; 1 pkt – protokół niezgodności / uwaga / reklamacja.</li>
+          <li><strong>Pyt. 5 (WZ vs FV):</strong> 1 pkt – WZ to dokument magazynowy (wydanie / stan magazynowy); 1 pkt – FV to dokument księgowy/podatkowy (rozliczenie finansowe / VAT); 1 pkt – rozróżnienie własności/sprzedaży (brak przypisywania przeniesienia własności wyłącznie do WZ).</li>
+        </ul>
+      </div>
+      <div class="quiz-q">
+        <strong>4. Opisz postępowanie magazyniera, gdy ilość na WZ dostawcy jest większa niż rozładowana na rampie.</strong>
+        <textarea id="open1" rows="4" placeholder="Wpisz odpowiedź (min. 25 znaków)..."></textarea>
+      </div>
+      <div class="quiz-q">
+        <strong>5. Wyjaśnij różnicę między wydaniem magazynowym WZ a fakturą sprzedaży FV.</strong>
+        <textarea id="open2" rows="4" placeholder="Wpisz odpowiedź (min. 25 znaków)..."></textarea>
+      </div>
+      <div id="fb-2" class="feedback"></div>
+      <div class="step-footer">
+        <button type="button" class="btn btn-secondary" onclick="goToStep(1)">← Wstecz</button>
+        <button type="button" class="btn btn-primary" onclick="checkStep2()">✔ Sprawdź Krok 2</button>
+        <button type="button" class="btn btn-success" id="next-2" disabled onclick="goToStep(3)">Dalej: PZ i RW →</button>
+      </div>
+    </section>
+
+    <section id="screen-3" class="card hidden">
+      <div class="card-header">
+        <div>
+          <span class="tag tag-blue">Krok 3 z 5 • Dokumenty przyjęcia i wydania wewnętrznego</span>
+          <h2 style="font-size:20px; margin-top:6px;">Wypełnij PZ (wg WZ dostawcy) oraz RW (wg BOM)</h2>
+        </div>
+        <span class="tag tag-amber">6 pkt</span>
+      </div>
+      <div id="sourcePanel3" class="data-panel"></div>
+      <div class="data-panel" id="partySelectPanel3" style="border-color: rgba(59,130,246,0.45);">
+        <h3 style="color:#60a5fa; margin-bottom:8px;">Weryfikacja kontrahentów i transportu (lista pomieszana między stanowiskami)</h3>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+          Wybierz z rozwijanych list dane przypisane dokładnie do <strong>wylosowanego/wybranego stanowiska</strong> na podstawie treści dokumentów źródłowych (poza tabelą).
+        </p>
+        <div class="form-grid">
+          <div>
+            <label for="selSupplier">Dostawca (wg WZ dostawcy)</label>
+            <select id="selSupplier"></select>
+          </div>
+          <div>
+            <label for="selRecipient">Odbiorca (wydanie / magazyn)</label>
+            <select id="selRecipient"></select>
+          </div>
+          <div>
+            <label for="selBuyer">Nabywca (rozliczenie / FV)</label>
+            <select id="selBuyer"></select>
+          </div>
+          <div>
+            <label for="selDriver">Kierowca / transport</label>
+            <select id="selDriver"></select>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:12px;">
+          <div>
+            <label for="buyerEntityReadonly">Nabywca (stały dla wszystkich stanowisk)</label>
+            <input id="buyerEntityReadonly" type="text" readonly value='Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301' />
+          </div>
+          <div>
+            <label for="docSignature">Podpis osoby przyjmującej / wystawiającej (w imieniu „Owocowy Raj” S.C.) *</label>
+            <input id="docSignature" type="text" placeholder="np. Jan Kowalski — Magazynier" />
+          </div>
+        </div>
+      </div>
+      <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 6. Dokument PZ (na podstawie WZ dostawcy)</h3>
+      <div id="tblPZ" class="table-wrap"></div>
+      <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 7. Dokument RW (na podstawie BOM)</h3>
+      <div id="tblRW" class="table-wrap"></div>
+      <div id="fb-3" class="feedback"></div>
+      <div class="step-footer">
+        <button type="button" class="btn btn-secondary" onclick="goToStep(2)">← Wstecz</button>
+        <button type="button" class="btn btn-primary" onclick="checkStep3()">✔ Sprawdź PZ i RW</button>
+        <button type="button" class="btn btn-success" id="next-3" disabled onclick="goToStep(4)">Dalej: PW i WZ →</button>
+      </div>
+    </section>
+
+    <section id="screen-4" class="card hidden">
+      <div class="card-header">
+        <div>
+          <span class="tag tag-blue">Krok 4 z 5 • Produkcja, MM i wydanie zewnętrzne</span>
+          <h2 style="font-size:20px; margin-top:6px;">Wypełnij PW (wg raportu produkcji), MM (przesunięcie) oraz WZ (wg zamówienia klienta)</h2>
+        </div>
+        <span class="tag tag-amber">9 pkt</span>
+      </div>
+      <div id="sourcePanel4" class="data-panel"></div>
+      <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 8a. Dokument PW — przyjęcie wyrobu gotowego (sok 1L / 1,5L lub mus 100/150/200ml)</h3>
+      <div id="tblPW" class="table-wrap"></div>
+      <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 8b. Dokument MM — przesunięcie międzymagazynowe (produkcja → magazyn wysyłkowy)</h3>
+      <div id="tblMM" class="table-wrap"></div>
+      <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 9. Dokument WZ — wydanie zewnętrzne dla klienta</h3>
+      <div id="tblWZ" class="table-wrap"></div>
+      <div id="fb-4" class="feedback"></div>
+      <div class="step-footer">
+        <button type="button" class="btn btn-secondary" onclick="goToStep(3)">← Wstecz</button>
+        <button type="button" class="btn btn-primary" onclick="checkStep4()">✔ Sprawdź PW i WZ</button>
+        <button type="button" class="btn btn-success" id="next-4" disabled onclick="goToStep(5)">Dalej: Faktura FV →</button>
+      </div>
+    </section>
+
+    <section id="screen-5" class="card hidden">
+      <div class="card-header">
+        <div>
+          <span class="tag tag-blue">Krok 5 z 5 • Dokument księgowy</span>
+          <h2 style="font-size:20px; margin-top:6px;">Wypełnij Fakturę Sprzedaży — <span id="fvHeadingBadge" class="tag tag-emerald">FV —</span></h2>
+        </div>
+        <span class="tag tag-amber">24 pkt</span>
+      </div>
+      <div id="tblFV" class="table-wrap"></div>
+      <div id="fb-5" class="feedback"></div>
+      <div class="step-footer">
+        <button type="button" class="btn btn-secondary" onclick="goToStep(4)">← Wstecz</button>
+        <button type="button" class="btn btn-primary" onclick="checkStep5()">✔ Sprawdź Fakturę FV</button>
+        <button type="button" class="btn btn-success" id="next-5" disabled onclick="showCertificate()">🏆 Zakończ i odbierz certyfikat →</button>
+      </div>
+    </section>
+
+    <section id="screen-6" class="card hidden">
+      <div class="cert-box">
+        <span class="tag tag-emerald">Sprawdzian Ukończony</span>
+        <h2 style="font-size:24px; margin-top:10px;">Certyfikat ERP FFL — Dokumenty i FV</h2>
+        <p style="color:var(--text-secondary); margin-top:6px;" id="certMeta"></p>
+        <div style="font-size:34px; font-weight:800; color:var(--accent-emerald); margin:16px 0;" id="certScore">0 / 51 pkt</div>
+        <div style="background:var(--bg-input); border:1px dashed var(--border-color); padding:10px; border-radius:8px; font-family:monospace; font-size:12px; color:var(--accent-emerald); max-width:640px; margin:0 auto 16px;" id="certCode"></div>
+        <div class="no-print" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="copyJson()">📋 Kopiuj JSON</button>
+          <button type="button" class="btn btn-secondary" onclick="window.print()">🖨 Drukuj / PDF</button>
+        </div>
+      </div>
+      <div class="data-panel" id="summaryPanel" style="margin-top:20px;">
+        <h3 style="color:var(--accent-amber); margin-bottom:10px;">Podsumowanie sprawdzianu — dane ucznia, ocena oraz wykaz pytań i odpowiedzi</h3>
+        <div id="summaryMeta" style="font-size:13.5px; color:var(--text-secondary); margin-bottom:12px;"></div>
+        <div id="summaryQaList" class="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STATIONS = [{"stanowisko": 1, "typ": "sok", "nazwaLinii": "Sok jabłkowy 100% (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/01/2026", "numerBom": "BOM-OW/01/2026", "numerRaportuProd": "RP-OW/01/2026", "numerMm": "MM-OW/01/2026", "numerZamowienia": "ZK-OW/01/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 1000, "pzIlosc": 1000, "bomIlosc": 1000, "rwIlosc": 1000, "udzialPct": 100.0}], "wyrob": {"nazwa": "Sok jabłkowy 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 540, "wzIlosc": 480, "cenaNetto": 5.2, "vat": 5}}, {"stanowisko": 2, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–gruszka (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/02/2026", "numerBom": "BOM-OW/02/2026", "numerRaportuProd": "RP-OW/02/2026", "numerMm": "MM-OW/02/2026", "numerZamowienia": "ZK-OW/02/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka przemysłowe", "jm": "kg", "cenaNetto": 2.2, "vat": 5, "wzDostawcyIlosc": 700, "pzIlosc": 700, "bomIlosc": 700, "rwIlosc": 700, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Gruszki konferencja", "jm": "kg", "cenaNetto": 3.6, "vat": 5, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 30.0}], "wyrob": {"nazwa": "Sok jabłko–gruszka 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 400, "mmIlosc": 360, "wzIlosc": 320, "cenaNetto": 7.8, "vat": 5}}, {"stanowisko": 3, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–marchew (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/03/2026", "numerBom": "BOM-OW/03/2026", "numerRaportuProd": "RP-OW/03/2026", "numerMm": "MM-OW/03/2026", "numerZamowienia": "ZK-OW/03/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 600, "pzIlosc": 600, "bomIlosc": 600, "rwIlosc": 600, "udzialPct": 60.0}, {"lp": 2, "nazwa": "Marchew świeża", "jm": "kg", "cenaNetto": 1.9, "vat": 5, "wzDostawcyIlosc": 400, "pzIlosc": 400, "bomIlosc": 400, "rwIlosc": 400, "udzialPct": 40.0}], "wyrob": {"nazwa": "Sok jabłko–marchew 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 550, "wzIlosc": 500, "cenaNetto": 4.9, "vat": 5}}, {"stanowisko": 4, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–brzoskwinia (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/04/2026", "numerBom": "BOM-OW/04/2026", "numerRaportuProd": "RP-OW/04/2026", "numerMm": "MM-OW/04/2026", "numerZamowienia": "ZK-OW/04/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 650, "pzIlosc": 650, "bomIlosc": 650, "rwIlosc": 650, "udzialPct": 65.0}, {"lp": 2, "nazwa": "Brzoskwinie", "jm": "kg", "cenaNetto": 5.4, "vat": 8, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 35.0}], "wyrob": {"nazwa": "Sok jabłko–brzoskwinia 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 400, "mmIlosc": 380, "wzIlosc": 340, "cenaNetto": 8.9, "vat": 8}}, {"stanowisko": 5, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–pomarańcza (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/05/2026", "numerBom": "BOM-OW/05/2026", "numerRaportuProd": "RP-OW/05/2026", "numerMm": "MM-OW/05/2026", "numerZamowienia": "ZK-OW/05/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 500, "pzIlosc": 500, "bomIlosc": 500, "rwIlosc": 500, "udzialPct": 50.0}, {"lp": 2, "nazwa": "Pomarańcze", "jm": "kg", "cenaNetto": 4.2, "vat": 8, "wzDostawcyIlosc": 500, "pzIlosc": 500, "bomIlosc": 500, "rwIlosc": 500, "udzialPct": 50.0}], "wyrob": {"nazwa": "Sok jabłko–pomarańcza 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 560, "wzIlosc": 520, "cenaNetto": 6.4, "vat": 8}}, {"stanowisko": 6, "typ": "mus", "nazwaLinii": "Mus jabłkowy klasyczny (100 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/06/2026", "numerBom": "BOM-OW/06/2026", "numerRaportuProd": "RP-OW/06/2026", "numerMm": "MM-OW/06/2026", "numerZamowienia": "ZK-OW/06/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 500, "pzIlosc": 500, "bomIlosc": 500, "rwIlosc": 500, "udzialPct": 100.0}], "wyrob": {"nazwa": "Mus jabłkowy 100ml", "jm": "szt. 100ml", "pojemnoscL": 0.1, "pwIlosc": 2000, "mmIlosc": 1800, "wzIlosc": 1600, "cenaNetto": 2.1, "vat": 5}}, {"stanowisko": 7, "typ": "mus", "nazwaLinii": "Mus jabłko–gruszka (150 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/07/2026", "numerBom": "BOM-OW/07/2026", "numerRaportuProd": "RP-OW/07/2026", "numerMm": "MM-OW/07/2026", "numerZamowienia": "ZK-OW/07/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Gruszki konferencja", "jm": "kg", "cenaNetto": 3.6, "vat": 5, "wzDostawcyIlosc": 150, "pzIlosc": 150, "bomIlosc": 150, "rwIlosc": 150, "udzialPct": 30.0}], "wyrob": {"nazwa": "Mus jabłko–gruszka 150ml", "jm": "szt. 150ml", "pojemnoscL": 0.15, "pwIlosc": 1333, "mmIlosc": 1200, "wzIlosc": 1100, "cenaNetto": 3.1, "vat": 5}}, {"stanowisko": 8, "typ": "mus", "nazwaLinii": "Mus jabłko–marakuja (200 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/08/2026", "numerBom": "BOM-OW/08/2026", "numerRaportuProd": "RP-OW/08/2026", "numerMm": "MM-OW/08/2026", "numerZamowienia": "ZK-OW/08/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 400, "pzIlosc": 400, "bomIlosc": 400, "rwIlosc": 400, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Marakuja", "jm": "kg", "cenaNetto": 14.0, "vat": 8, "wzDostawcyIlosc": 100, "pzIlosc": 100, "bomIlosc": 100, "rwIlosc": 100, "udzialPct": 20.0}], "wyrob": {"nazwa": "Mus jabłko–marakuja 200ml", "jm": "szt. 200ml", "pojemnoscL": 0.2, "pwIlosc": 1000, "mmIlosc": 920, "wzIlosc": 850, "cenaNetto": 4.4, "vat": 8}}, {"stanowisko": 9, "typ": "mus", "nazwaLinii": "Mus jabłko–mango (150 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/09/2026", "numerBom": "BOM-OW/09/2026", "numerRaportuProd": "RP-OW/09/2026", "numerMm": "MM-OW/09/2026", "numerZamowienia": "ZK-OW/09/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 60.0}, {"lp": 2, "nazwa": "Mango", "jm": "kg", "cenaNetto": 9.5, "vat": 8, "wzDostawcyIlosc": 200, "pzIlosc": 200, "bomIlosc": 200, "rwIlosc": 200, "udzialPct": 40.0}], "wyrob": {"nazwa": "Mus jabłko–mango 150ml", "jm": "szt. 150ml", "pojemnoscL": 0.15, "pwIlosc": 1333, "mmIlosc": 1250, "wzIlosc": 1150, "cenaNetto": 3.9, "vat": 8}}, {"stanowisko": 10, "typ": "sok", "nazwaLinii": "Sok jabłkowy tłoczony (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/10/2026", "numerBom": "BOM-OW/10/2026", "numerRaportuProd": "RP-OW/10/2026", "numerMm": "MM-OW/10/2026", "numerZamowienia": "ZK-OW/10/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka szara reneta", "jm": "kg", "cenaNetto": 2.6, "vat": 5, "wzDostawcyIlosc": 1500, "pzIlosc": 1500, "bomIlosc": 1500, "rwIlosc": 1500, "udzialPct": 100.0}], "wyrob": {"nazwa": "Sok jabłkowy 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 600, "mmIlosc": 540, "wzIlosc": 500, "cenaNetto": 7.2, "vat": 5}}, {"stanowisko": 11, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–wiśnia (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/11/2026", "numerBom": "BOM-OW/11/2026", "numerRaportuProd": "RP-OW/11/2026", "numerMm": "MM-OW/11/2026", "numerZamowienia": "ZK-OW/11/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 700, "pzIlosc": 700, "bomIlosc": 700, "rwIlosc": 700, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Wiśnie", "jm": "kg", "cenaNetto": 6.2, "vat": 8, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 30.0}], "wyrob": {"nazwa": "Sok jabłko–wiśnia 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 570, "wzIlosc": 520, "cenaNetto": 6.3, "vat": 8}}, {"stanowisko": 12, "typ": "mus", "nazwaLinii": "Mus jabłko–malina (100 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/12/2026", "numerBom": "BOM-OW/12/2026", "numerRaportuProd": "RP-OW/12/2026", "numerMm": "MM-OW/12/2026", "numerZamowienia": "ZK-OW/12/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 400, "pzIlosc": 400, "bomIlosc": 400, "rwIlosc": 400, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Maliny", "jm": "kg", "cenaNetto": 12.5, "vat": 8, "wzDostawcyIlosc": 100, "pzIlosc": 100, "bomIlosc": 100, "rwIlosc": 100, "udzialPct": 20.0}], "wyrob": {"nazwa": "Mus jabłko–malina 100ml", "jm": "szt. 100ml", "pojemnoscL": 0.1, "pwIlosc": 2000, "mmIlosc": 1850, "wzIlosc": 1700, "cenaNetto": 2.75, "vat": 8}}, {"stanowisko": 13, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–seler naciowy (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/13/2026", "numerBom": "BOM-OW/13/2026", "numerRaportuProd": "RP-OW/13/2026", "numerMm": "MM-OW/13/2026", "numerZamowienia": "ZK-OW/13/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 650, "pzIlosc": 650, "bomIlosc": 650, "rwIlosc": 650, "udzialPct": 65.0}, {"lp": 2, "nazwa": "Seler naciowy", "jm": "kg", "cenaNetto": 3.8, "vat": 8, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 35.0}], "wyrob": {"nazwa": "Sok jabłko–seler 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 520, "wzIlosc": 480, "cenaNetto": 5.7, "vat": 8}}, {"stanowisko": 14, "typ": "mus", "nazwaLinii": "Mus jabłko–banan (200 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/14/2026", "numerBom": "BOM-OW/14/2026", "numerRaportuProd": "RP-OW/14/2026", "numerMm": "MM-OW/14/2026", "numerZamowienia": "ZK-OW/14/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Banany", "jm": "kg", "cenaNetto": 4.1, "vat": 5, "wzDostawcyIlosc": 150, "pzIlosc": 150, "bomIlosc": 150, "rwIlosc": 150, "udzialPct": 30.0}], "wyrob": {"nazwa": "Mus jabłko–banan 200ml", "jm": "szt. 200ml", "pojemnoscL": 0.2, "pwIlosc": 1000, "mmIlosc": 950, "wzIlosc": 900, "cenaNetto": 3.6, "vat": 5}}, {"stanowisko": 15, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–aronia (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/15/2026", "numerBom": "BOM-OW/15/2026", "numerRaportuProd": "RP-OW/15/2026", "numerMm": "MM-OW/15/2026", "numerZamowienia": "ZK-OW/15/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 800, "pzIlosc": 800, "bomIlosc": 800, "rwIlosc": 800, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Aronia", "jm": "kg", "cenaNetto": 4.8, "vat": 5, "wzDostawcyIlosc": 200, "pzIlosc": 200, "bomIlosc": 200, "rwIlosc": 200, "udzialPct": 20.0}], "wyrob": {"nazwa": "Sok jabłko–aronia 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 400, "mmIlosc": 370, "wzIlosc": 330, "cenaNetto": 7.9, "vat": 5}}, {"stanowisko": 16, "typ": "mus", "nazwaLinii": "Mus jabłko–truskawka (150 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/16/2026", "numerBom": "BOM-OW/16/2026", "numerRaportuProd": "RP-OW/16/2026", "numerMm": "MM-OW/16/2026", "numerZamowienia": "ZK-OW/16/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 320, "pzIlosc": 320, "bomIlosc": 320, "rwIlosc": 320, "udzialPct": 64.0}, {"lp": 2, "nazwa": "Truskawki", "jm": "kg", "cenaNetto": 8.2, "vat": 8, "wzDostawcyIlosc": 180, "pzIlosc": 180, "bomIlosc": 180, "rwIlosc": 180, "udzialPct": 36.0}], "wyrob": {"nazwa": "Mus jabłko–truskawka 150ml", "jm": "szt. 150ml", "pojemnoscL": 0.15, "pwIlosc": 1333, "mmIlosc": 1200, "wzIlosc": 1120, "cenaNetto": 3.5, "vat": 8}}, {"stanowisko": 17, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–cytryna–imbir (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/17/2026", "numerBom": "BOM-OW/17/2026", "numerRaportuProd": "RP-OW/17/2026", "numerMm": "MM-OW/17/2026", "numerZamowienia": "ZK-OW/17/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 800, "pzIlosc": 800, "bomIlosc": 800, "rwIlosc": 800, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Cytryny", "jm": "kg", "cenaNetto": 4.9, "vat": 8, "wzDostawcyIlosc": 150, "pzIlosc": 150, "bomIlosc": 150, "rwIlosc": 150, "udzialPct": 15.0}, {"lp": 3, "nazwa": "Imbir świeży", "jm": "kg", "cenaNetto": 15.0, "vat": 8, "wzDostawcyIlosc": 50, "pzIlosc": 50, "bomIlosc": 50, "rwIlosc": 50, "udzialPct": 5.0}], "wyrob": {"nazwa": "Sok jabłko–cytryna–imbir 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 540, "wzIlosc": 500, "cenaNetto": 6.1, "vat": 8}}, {"stanowisko": 18, "typ": "mus", "nazwaLinii": "Mus jabłko–brzoskwinia (200 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/18/2026", "numerBom": "BOM-OW/18/2026", "numerRaportuProd": "RP-OW/18/2026", "numerMm": "MM-OW/18/2026", "numerZamowienia": "ZK-OW/18/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 60.0}, {"lp": 2, "nazwa": "Brzoskwinie", "jm": "kg", "cenaNetto": 5.4, "vat": 8, "wzDostawcyIlosc": 200, "pzIlosc": 200, "bomIlosc": 200, "rwIlosc": 200, "udzialPct": 40.0}], "wyrob": {"nazwa": "Mus jabłko–brzoskwinia 200ml", "jm": "szt. 200ml", "pojemnoscL": 0.2, "pwIlosc": 1000, "mmIlosc": 900, "wzIlosc": 840, "cenaNetto": 3.85, "vat": 8}}];
+    const STATE = {
+      station: 1,
+      fvNumber: '',
+      studentName: '',
+      studentEmail: '',
+      scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      maxScores: { 1: 6, 2: 6, 3: 6, 4: 9, 5: 24 },
+      completed: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      secondsLeft: 45 * 60,
+      timerId: null
+    };
+
+    const sel = document.getElementById('stationSelect');
+    for (let i = 1; i <= 18; i++) {
+      const o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = `Stanowisko #${i}`;
+      sel.appendChild(o);
+    }
+
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const yyyy = now.getFullYear();
+    document.getElementById('examDate').value = `${dd}/${mm}/${yyyy}`;
+
+    const LOCK_KEY = 'erp_ffl_taken_stations_v1';
+    const ADMIN_PIN = '1818';
+
+    function getTakenStations() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOCK_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveTakenStation(stNum, studentName) {
+      const taken = getTakenStations();
+      taken[String(stNum)] = {
+        studentName: studentName,
+        timestamp: new Date().toISOString()
+      };
+      localStorage.setItem(LOCK_KEY, JSON.stringify(taken));
+      refreshStationOptions();
+    }
+
+    function refreshStationOptions() {
+      const taken = getTakenStations();
+      const prev = sel.value;
+      sel.innerHTML = '';
+      let firstFree = null;
+      for (let i = 1; i <= 18; i++) {
+        const info = taken[String(i)];
+        const o = document.createElement('option');
+        o.value = String(i);
+        if (info) {
+          o.textContent = `Stanowisko #${i} — ZAJĘTE (${info.studentName})`;
+          o.disabled = true;
+        } else {
+          o.textContent = `Stanowisko #${i}`;
+          if (firstFree === null) firstFree = String(i);
+        }
+        sel.appendChild(o);
+      }
+      if (prev && !taken[prev]) {
+        sel.value = prev;
+      } else if (firstFree) {
+        sel.value = firstFree;
+      }
+      const bar = document.getElementById('takenStationsBar');
+      if (bar) {
+        const keys = Object.keys(taken).sort((a, b) => Number(a) - Number(b));
+        bar.innerHTML = keys.length
+          ? 'Zajęte stanowiska (blokada dublowania): ' + keys.map(k => `<strong>#${k}</strong> (${taken[k].studentName})`).join(', ')
+          : 'Wszystkie stanowiska (#1–#18) są wolne.';
+      }
+    }
+
+    function unlockStationAdmin() {
+      const pin = prompt('Podaj PIN nauczyciela, aby odblokować stanowiska:');
+      if (pin !== ADMIN_PIN) {
+        if (pin !== null) alert('Nieprawidłowy PIN.');
+        return;
+      }
+      const taken = getTakenStations();
+      const keys = Object.keys(taken);
+      if (!keys.length) {
+        alert('Brak zablokowanych stanowisk.');
+        return;
+      }
+      const choice = prompt(`Wpisz numer stanowiska (1-18) do odblokowania lub "ALL" (zajęte: ${keys.join(', ')}):`);
+      if (!choice) return;
+      if (choice.trim().toUpperCase() === 'ALL') {
+        localStorage.removeItem(LOCK_KEY);
+      } else {
+        const num = String(Number(choice.trim()));
+        delete taken[num];
+        localStorage.setItem(LOCK_KEY, JSON.stringify(taken));
+      }
+      refreshStationOptions();
+    }
+
+    refreshStationOptions();
+
+    function randomStation() {
+      const taken = getTakenStations();
+      const free = [];
+      for (let i = 1; i <= 18; i++) {
+        if (!taken[String(i)]) free.push(i);
+      }
+      if (!free.length) {
+        alert('Wszystkie 18 stanowisk są już zajęte! Nauczyciel może odblokować stanowisko PIN-em.');
+        return;
+      }
+      const r = free[Math.floor(Math.random() * free.length)];
+      sel.value = String(r);
+    }
+
+    function buildFvNumber(st) {
+      const parts = (document.getElementById('examDate').value || `${dd}/${mm}/${yyyy}`).replaceAll('.', '/').replaceAll('-', '/').split('/');
+      const randSt = Math.floor(Math.random() * 18) + 1;
+      return `FV ${randSt}/${(parts[0]||dd).padStart(2,'0')}/${(parts[1]||mm).padStart(2,'0')}/${parts[2]||yyyy} (st. ${st})`;
+    }
+
+    function startExam() {
+      const name = document.getElementById('studentName').value.trim();
+      const err = document.getElementById('startErr');
+      if (name.length < 3) {
+        err.textContent = 'Podaj imię i nazwisko (min. 3 znaki).';
+        err.classList.add('show');
+        return;
+      }
+      err.classList.remove('show');
+      const chosenStation = Number(sel.value) || 0;
+      const taken = getTakenStations();
+      if (!chosenStation || taken[String(chosenStation)]) {
+        err.textContent = `Stanowisko #${chosenStation || ''} jest już zajęte. Wybierz wolne stanowisko lub wylosuj inne.`;
+        err.classList.add('show');
+        refreshStationOptions();
+        return;
+      }
+      STATE.studentName = name;
+      STATE.studentEmail = document.getElementById('studentEmail').value.trim();
+      STATE.station = chosenStation;
+      saveTakenStation(chosenStation, name);
+      STATE.fvNumber = buildFvNumber(STATE.station);
+      document.getElementById('hudStation').textContent = `Stanowisko #${STATE.station} (${name})`;
+      renderTables();
+      document.getElementById('screen-0').classList.add('hidden');
+      document.getElementById('stepperWrapper').classList.remove('hidden');
+      startTimer();
+      goToStep(1);
+    }
+
+    function startTimer() {
+      if (STATE.timerId) clearInterval(STATE.timerId);
+      STATE.timerId = setInterval(() => {
+        STATE.secondsLeft = Math.max(0, STATE.secondsLeft - 1);
+        const m = String(Math.floor(STATE.secondsLeft / 60)).padStart(2, '0');
+        const s = String(STATE.secondsLeft % 60).padStart(2, '0');
+        const badge = document.getElementById('hudTimer');
+        badge.textContent = `⏱ ${m}:${s}`;
+        if (STATE.secondsLeft <= 300) badge.classList.add('danger');
+        if (STATE.secondsLeft === 0) { clearInterval(STATE.timerId); showCertificate(); }
+      }, 1000);
+    }
+
+    function goToStep(step) {
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById(`screen-${i}`).classList.toggle('hidden', i !== step);
+      }
+      document.querySelectorAll('.step-pill').forEach(p => {
+        const s = Number(p.dataset.step);
+        p.classList.toggle('active', s === step);
+        p.classList.toggle('completed', !!STATE.completed[s]);
+      });
+      const done = Object.values(STATE.completed).filter(Boolean).length;
+      document.getElementById('progressFill').style.width = `${Math.round((done / 5) * 100)}%`;
+      document.getElementById('progressPct').textContent = `${Math.round((done / 5) * 100)}%`;
+      document.getElementById('progressLabel').textContent = step <= 5 ? `Etap ${step} z 5` : 'Certyfikat';
+      updateHud();
+    }
+
+    function updateHud() {
+      const sum = Object.values(STATE.scores).reduce((a, b) => a + b, 0);
+      document.getElementById('hudScore').textContent = `Punkty: ${sum} / 51`;
+    }
+
+    function renderTables() {
+      const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
+      const BUYER_ENTITY = 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301';
+      const PARTIES = [
+        { s: 'Gospodarstwo Rolne Marcin Koszałek i Marlena Koszałek', r: 'FRUTA Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Marek Nowak (nr rej. NIL 4821K)' },
+        { s: 'Gospodarstwo Rolne Justyna i Michał Gruszka', r: 'FOOD-FACTORY S.A.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Kamil Zieliński (nr rej. NLI 9031M)' },
+        { s: '"Sadex" Sp. z o.o. (sady wieloowocowe)', r: 'VITAMINEX Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Piotr Wiśniewski (nr rej. NOE 6412N)' },
+        { s: '"GR Tuszewo" S.C.', r: 'Przetwórnia Owoców i Warzyw "Jonagold" Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Tomasz Kaczmarek (nr rej. NIL 3190P)' },
+        { s: 'Jan i Monika Kłos - "GR KŁOSEK Sp.J."', r: 'Soki Natury Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Łukasz Mazur (nr rej. NLI 7741R)' },
+        { s: 'KAMIX Sp. z o.o.', r: 'BioMus Polska Sp.j.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Paweł Król (nr rej. NBR 5520S)' },
+        { s: 'Hurtownia owoców i warzyw "JAGA" Sp. z o.o.', r: 'Nektarowo S.A.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Grzegorz Zając (nr rej. NIL 2281T)' },
+        { s: 'FHU "MORIS" Monika i Olaf Riszka', r: 'Owocowy Express Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Damian Piotrowski (nr rej. NOE 8842U)' },
+        { s: '"LALA" Sp. z o.o. Liliana i Aleksander Labiccy', r: 'Tłocznia Owoców "Klara" Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Rafał Jankowski (nr rej. NLI 1194W)' },
+        { s: 'PPHU "Olivier" Olivier Raczyński - sad jabłkowy', r: 'FreshDrink Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Michał Woźniak (nr rej. NIL 6033X)' },
+        { s: 'Sadownictwo "Złota Reneta" Sp. z o.o.', r: 'Czysty Sad Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Adrian Kowalczyk (nr rej. NBR 4478Y)' },
+        { s: 'Gospodarstwo Sadownicze Anna i Marek Nowak', r: 'Vitamina24 Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Bartosz Kamiński (nr rej. NOE 9102A)' },
+        { s: 'Kraina Jabłka Sp.j.', r: 'Kraina Soków S.C.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Sebastian Lewandowski (nr rej. NIL 3715B)' },
+        { s: 'EkoSad Lubawa Sp. z o.o.', r: 'DeliFruit Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Jakub Dąbrowski (nr rej. NLI 5291C)' },
+        { s: 'Tłocznia i Sad "PolSad" S.C.', r: 'Zdrój Owocowy Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Mateusz Górski (nr rej. NIL 8044D)' },
+        { s: 'Owoce Warmii Sp. z o.o.', r: 'EkoSok Mazury Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Patryk Szymański (nr rej. NBR 1928E)' },
+        { s: 'Gospodarstwo Ogrodnicze Tomasz Zieliński', r: 'Przetwórnia "Rubin" Sp.j.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Krzysztof Wójcik (nr rej. NOE 7319F)' },
+        { s: 'Rol-Fruit Sp. z o.o.', r: 'FruitLab Sp. z o.o.', b: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', d: 'Dawid Krawczyk (nr rej. NIL 4607G)' }
+      ];
+      const stParty = PARTIES[(st.stanowisko - 1) % PARTIES.length];
+      STATE.expectedParties = stParty;
+      const buyerInput = document.getElementById('buyerEntityReadonly');
+      if (buyerInput) buyerInput.value = BUYER_ENTITY;
+      const sigInput = document.getElementById('docSignature');
+      if (sigInput && !sigInput.value && STATE.studentName) sigInput.value = STATE.studentName;
+      const rawRows = st.surowce.map(p => `<tr><td>${p.lp}</td><td>${p.nazwa}</td><td>${p.jm}</td><td>${p.wzDostawcyIlosc}</td><td>${p.bomIlosc} (${p.udzialPct}%)</td><td>${p.cenaNetto.toFixed(2)} zł</td><td>${p.vat}%</td></tr>`).join('');
+      const srcHtml3 = `<strong>Linia produkcyjna (#${st.stanowisko}): ${st.nazwaLinii}</strong> • Wydajność BOM: <code>${st.opisWydajnosci}</code><br/>` +
+        `Dokumenty: WZ dostawcy <code>${st.numerWzDostawcy}</code> • BOM <code>${st.numerBom}</code> • Raport prod. <code>${st.numerRaportuProd}</code> • MM <code>${st.numerMm}</code> • Zamówienie <code>${st.numerZamowienia}</code>` +
+        `<div style="margin:8px 0; padding:10px 12px; background:rgba(15,23,42,0.75); border-left:3px solid var(--accent-amber); border-radius:6px; font-size:13px;">` +
+        `<strong>Treść dokumentów dla stanowiska #${st.stanowisko}:</strong> Dostawca na WZ dostawcy to <strong>${stParty.s}</strong>, transport realizuje <strong>${stParty.d}</strong>. Wydanie magazynowe kierowane jest do: <strong>${stParty.r}</strong>, natomiast dokumenty przyjęcia i rozliczenia wypełniasz w imieniu stałego nabywcy: <strong>${BUYER_ENTITY}</strong>.` +
+        `</div>` +
+        `<div class="table-wrap"><table><thead><tr><th>Lp.</th><th>Surowiec / owoc</th><th>J.m.</th><th>WZ dost. (PZ)</th><th>BOM / RW</th><th>Cena netto</th><th>VAT</th></tr></thead><tbody>${rawRows}</tbody></table></div>`;
+      document.getElementById('sourcePanel3').innerHTML = srcHtml3;
+
+      const BUYER_OPTIONS = ['Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301', 'FRUTA Sp. z o.o., NIP 6182940152', 'FOOD-FACTORY S.A., NIP 5263019482', 'VITAMINEX Sp. z o.o., NIP 8914027516', 'Przetwórnia Owoców i Warzyw "Jonagold" Sp. z o.o., NIP 7391826405', 'Soki Natury Sp. z o.o., NIP 6723194850', 'Tłocznia Owoców "Klara" Sp. z o.o., NIP 9512837460', 'Gospodarstwo Rolne Marcin Koszałek i Marlena Koszałek, NIP 7441902834'];
+      const fillMixed = (elId, key) => {
+        const el = document.getElementById(elId);
+        const shift = (st.stanowisko * 5) % PARTIES.length;
+        const rotated = PARTIES.map((_, i) => PARTIES[(i + shift) % PARTIES.length]);
+        el.innerHTML = `<option value="">-- wybierz z listy --</option>` +
+          rotated.map(x => `<option value="${x[key].replace(/"/g, '&quot;')}">${x[key]}</option>`).join('');
+      };
+      fillMixed('selSupplier', 's');
+      fillMixed('selRecipient', 'r');
+      const selBuyerEl = document.getElementById('selBuyer');
+      if (selBuyerEl) {
+        const shiftB = (st.stanowisko * 3) % BUYER_OPTIONS.length;
+        const rotatedB = BUYER_OPTIONS.map((_, i) => BUYER_OPTIONS[(i + shiftB) % BUYER_OPTIONS.length]);
+        selBuyerEl.innerHTML = `<option value="">-- wybierz z listy --</option>` +
+          rotatedB.map(val => `<option value="${val.replace(/"/g, '&quot;')}">${val}</option>`).join('');
+      }
+      fillMixed('selDriver', 'd');
+
+      const w = st.wyrob;
+      const srcHtml4 = `<strong>Wyrób gotowy (#${st.stanowisko}): ${w.nazwa}</strong> (${w.jm}) • Wydajność: <code>${st.opisWydajnosci}</code><br/>` +
+        `Raport produkcji <code>${st.numerRaportuProd}</code>: <strong>${w.pwIlosc}</strong> • Przesunięcie MM <code>${st.numerMm}</code>: <strong>${w.mmIlosc}</strong> • Zamówienie <code>${st.numerZamowienia}</code> (WZ): <strong>${w.wzIlosc}</strong>`;
+      document.getElementById('sourcePanel4').innerHTML = srcHtml4;
+
+      const rawQtyTable = (doc) => `<table><thead><tr><th>Lp.</th><th>Surowiec / owoc</th><th>J.m.</th><th>Ilość</th><th>Uwagi</th></tr></thead><tbody>${
+        st.surowce.map(p => `<tr><td>${p.lp}</td><td>${p.nazwa}</td><td>${p.jm}</td><td><input type="number" step="0.01" data-doc="${doc}" data-lp="${p.lp}" data-f="qty"/></td><td><input type="text" data-doc="${doc}" data-lp="${p.lp}" data-f="note"/></td></tr>`).join('')
+      }</tbody></table>`;
+
+      const outQtyTable = (doc) => `<table><thead><tr><th>Lp.</th><th>Wyrób gotowy</th><th>J.m.</th><th>Ilość</th><th>Uwagi</th></tr></thead><tbody>` +
+        `<tr><td>1</td><td>${w.nazwa}</td><td>${w.jm}</td><td><input type="number" step="1" data-doc="${doc}" data-lp="1" data-f="qty"/></td><td><input type="text" data-doc="${doc}" data-lp="1" data-f="note"/></td></tr></tbody></table>`;
+
+      document.getElementById('tblPZ').innerHTML = rawQtyTable('PZ');
+      document.getElementById('tblRW').innerHTML = rawQtyTable('RW');
+      document.getElementById('tblPW').innerHTML = outQtyTable('PW');
+      document.getElementById('tblMM').innerHTML = outQtyTable('MM');
+      document.getElementById('tblWZ').innerHTML = outQtyTable('WZ');
+
+      document.getElementById('fvHeadingBadge').textContent = STATE.fvNumber;
+      document.getElementById('tblFV').innerHTML = `<table><thead><tr><th>Lp.</th><th>Wyrób gotowy</th><th>J.m.</th><th>Ilość (WZ)</th><th>Cena netto</th><th>VAT %</th><th>Brutto</th></tr></thead><tbody>` +
+        `<tr><td>1</td><td>${w.nazwa}</td><td>${w.jm}</td><td><input type="number" step="1" data-doc="FV" data-lp="1" data-f="qty"/></td><td><input type="number" step="0.01" data-doc="FV" data-lp="1" data-f="price"/></td><td><input type="number" step="1" data-doc="FV" data-lp="1" data-f="vat"/></td><td><input type="number" step="0.01" data-doc="FV" data-lp="1" data-f="gross"/></td></tr></tbody></table>`;
+    }
+
+    function checkStep1() {
+      let pts = 0;
+      ['abc1','abc2','abc3'].forEach(n => { const c = document.querySelector(`input[name="${n}"]:checked`); if (c) pts += Number(c.value); });
+      STATE.scores[1] = pts; STATE.completed[1] = true; document.getElementById('next-1').disabled = false;
+      const fb = document.getElementById('fb-1'); fb.className = 'feedback ok show'; fb.innerHTML = `Zapisano Krok 1: <strong>${pts} / 6 pkt</strong>.`; updateHud();
+    }
+
+    function normalizePl(txt) {
+      return txt.toLowerCase()
+        .replace(/ą/g,'a').replace(/ć/g,'c').replace(/ę/g,'e').replace(/ł/g,'l')
+        .replace(/ń/g,'n').replace(/ó/g,'o').replace(/ś/g,'s').replace(/ź/g,'z').replace(/ż/g,'z');
+    }
+
+    function scoreOpen4(raw) {
+      const t = normalizePl(raw);
+      let pts = 0;
+      const hits = [];
+      if (/(faktyczn|rzeczywist|fizyczn|tyle ile|mniejsz|pz)/.test(t)) { pts += 1; hits.push('ilość faktyczna/PZ'); }
+      if (/(przelozon|kierownik|powiadam|zglasz|informu|kontakt)/.test(t)) { pts += 1; hits.push('powiadomienie przełożonego'); }
+      if (/(protokol|niezgodn|roznic|uwag|reklamac|braki|nadwyzk)/.test(t)) { pts += 1; hits.push('protokół/uwaga/reklamacja'); }
+      return { pts: Math.min(3, pts), hits };
+    }
+
+    function scoreOpen5(raw) {
+      const t = normalizePl(raw);
+      let pts = 0;
+      const hits = [];
+      const wzOk = /(magazynow|wydani|stan.*magazyn|rozchod|zmniejsz)/.test(t);
+      const fvOk = /(ksiegow|podatkow|finansow|rozliczen|vat|platnosc|nalez)/.test(t);
+      const wrongWzOwnership = /(wz.*przenos.*wlasn|wydanie wz przenos.*wlasn)/.test(t);
+      if (wzOk) { pts += 1; hits.push('WZ = magazynowy'); }
+      if (fvOk) { pts += 1; hits.push('FV = księgowy/rozliczenie'); }
+      if (!wrongWzOwnership && /(wlasn|sprzedaz|umow|rozrozn|nie przenos)/.test(t)) {
+        pts += 1; hits.push('poprawne rozróżnienie własności');
+      } else if (!wrongWzOwnership && wzOk && fvOk) {
+        hits.push('brak błędu własności na WZ');
+      }
+      if (wrongWzOwnership) {
+        pts = Math.max(0, pts - 1);
+        hits.push('uwaga: WZ nie przenosi własności (-1 pkt)');
+      }
+      return { pts: Math.min(3, pts), hits };
+    }
+
+    function checkStep2() {
+      const o1 = document.getElementById('open1').value.trim(), o2 = document.getElementById('open2').value.trim();
+      if (o1.length < 15 || o2.length < 15) {
+        const fb = document.getElementById('fb-2');
+        fb.className = 'feedback err show';
+        fb.textContent = 'Wpisz minimum 15 znaków w obu pytaniach.';
+        return;
+      }
+      const r4 = scoreOpen4(o1);
+      const r5 = scoreOpen5(o2);
+      const total = r4.pts + r5.pts;
+      STATE.scores[2] = total;
+      STATE.completed[2] = true;
+      document.getElementById('next-2').disabled = false;
+      const fb = document.getElementById('fb-2');
+      fb.className = 'feedback ok show';
+      fb.innerHTML = `Zapisano Krok 2 (klucz cząstkowy): <strong>${total} / 6 pkt</strong><br/>` +
+        `• Pyt. 4: <strong>${r4.pts} / 3 pkt</strong> (${r4.hits.join(', ') || 'brak trafień wg klucza'})<br/>` +
+        `• Pyt. 5: <strong>${r5.pts} / 3 pkt</strong> (${r5.hits.join(', ') || 'brak trafień wg klucza'})`;
+      updateHud();
+    }
+
+    function scoreRawDoc(doc, key) {
+      const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
+      let hits = 0;
+      st.surowce.forEach(p => {
+        const val = Number(document.querySelector(`[data-doc="${doc}"][data-lp="${p.lp}"][data-f="qty"]`)?.value);
+        if (!Number.isNaN(val) && Math.abs(val - p[key]) < 0.01) hits += 1;
+      });
+      return Math.round((hits / Math.max(1, st.surowce.length)) * 3);
+    }
+
+    function checkStep3() {
+      const qtyPts = scoreRawDoc('PZ', 'pzIlosc') + scoreRawDoc('RW', 'rwIlosc');
+      const exp = STATE.expectedParties || {};
+      const sVal = document.getElementById('selSupplier').value;
+      const rVal = document.getElementById('selRecipient').value;
+      const bVal = document.getElementById('selBuyer').value;
+      const dVal = document.getElementById('selDriver').value;
+      const buyerOk = bVal === exp.b;
+      const partyHits = [
+        sVal === exp.s ? 'dostawca' : null,
+        rVal === exp.r ? 'odbiorca' : null,
+        buyerOk ? 'nabywca' : null,
+        dVal === exp.d ? 'kierowca' : null
+      ].filter(Boolean);
+      STATE.scores[3] = qtyPts; STATE.completed[3] = true; document.getElementById('next-3').disabled = false;
+      const fb = document.getElementById('fb-3');
+      fb.className = 'feedback ok show';
+      const sig = (document.getElementById('docSignature')?.value || '').trim();
+      STATE.docSignature = sig;
+      const buyerWarn = buyerOk ? '' : ' • <span style="color:#fca5a5;">Uwaga: błędny nabywca (występujesz w imieniu „Owocowy Raj” S.C.)!</span>';
+      const sigNote = (sig ? `Podpis: <strong>${sig}</strong>` : '<span style="color:#fca5a5;">Brak podpisu na dokumentach!</span>') + buyerWarn;
+      fb.innerHTML = `Zapisano PZ + RW: <strong>${qtyPts} / 6 pkt</strong> • Dopasowanie kontrahentów/transportu: <strong>${partyHits.length} / 4</strong> (${partyHits.join(', ') || 'brak dopasowań'}) • ${sigNote}.`;
+      updateHud();
+    }
+
+    function scoreOutDoc(doc, key) {
+      const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
+      const val = Number(document.querySelector(`[data-doc="${doc}"][data-lp="1"][data-f="qty"]`)?.value);
+      return (!Number.isNaN(val) && Math.abs(val - st.wyrob[key]) < 0.01) ? 3 : 0;
+    }
+
+    function checkStep4() {
+      const pts = scoreOutDoc('PW', 'pwIlosc') + scoreOutDoc('MM', 'mmIlosc') + scoreOutDoc('WZ', 'wzIlosc');
+      STATE.scores[4] = pts; STATE.completed[4] = true; document.getElementById('next-4').disabled = false;
+      const fb = document.getElementById('fb-4'); fb.className = 'feedback ok show'; fb.innerHTML = `Zapisano PW + MM + WZ: <strong>${pts} / 9 pkt</strong>.`; updateHud();
+    }
+
+    function checkStep5() {
+      const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
+      const w = st.wyrob;
+      let pts = 0;
+      const qty = Number(document.querySelector('[data-doc="FV"][data-lp="1"][data-f="qty"]')?.value);
+      const price = Number(document.querySelector('[data-doc="FV"][data-lp="1"][data-f="price"]')?.value);
+      const vat = Number(document.querySelector('[data-doc="FV"][data-lp="1"][data-f="vat"]')?.value);
+      const gross = Number(document.querySelector('[data-doc="FV"][data-lp="1"][data-f="gross"]')?.value);
+      const expGross = Number((w.wzIlosc * w.cenaNetto * (1 + w.vat / 100)).toFixed(2));
+      if (Math.abs(qty - w.wzIlosc) < 0.01) pts += 6;
+      if (Math.abs(price - w.cenaNetto) < 0.05) pts += 6;
+      if (vat === w.vat) pts += 6;
+      if (!Number.isNaN(gross) && Math.abs(gross - expGross) <= 0.5) pts += 6;
+      STATE.scores[5] = pts; STATE.completed[5] = true; document.getElementById('next-5').disabled = false;
+      const fb = document.getElementById('fb-5'); fb.className = 'feedback ok show'; fb.innerHTML = `Zapisano Fakturę ${STATE.fvNumber}: <strong>${pts} / 24 pkt</strong>.`; updateHud();
+    }
+
+    function computeGrade(pct) {
+      if (pct <= 39) return '2-';
+      if (pct <= 44) return '2';
+      if (pct <= 49) return '2+';
+      if (pct <= 54) return '3-';
+      if (pct <= 64) return '3';
+      if (pct <= 69) return '3+';
+      if (pct <= 74) return '4-';
+      if (pct <= 81) return '4';
+      if (pct <= 86) return '4+';
+      if (pct <= 91) return '5-';
+      if (pct <= 96) return '5';
+      if (pct <= 99) return '5+';
+      return '6';
+    }
+    function collectAnswersSummary() {
+      const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
+      const abcLabels = {
+        abc1: ['1. Podstawa wystawienia PZ', { '0': 'A / C (błędne)', '2': 'B. WZ dostawcy po weryfikacji' }],
+        abc2: ['2. Para dokumentów BOM/RW i PW', { '0': 'A / C (błędne)', '2': 'B. RW (BOM) i PW (raport prod.)' }],
+        abc3: ['3. Faktura powodująca zbycie towaru', { '0': 'A / B (błędne)', '2': 'C. Faktura sprzedaży FS' }]
+      };
+      const rows = [];
+      ['abc1','abc2','abc3'].forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        const val = checked ? checked.value : null;
+        const ans = val !== null ? abcLabels[name][1][val] : 'Brak odpowiedzi';
+        rows.push({ step: 'Krok 1 (ABC)', q: abcLabels[name][0], a: ans, pts: val !== null ? `${val} / 2 pkt` : '0 / 2 pkt' });
+      });
+
+      const o1 = document.getElementById('open1').value.trim() || 'Brak odpowiedzi';
+      const o2 = document.getElementById('open2').value.trim() || 'Brak odpowiedzi';
+      const r4 = scoreOpen4(o1);
+      const r5 = scoreOpen5(o2);
+      rows.push({ step: 'Krok 2 (Otwarte)', q: '4. WZ dostawcy > rozładunek na rampie', a: o1, pts: `${r4.pts} / 3 pkt` });
+      rows.push({ step: 'Krok 2 (Otwarte)', q: '5. Różnica między WZ a FV', a: o2, pts: `${r5.pts} / 3 pkt` });
+
+      const exp = STATE.expectedParties || {};
+      const sVal = document.getElementById('selSupplier')?.value || 'Brak';
+      const rVal = document.getElementById('selRecipient')?.value || 'Brak';
+      const bVal = document.getElementById('selBuyer')?.value || 'Brak';
+      const dVal = document.getElementById('selDriver')?.value || 'Brak';
+      const sigFinal = (document.getElementById('docSignature')?.value || STATE.docSignature || 'Brak podpisu');
+      rows.push({
+        step: 'Krok 3 (Kontrahenci)',
+        q: 'Dostawca / Odbiorca / Nabywca / Kierowca / Podpis',
+        a: `Dostawca: ${sVal} (${sVal===exp.s?'OK':'niezgodne'}) | Odbiorca: ${rVal} (${rVal===exp.r?'OK':'niezgodne'}) | Nabywca: ${bVal} (${bVal===exp.b?'OK':'niezgodne'}) | Kierowca: ${dVal} (${dVal===exp.d?'OK':'niezgodne'}) | Podpis: ${sigFinal}`,
+        pts: 'weryfikacja'
+      });
+
+      const readRaw = (doc) => st.surowce.map(p => `${p.nazwa}: ${document.querySelector(`[data-doc="${doc}"][data-lp="${p.lp}"][data-f="qty"]`)?.value || '—'} ${p.jm}`).join('; ');
+      rows.push({ step: 'Krok 3 (PZ)', q: `Przyjęcie PZ (${st.numerWzDostawcy})`, a: readRaw('PZ'), pts: `${scoreRawDoc('PZ','pzIlosc')} / 3 pkt` });
+      rows.push({ step: 'Krok 3 (RW)', q: `Wydanie RW (${st.numerBom})`, a: readRaw('RW'), pts: `${scoreRawDoc('RW','rwIlosc')} / 3 pkt` });
+
+      const readOut = (doc) => `${st.wyrob.nazwa}: ${document.querySelector(`[data-doc="${doc}"][data-lp="1"][data-f="qty"]`)?.value || '—'} ${st.wyrob.jm}`;
+      rows.push({ step: 'Krok 4 (PW)', q: `Przyjęcie wyrobu PW (${st.numerRaportuProd})`, a: readOut('PW'), pts: `${scoreOutDoc('PW','pwIlosc')} / 3 pkt` });
+      rows.push({ step: 'Krok 4 (MM)', q: `Przesunięcie MM (${st.numerMm})`, a: readOut('MM'), pts: `${scoreOutDoc('MM','mmIlosc')} / 3 pkt` });
+      rows.push({ step: 'Krok 4 (WZ)', q: `Wydanie WZ (${st.numerZamowienia})`, a: readOut('WZ'), pts: `${scoreOutDoc('WZ','wzIlosc')} / 3 pkt` });
+
+      const fvQty = document.querySelector('[data-doc="FV"][data-lp="1"][data-f="qty"]')?.value || '—';
+      const fvPrice = document.querySelector('[data-doc="FV"][data-lp="1"][data-f="price"]')?.value || '—';
+      const fvVat = document.querySelector('[data-doc="FV"][data-lp="1"][data-f="vat"]')?.value || '—';
+      const fvGross = document.querySelector('[data-doc="FV"][data-lp="1"][data-f="gross"]')?.value || '—';
+      rows.push({
+        step: 'Krok 5 (FV)',
+        q: `Faktura ${STATE.fvNumber}`,
+        a: `Ilość: ${fvQty}, Cena netto: ${fvPrice}, VAT: ${fvVat}%, Brutto: ${fvGross}`,
+        pts: `${STATE.scores[5]} / 24 pkt`
+      });
+      return rows;
+    }
+
+    function showCertificate() {
+      const sum = Object.values(STATE.scores).reduce((a, b) => a + b, 0);
+      const pct = Math.round((sum / 51) * 100);
+      const grade = computeGrade(pct);
+      STATE.grade = grade;
+      STATE.pct = pct;
+      document.getElementById('certMeta').textContent = `${STATE.studentName} • Stanowisko #${STATE.station} • Ocena: ${grade} • ${STATE.fvNumber}`;
+      document.getElementById('certScore').textContent = `${sum} / 51 pkt (${pct}%) — Ocena: ${grade}`;
+      document.getElementById('certCode').textContent = `KOD: ERPFFL-ST${String(STATE.station).padStart(2,'0')}-${sum}PKT-${pct}PCT-OC${grade.replace('+','P').replace('-','M')}`;
+
+      document.getElementById('summaryMeta').innerHTML =
+        `<strong>Uczeń:</strong> ${STATE.studentName}` +
+        (STATE.studentEmail ? ` (${STATE.studentEmail})` : '') +
+        ` • <strong>Stanowisko:</strong> #${STATE.station}` +
+        ` • <strong>Wynik:</strong> ${sum} / 51 pkt (${pct}%)` +
+        ` • <strong>Ocena:</strong> <span style="color:var(--accent-emerald); font-weight:700;">${grade}</span>` +
+        ` (skala: ≤39% → 2-, na skrajach ocen + i -, 100% → 6)`;
+
+      const rows = collectAnswersSummary();
+      STATE.summaryRows = rows;
+      document.getElementById('summaryQaList').innerHTML =
+        `<table><thead><tr><th>Etap</th><th>Pytanie / Zadanie</th><th>Odpowiedź ucznia</th><th>Punkty</th></tr></thead><tbody>` +
+        rows.map(r => `<tr><td>${r.step}</td><td>${r.q}</td><td>${r.a}</td><td><strong>${r.pts}</strong></td></tr>`).join('') +
+        `</tbody></table>`;
+
+      goToStep(6);
+    }
+
+    async function copyJson() {
+      const payload = {
+        action: 'submitFinal',
+        uczen: STATE.studentName,
+        emailUcznia: STATE.studentEmail,
+        numerStanowiska: STATE.station,
+        numerFakturyFV: STATE.fvNumber,
+        punkty: STATE.scores,
+        suma: Object.values(STATE.scores).reduce((a, b) => a + b, 0),
+        nabywcaStaly: 'Przedsiębiorstwo "Owocowy Raj" S.C., NIP 7441829301',
+        podpisDokumentow: STATE.docSignature || (document.getElementById('docSignature')?.value || ''),
+        procent: STATE.pct ?? 0,
+        ocena: STATE.grade ?? computeGrade(0),
+        wykazOdpowiedzi: STATE.summaryRows || []
+      };
+      await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+      alert('Skopiowano JSON do schowka.');
+    }
+  </script>
+</body>
+</html>
