@@ -147,7 +147,6 @@
     .hint-box.show { display: block; }
     .hint-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
     .hint-item { flex: 1 1 220px; }
-
     .btn-hint {
       background: rgba(245, 158, 11, 0.14); color: var(--accent-amber);
       border: 1px solid rgba(245, 158, 11, 0.45); padding: 6px 12px; font-size: 12.5px;
@@ -156,7 +155,6 @@
     .btn-hint:disabled { opacity: 0.55; cursor: default; }
     .hidden { display: none !important; }
     @media print { .wms-header, .stepper-wrapper, .no-print { display: none !important; } body { background: #fff; color: #000; } .card, .cert-box { background: #fff; color: #000; border-color: #000; } }
-  
     .doc-sheet {
       background: #f8fafc;
       color: #0f172a;
@@ -199,7 +197,6 @@
       margin-top: 8px; padding: 8px 10px; background: #f1f5f9; border: 1px solid #475569;
       border-radius: 4px; font-size: 12px;
     }
-
   </style>
 </head>
 <body>
@@ -318,9 +315,9 @@
         <strong>5. Wyjaśnij różnicę między wydaniem magazynowym WZ a fakturą sprzedaży FV.</strong>
         <textarea id="open2" rows="4" placeholder="Wpisz odpowiedź (min. 25 znaków)..."></textarea>
       </div>
-<div class="hint-row">
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s2q4" onclick="revealHint('s2q4', 2)">💡 Podpowiedź pyt. 4 (-2 pkt)</button><div id="hintBox-s2q4" class="hint-box"></div></div>
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s2q5" onclick="revealHint('s2q5', 2)">💡 Podpowiedź pyt. 5 (-2 pkt)</button><div id="hintBox-s2q5" class="hint-box"></div></div>
+      <div class="hint-row">
+        <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s2q4" onclick="revealHint('s2q4', 2)">💡 Podpowiedź pyt. 4 (-2 pkt)</button><div id="hintBox-s2q4" class="hint-box"></div></div>
+        <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s2q5" onclick="revealHint('s2q5', 2)">💡 Podpowiedź pyt. 5 (-2 pkt)</button><div id="hintBox-s2q5" class="hint-box"></div></div>
       </div>
       <div class="quiz-q">
         <strong>Zadanie 3. Odpowiedz krótko na pytania (4 pkt)</strong>
@@ -413,12 +410,12 @@
       <div id="tblPZ" class="table-wrap"></div>
       <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 7. Dokument RW (na podstawie BOM)</h3>
       <div id="tblRW" class="table-wrap"></div>
-<div class="hint-row">
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s3parties" onclick="revealHint('s3parties', 1)">💡 Podpowiedź kontrahenci (-1 pkt)</button><div id="hintBox-s3parties" class="hint-box"></div></div>
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s3pz" onclick="revealHint('s3pz', 1)">💡 Podpowiedź PZ (-1 pkt)</button><div id="hintBox-s3pz" class="hint-box"></div></div>
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s3rw" onclick="revealHint('s3rw', 1)">💡 Podpowiedź RW (-1 pkt)</button><div id="hintBox-s3rw" class="hint-box"></div></div>
+      <div class="hint-row">
+        <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s3parties" onclick="revealHint('s3parties', 1)">💡 Podpowiedź kontrahenci (-1 pkt)</button><div id="hintBox-s3parties" class="hint-box"></div></div>
+        <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s3pz" onclick="revealHint('s3pz', 1)">💡 Podpowiedź PZ (-1 pkt)</button><div id="hintBox-s3pz" class="hint-box"></div></div>
+        <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s3rw" onclick="revealHint('s3rw', 1)">💡 Podpowiedź RW (-1 pkt)</button><div id="hintBox-s3rw" class="hint-box"></div></div>
       </div>
-      
+
       <div class="data-panel" id="randomPairPanel" style="border-color: rgba(16,185,129,0.5);">
         <h3 style="color:var(--accent-emerald); margin-bottom:6px;">Zadanie losowe — para dokumentów dla stanowiska</h3>
         <p id="randomPairDesc" style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;"></p>
@@ -447,10 +444,10 @@
       <div id="tblMM" class="table-wrap"></div>
       <h3 style="color:var(--accent-amber); margin-bottom:6px;">Zadanie 9. Dokument WZ — wydanie zewnętrzne dla klienta</h3>
       <div id="tblWZ" class="table-wrap"></div>
-<div class="hint-row">
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s4pw" onclick="revealHint('s4pw', 1)">💡 Podpowiedź PW (-1 pkt)</button><div id="hintBox-s4pw" class="hint-box"></div></div>
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s4mm" onclick="revealHint('s4mm', 1)">💡 Podpowiedź MM (-1 pkt)</button><div id="hintBox-s4mm" class="hint-box"></div></div>
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s4wz" onclick="revealHint('s4wz', 1)">💡 Podpowiedź WZ (-1 pkt)</button><div id="hintBox-s4wz" class="hint-box"></div></div>
+      <div class="hint-row">
+        <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s4pw" onclick="revealHint('s4pw', 1)">💡 Podpowiedź PW (-1 pkt)</button><div id="hintBox-s4pw" class="hint-box"></div></div>
+        <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s4mm" onclick="revealHint('s4mm', 1)">💡 Podpowiedź MM (-1 pkt)</button><div id="hintBox-s4mm" class="hint-box"></div></div>
+        <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s4wz" onclick="revealHint('s4wz', 1)">💡 Podpowiedź WZ (-1 pkt)</button><div id="hintBox-s4wz" class="hint-box"></div></div>
       </div>
       <div id="fb-4" class="feedback"></div>
       <div class="step-footer">
@@ -470,11 +467,11 @@
       </div>
       <div id="sourcePanel5" class="data-panel"></div>
       <div id="tblFV" class="table-wrap"></div>
-<div class="hint-row">
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5qty" onclick="revealHint('s5qty', 2)">💡 Podpowiedź ilość (-2 pkt)</button><div id="hintBox-s5qty" class="hint-box"></div></div>
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5price" onclick="revealHint('s5price', 2)">💡 Podpowiedź cena netto (-2 pkt)</button><div id="hintBox-s5price" class="hint-box"></div></div>
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5vat" onclick="revealHint('s5vat', 2)">💡 Podpowiedź VAT (-2 pkt)</button><div id="hintBox-s5vat" class="hint-box"></div></div>
-      <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5gross" onclick="revealHint('s5gross', 2)">💡 Podpowiedź brutto (-2 pkt)</button><div id="hintBox-s5gross" class="hint-box"></div></div>
+      <div class="hint-row">
+        <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5qty" onclick="revealHint('s5qty', 2)">💡 Podpowiedź ilość (-2 pkt)</button><div id="hintBox-s5qty" class="hint-box"></div></div>
+        <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5price" onclick="revealHint('s5price', 2)">💡 Podpowiedź cena netto (-2 pkt)</button><div id="hintBox-s5price" class="hint-box"></div></div>
+        <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5vat" onclick="revealHint('s5vat', 2)">💡 Podpowiedź VAT (-2 pkt)</button><div id="hintBox-s5vat" class="hint-box"></div></div>
+        <div class="hint-item"><button type="button" class="btn-hint" id="hintBtn-s5gross" onclick="revealHint('s5gross', 2)">💡 Podpowiedź brutto (-2 pkt)</button><div id="hintBox-s5gross" class="hint-box"></div></div>
       </div>
       <div id="fb-5" class="feedback"></div>
       <div class="step-footer">
@@ -540,7 +537,26 @@
   </main>
 
   <script>
-    const STATIONS = [{"stanowisko": 1, "typ": "sok", "nazwaLinii": "Sok jabłkowy 100% (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/01/2026", "numerBom": "BOM-OW/01/2026", "numerRaportuProd": "RP-OW/01/2026", "numerMm": "MM-OW/01/2026", "numerZamowienia": "ZK-OW/01/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 1000, "pzIlosc": 1000, "bomIlosc": 1000, "rwIlosc": 1000, "udzialPct": 100.0}], "wyrob": {"nazwa": "Sok jabłkowy 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 540, "wzIlosc": 480, "cenaNetto": 5.2, "vat": 5}}, {"stanowisko": 2, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–gruszka (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/02/2026", "numerBom": "BOM-OW/02/2026", "numerRaportuProd": "RP-OW/02/2026", "numerMm": "MM-OW/02/2026", "numerZamowienia": "ZK-OW/02/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka przemysłowe", "jm": "kg", "cenaNetto": 2.2, "vat": 5, "wzDostawcyIlosc": 700, "pzIlosc": 700, "bomIlosc": 700, "rwIlosc": 700, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Gruszki konferencja", "jm": "kg", "cenaNetto": 3.6, "vat": 5, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 30.0}], "wyrob": {"nazwa": "Sok jabłko–gruszka 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 400, "mmIlosc": 360, "wzIlosc": 320, "cenaNetto": 7.8, "vat": 5}}, {"stanowisko": 3, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–marchew (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/03/2026", "numerBom": "BOM-OW/03/2026", "numerRaportuProd": "RP-OW/03/2026", "numerMm": "MM-OW/03/2026", "numerZamowienia": "ZK-OW/03/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 600, "pzIlosc": 600, "bomIlosc": 600, "rwIlosc": 600, "udzialPct": 60.0}, {"lp": 2, "nazwa": "Marchew świeża", "jm": "kg", "cenaNetto": 1.9, "vat": 5, "wzDostawcyIlosc": 400, "pzIlosc": 400, "bomIlosc": 400, "rwIlosc": 400, "udzialPct": 40.0}], "wyrob": {"nazwa": "Sok jabłko–marchew 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 550, "wzIlosc": 500, "cenaNetto": 4.9, "vat": 5}}, {"stanowisko": 4, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–brzoskwinia (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/04/2026", "numerBom": "BOM-OW/04/2026", "numerRaportuProd": "RP-OW/04/2026", "numerMm": "MM-OW/04/2026", "numerZamowienia": "ZK-OW/04/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 650, "pzIlosc": 650, "bomIlosc": 650, "rwIlosc": 650, "udzialPct": 65.0}, {"lp": 2, "nazwa": "Brzoskwinie", "jm": "kg", "cenaNetto": 5.4, "vat": 8, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 35.0}], "wyrob": {"nazwa": "Sok jabłko–brzoskwinia 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 400, "mmIlosc": 380, "wzIlosc": 340, "cenaNetto": 8.9, "vat": 8}}, {"stanowisko": 5, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–pomarańcza (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/05/2026", "numerBom": "BOM-OW/05/2026", "numerRaportuProd": "RP-OW/05/2026", "numerMm": "MM-OW/05/2026", "numerZamowienia": "ZK-OW/05/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 500, "pzIlosc": 500, "bomIlosc": 500, "rwIlosc": 500, "udzialPct": 50.0}, {"lp": 2, "nazwa": "Pomarańcze", "jm": "kg", "cenaNetto": 4.2, "vat": 8, "wzDostawcyIlosc": 500, "pzIlosc": 500, "bomIlosc": 500, "rwIlosc": 500, "udzialPct": 50.0}], "wyrob": {"nazwa": "Sok jabłko–pomarańcza 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 560, "wzIlosc": 520, "cenaNetto": 6.4, "vat": 8}}, {"stanowisko": 6, "typ": "mus", "nazwaLinii": "Mus jabłkowy klasyczny (100 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/06/2026", "numerBom": "BOM-OW/06/2026", "numerRaportuProd": "RP-OW/06/2026", "numerMm": "MM-OW/06/2026", "numerZamowienia": "ZK-OW/06/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 500, "pzIlosc": 500, "bomIlosc": 500, "rwIlosc": 500, "udzialPct": 100.0}], "wyrob": {"nazwa": "Mus jabłkowy 100ml", "jm": "szt. 100ml", "pojemnoscL": 0.1, "pwIlosc": 2000, "mmIlosc": 1800, "wzIlosc": 1600, "cenaNetto": 2.1, "vat": 5}}, {"stanowisko": 7, "typ": "mus", "nazwaLinii": "Mus jabłko–gruszka (150 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/07/2026", "numerBom": "BOM-OW/07/2026", "numerRaportuProd": "RP-OW/07/2026", "numerMm": "MM-OW/07/2026", "numerZamowienia": "ZK-OW/07/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Gruszki konferencja", "jm": "kg", "cenaNetto": 3.6, "vat": 5, "wzDostawcyIlosc": 150, "pzIlosc": 150, "bomIlosc": 150, "rwIlosc": 150, "udzialPct": 30.0}], "wyrob": {"nazwa": "Mus jabłko–gruszka 150ml", "jm": "szt. 150ml", "pojemnoscL": 0.15, "pwIlosc": 1333, "mmIlosc": 1200, "wzIlosc": 1100, "cenaNetto": 3.1, "vat": 5}}, {"stanowisko": 8, "typ": "mus", "nazwaLinii": "Mus jabłko–marakuja (200 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/08/2026", "numerBom": "BOM-OW/08/2026", "numerRaportuProd": "RP-OW/08/2026", "numerMm": "MM-OW/08/2026", "numerZamowienia": "ZK-OW/08/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 400, "pzIlosc": 400, "bomIlosc": 400, "rwIlosc": 400, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Marakuja", "jm": "kg", "cenaNetto": 14.0, "vat": 8, "wzDostawcyIlosc": 100, "pzIlosc": 100, "bomIlosc": 100, "rwIlosc": 100, "udzialPct": 20.0}], "wyrob": {"nazwa": "Mus jabłko–marakuja 200ml", "jm": "szt. 200ml", "pojemnoscL": 0.2, "pwIlosc": 1000, "mmIlosc": 920, "wzIlosc": 850, "cenaNetto": 4.4, "vat": 8}}, {"stanowisko": 9, "typ": "mus", "nazwaLinii": "Mus jabłko–mango (150 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/09/2026", "numerBom": "BOM-OW/09/2026", "numerRaportuProd": "RP-OW/09/2026", "numerMm": "MM-OW/09/2026", "numerZamowienia": "ZK-OW/09/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 60.0}, {"lp": 2, "nazwa": "Mango", "jm": "kg", "cenaNetto": 9.5, "vat": 8, "wzDostawcyIlosc": 200, "pzIlosc": 200, "bomIlosc": 200, "rwIlosc": 200, "udzialPct": 40.0}], "wyrob": {"nazwa": "Mus jabłko–mango 150ml", "jm": "szt. 150ml", "pojemnoscL": 0.15, "pwIlosc": 1333, "mmIlosc": 1250, "wzIlosc": 1150, "cenaNetto": 3.9, "vat": 8}}, {"stanowisko": 10, "typ": "sok", "nazwaLinii": "Sok jabłkowy tłoczony (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/10/2026", "numerBom": "BOM-OW/10/2026", "numerRaportuProd": "RP-OW/10/2026", "numerMm": "MM-OW/10/2026", "numerZamowienia": "ZK-OW/10/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka szara reneta", "jm": "kg", "cenaNetto": 2.6, "vat": 5, "wzDostawcyIlosc": 1500, "pzIlosc": 1500, "bomIlosc": 1500, "rwIlosc": 1500, "udzialPct": 100.0}], "wyrob": {"nazwa": "Sok jabłkowy 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 600, "mmIlosc": 540, "wzIlosc": 500, "cenaNetto": 7.2, "vat": 5}}, {"stanowisko": 11, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–wiśnia (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/11/2026", "numerBom": "BOM-OW/11/2026", "numerRaportuProd": "RP-OW/11/2026", "numerMm": "MM-OW/11/2026", "numerZamowienia": "ZK-OW/11/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 700, "pzIlosc": 700, "bomIlosc": 700, "rwIlosc": 700, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Wiśnie", "jm": "kg", "cenaNetto": 6.2, "vat": 8, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 30.0}], "wyrob": {"nazwa": "Sok jabłko–wiśnia 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 570, "wzIlosc": 520, "cenaNetto": 6.3, "vat": 8}}, {"stanowisko": 12, "typ": "mus", "nazwaLinii": "Mus jabłko–malina (100 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/12/2026", "numerBom": "BOM-OW/12/2026", "numerRaportuProd": "RP-OW/12/2026", "numerMm": "MM-OW/12/2026", "numerZamowienia": "ZK-OW/12/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 400, "pzIlosc": 400, "bomIlosc": 400, "rwIlosc": 400, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Maliny", "jm": "kg", "cenaNetto": 12.5, "vat": 8, "wzDostawcyIlosc": 100, "pzIlosc": 100, "bomIlosc": 100, "rwIlosc": 100, "udzialPct": 20.0}], "wyrob": {"nazwa": "Mus jabłko–malina 100ml", "jm": "szt. 100ml", "pojemnoscL": 0.1, "pwIlosc": 2000, "mmIlosc": 1850, "wzIlosc": 1700, "cenaNetto": 2.75, "vat": 8}}, {"stanowisko": 13, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–seler naciowy (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/13/2026", "numerBom": "BOM-OW/13/2026", "numerRaportuProd": "RP-OW/13/2026", "numerMm": "MM-OW/13/2026", "numerZamowienia": "ZK-OW/13/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 650, "pzIlosc": 650, "bomIlosc": 650, "rwIlosc": 650, "udzialPct": 65.0}, {"lp": 2, "nazwa": "Seler naciowy", "jm": "kg", "cenaNetto": 3.8, "vat": 8, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 35.0}], "wyrob": {"nazwa": "Sok jabłko–seler 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 520, "wzIlosc": 480, "cenaNetto": 5.7, "vat": 8}}, {"stanowisko": 14, "typ": "mus", "nazwaLinii": "Mus jabłko–banan (200 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/14/2026", "numerBom": "BOM-OW/14/2026", "numerRaportuProd": "RP-OW/14/2026", "numerMm": "MM-OW/14/2026", "numerZamowienia": "ZK-OW/14/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Banany", "jm": "kg", "cenaNetto": 4.1, "vat": 5, "wzDostawcyIlosc": 150, "pzIlosc": 150, "bomIlosc": 150, "rwIlosc": 150, "udzialPct": 30.0}], "wyrob": {"nazwa": "Mus jabłko–banan 200ml", "jm": "szt. 200ml", "pojemnoscL": 0.2, "pwIlosc": 1000, "mmIlosc": 950, "wzIlosc": 900, "cenaNetto": 3.6, "vat": 5}}, {"stanowisko": 15, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–aronia (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/15/2026", "numerBom": "BOM-OW/15/2026", "numerRaportuProd": "RP-OW/15/2026", "numerMm": "MM-OW/15/2026", "numerZamowienia": "ZK-OW/15/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 800, "pzIlosc": 800, "bomIlosc": 800, "rwIlosc": 800, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Aronia", "jm": "kg", "cenaNetto": 4.8, "vat": 5, "wzDostawcyIlosc": 200, "pzIlosc": 200, "bomIlosc": 200, "rwIlosc": 200, "udzialPct": 20.0}], "wyrob": {"nazwa": "Sok jabłko–aronia 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 400, "mmIlosc": 370, "wzIlosc": 330, "cenaNetto": 7.9, "vat": 5}}, {"stanowisko": 16, "typ": "mus", "nazwaLinii": "Mus jabłko–truskawka (150 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/16/2026", "numerBom": "BOM-OW/16/2026", "numerRaportuProd": "RP-OW/16/2026", "numerMm": "MM-OW/16/2026", "numerZamowienia": "ZK-OW/16/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 320, "pzIlosc": 320, "bomIlosc": 320, "rwIlosc": 320, "udzialPct": 64.0}, {"lp": 2, "nazwa": "Truskawki", "jm": "kg", "cenaNetto": 8.2, "vat": 8, "wzDostawcyIlosc": 180, "pzIlosc": 180, "bomIlosc": 180, "rwIlosc": 180, "udzialPct": 36.0}], "wyrob": {"nazwa": "Mus jabłko–truskawka 150ml", "jm": "szt. 150ml", "pojemnoscL": 0.15, "pwIlosc": 1333, "mmIlosc": 1200, "wzIlosc": 1120, "cenaNetto": 3.5, "vat": 8}}, {"stanowisko": 17, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–cytryna–imbir (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/17/2026", "numerBom": "BOM-OW/17/2026", "numerRaportuProd": "RP-OW/17/2026", "numerMm": "MM-OW/17/2026", "numerZamowienia": "ZK-OW/17/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 800, "pzIlosc": 800, "bomIlosc": 800, "rwIlosc": 800, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Cytryny", "jm": "kg", "cenaNetto": 4.9, "vat": 8, "wzDostawcyIlosc": 150, "pzIlosc": 150, "bomIlosc": 150, "rwIlosc": 150, "udzialPct": 15.0}, {"lp": 3, "nazwa": "Imbir świeży", "jm": "kg", "cenaNetto": 15.0, "vat": 8, "wzDostawcyIlosc": 50, "pzIlosc": 50, "bomIlosc": 50, "rwIlosc": 50, "udzialPct": 5.0}], "wyrob": {"nazwa": "Sok jabłko–cytryna–imbir 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 540, "wzIlosc": 500, "cenaNetto": 6.1, "vat": 8}}, {"stanowisko": 18, "typ": "mus", "nazwaLinii": "Mus jabłko–brzoskwinia (200 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/18/2026", "numerBom": "BOM-OW/18/2026", "numerRaportuProd": "RP-OW/18/2026", "numerMm": "MM-OW/18/2026", "numerZamowienia": "ZK-OW/18/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 60.0}, {"lp": 2, "nazwa": "Brzoskwinie", "jm": "kg", "cenaNetto": 5.4, "vat": 8, "wzDostawcyIlosc": 200, "pzIlosc": 200, "bomIlosc": 200, "rwIlosc": 200, "udzialPct": 40.0}], "wyrob": {"nazwa": "Mus jabłko–brzoskwinia 200ml", "jm": "szt. 200ml", "pojemnoscL": 0.2, "pwIlosc": 1000, "mmIlosc": 900, "wzIlosc": 840, "cenaNetto": 3.85, "vat": 8}}];
+    const STATIONS = [
+      {"stanowisko": 1, "typ": "sok", "nazwaLinii": "Sok jabłkowy 100% (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/01/2026", "numerBom": "BOM-OW/01/2026", "numerRaportuProd": "RP-OW/01/2026", "numerMm": "MM-OW/01/2026", "numerZamowienia": "ZK-OW/01/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 1000, "pzIlosc": 1000, "bomIlosc": 1000, "rwIlosc": 1000, "udzialPct": 100.0}], "wyrob": {"nazwa": "Sok jabłkowy 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 540, "wzIlosc": 480, "cenaNetto": 5.2, "vat": 5}},
+      {"stanowisko": 2, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–gruszka (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/02/2026", "numerBom": "BOM-OW/02/2026", "numerRaportuProd": "RP-OW/02/2026", "numerMm": "MM-OW/02/2026", "numerZamowienia": "ZK-OW/02/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka przemysłowe", "jm": "kg", "cenaNetto": 2.2, "vat": 5, "wzDostawcyIlosc": 700, "pzIlosc": 700, "bomIlosc": 700, "rwIlosc": 700, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Gruszki konferencja", "jm": "kg", "cenaNetto": 3.6, "vat": 5, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 30.0}], "wyrob": {"nazwa": "Sok jabłko–gruszka 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 400, "mmIlosc": 360, "wzIlosc": 320, "cenaNetto": 7.8, "vat": 5}},
+      {"stanowisko": 3, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–marchew (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/03/2026", "numerBom": "BOM-OW/03/2026", "numerRaportuProd": "RP-OW/03/2026", "numerMm": "MM-OW/03/2026", "numerZamowienia": "ZK-OW/03/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 600, "pzIlosc": 600, "bomIlosc": 600, "rwIlosc": 600, "udzialPct": 60.0}, {"lp": 2, "nazwa": "Marchew świeża", "jm": "kg", "cenaNetto": 1.9, "vat": 5, "wzDostawcyIlosc": 400, "pzIlosc": 400, "bomIlosc": 400, "rwIlosc": 400, "udzialPct": 40.0}], "wyrob": {"nazwa": "Sok jabłko–marchew 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 550, "wzIlosc": 500, "cenaNetto": 4.9, "vat": 5}},
+      {"stanowisko": 4, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–brzoskwinia (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/04/2026", "numerBom": "BOM-OW/04/2026", "numerRaportuProd": "RP-OW/04/2026", "numerMm": "MM-OW/04/2026", "numerZamowienia": "ZK-OW/04/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 650, "pzIlosc": 650, "bomIlosc": 650, "rwIlosc": 650, "udzialPct": 65.0}, {"lp": 2, "nazwa": "Brzoskwinie", "jm": "kg", "cenaNetto": 5.4, "vat": 8, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 35.0}], "wyrob": {"nazwa": "Sok jabłko–brzoskwinia 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 400, "mmIlosc": 380, "wzIlosc": 340, "cenaNetto": 8.9, "vat": 8}},
+      {"stanowisko": 5, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–pomarańcza (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/05/2026", "numerBom": "BOM-OW/05/2026", "numerRaportuProd": "RP-OW/05/2026", "numerMm": "MM-OW/05/2026", "numerZamowienia": "ZK-OW/05/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 500, "pzIlosc": 500, "bomIlosc": 500, "rwIlosc": 500, "udzialPct": 50.0}, {"lp": 2, "nazwa": "Pomarańcze", "jm": "kg", "cenaNetto": 4.2, "vat": 8, "wzDostawcyIlosc": 500, "pzIlosc": 500, "bomIlosc": 500, "rwIlosc": 500, "udzialPct": 50.0}], "wyrob": {"nazwa": "Sok jabłko–pomarańcza 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 560, "wzIlosc": 520, "cenaNetto": 6.4, "vat": 8}},
+      {"stanowisko": 6, "typ": "mus", "nazwaLinii": "Mus jabłkowy klasyczny (100 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/06/2026", "numerBom": "BOM-OW/06/2026", "numerRaportuProd": "RP-OW/06/2026", "numerMm": "MM-OW/06/2026", "numerZamowienia": "ZK-OW/06/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 500, "pzIlosc": 500, "bomIlosc": 500, "rwIlosc": 500, "udzialPct": 100.0}], "wyrob": {"nazwa": "Mus jabłkowy 100ml", "jm": "szt. 100ml", "pojemnoscL": 0.1, "pwIlosc": 2000, "mmIlosc": 1800, "wzIlosc": 1600, "cenaNetto": 2.1, "vat": 5}},
+      {"stanowisko": 7, "typ": "mus", "nazwaLinii": "Mus jabłko–gruszka (150 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/07/2026", "numerBom": "BOM-OW/07/2026", "numerRaportuProd": "RP-OW/07/2026", "numerMm": "MM-OW/07/2026", "numerZamowienia": "ZK-OW/07/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Gruszki konferencja", "jm": "kg", "cenaNetto": 3.6, "vat": 5, "wzDostawcyIlosc": 150, "pzIlosc": 150, "bomIlosc": 150, "rwIlosc": 150, "udzialPct": 30.0}], "wyrob": {"nazwa": "Mus jabłko–gruszka 150ml", "jm": "szt. 150ml", "pojemnoscL": 0.15, "pwIlosc": 1333, "mmIlosc": 1200, "wzIlosc": 1100, "cenaNetto": 3.1, "vat": 5}},
+      {"stanowisko": 8, "typ": "mus", "nazwaLinii": "Mus jabłko–marakuja (200 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/08/2026", "numerBom": "BOM-OW/08/2026", "numerRaportuProd": "RP-OW/08/2026", "numerMm": "MM-OW/08/2026", "numerZamowienia": "ZK-OW/08/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 400, "pzIlosc": 400, "bomIlosc": 400, "rwIlosc": 400, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Marakuja", "jm": "kg", "cenaNetto": 14.0, "vat": 8, "wzDostawcyIlosc": 100, "pzIlosc": 100, "bomIlosc": 100, "rwIlosc": 100, "udzialPct": 20.0}], "wyrob": {"nazwa": "Mus jabłko–marakuja 200ml", "jm": "szt. 200ml", "pojemnoscL": 0.2, "pwIlosc": 1000, "mmIlosc": 920, "wzIlosc": 850, "cenaNetto": 4.4, "vat": 8}},
+      {"stanowisko": 9, "typ": "mus", "nazwaLinii": "Mus jabłko–mango (150 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/09/2026", "numerBom": "BOM-OW/09/2026", "numerRaportuProd": "RP-OW/09/2026", "numerMm": "MM-OW/09/2026", "numerZamowienia": "ZK-OW/09/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 60.0}, {"lp": 2, "nazwa": "Mango", "jm": "kg", "cenaNetto": 9.5, "vat": 8, "wzDostawcyIlosc": 200, "pzIlosc": 200, "bomIlosc": 200, "rwIlosc": 200, "udzialPct": 40.0}], "wyrob": {"nazwa": "Mus jabłko–mango 150ml", "jm": "szt. 150ml", "pojemnoscL": 0.15, "pwIlosc": 1333, "mmIlosc": 1250, "wzIlosc": 1150, "cenaNetto": 3.9, "vat": 8}},
+      {"stanowisko": 10, "typ": "sok", "nazwaLinii": "Sok jabłkowy tłoczony (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/10/2026", "numerBom": "BOM-OW/10/2026", "numerRaportuProd": "RP-OW/10/2026", "numerMm": "MM-OW/10/2026", "numerZamowienia": "ZK-OW/10/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka szara reneta", "jm": "kg", "cenaNetto": 2.6, "vat": 5, "wzDostawcyIlosc": 1500, "pzIlosc": 1500, "bomIlosc": 1500, "rwIlosc": 1500, "udzialPct": 100.0}], "wyrob": {"nazwa": "Sok jabłkowy 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 600, "mmIlosc": 540, "wzIlosc": 500, "cenaNetto": 7.2, "vat": 5}},
+      {"stanowisko": 11, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–wiśnia (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/11/2026", "numerBom": "BOM-OW/11/2026", "numerRaportuProd": "RP-OW/11/2026", "numerMm": "MM-OW/11/2026", "numerZamowienia": "ZK-OW/11/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 700, "pzIlosc": 700, "bomIlosc": 700, "rwIlosc": 700, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Wiśnie", "jm": "kg", "cenaNetto": 6.2, "vat": 8, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 30.0}], "wyrob": {"nazwa": "Sok jabłko–wiśnia 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 570, "wzIlosc": 520, "cenaNetto": 6.3, "vat": 8}},
+      {"stanowisko": 12, "typ": "mus", "nazwaLinii": "Mus jabłko–malina (100 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/12/2026", "numerBom": "BOM-OW/12/2026", "numerRaportuProd": "RP-OW/12/2026", "numerMm": "MM-OW/12/2026", "numerZamowienia": "ZK-OW/12/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 400, "pzIlosc": 400, "bomIlosc": 400, "rwIlosc": 400, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Maliny", "jm": "kg", "cenaNetto": 12.5, "vat": 8, "wzDostawcyIlosc": 100, "pzIlosc": 100, "bomIlosc": 100, "rwIlosc": 100, "udzialPct": 20.0}], "wyrob": {"nazwa": "Mus jabłko–malina 100ml", "jm": "szt. 100ml", "pojemnoscL": 0.1, "pwIlosc": 2000, "mmIlosc": 1850, "wzIlosc": 1700, "cenaNetto": 2.75, "vat": 8}},
+      {"stanowisko": 13, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–seler naciowy (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/13/2026", "numerBom": "BOM-OW/13/2026", "numerRaportuProd": "RP-OW/13/2026", "numerMm": "MM-OW/13/2026", "numerZamowienia": "ZK-OW/13/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 650, "pzIlosc": 650, "bomIlosc": 650, "rwIlosc": 650, "udzialPct": 65.0}, {"lp": 2, "nazwa": "Seler naciowy", "jm": "kg", "cenaNetto": 3.8, "vat": 8, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 35.0}], "wyrob": {"nazwa": "Sok jabłko–seler 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 520, "wzIlosc": 480, "cenaNetto": 5.7, "vat": 8}},
+      {"stanowisko": 14, "typ": "mus", "nazwaLinii": "Mus jabłko–banan (200 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/14/2026", "numerBom": "BOM-OW/14/2026", "numerRaportuProd": "RP-OW/14/2026", "numerMm": "MM-OW/14/2026", "numerZamowienia": "ZK-OW/14/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 350, "pzIlosc": 350, "bomIlosc": 350, "rwIlosc": 350, "udzialPct": 70.0}, {"lp": 2, "nazwa": "Banany", "jm": "kg", "cenaNetto": 4.1, "vat": 5, "wzDostawcyIlosc": 150, "pzIlosc": 150, "bomIlosc": 150, "rwIlosc": 150, "udzialPct": 30.0}], "wyrob": {"nazwa": "Mus jabłko–banan 200ml", "jm": "szt. 200ml", "pojemnoscL": 0.2, "pwIlosc": 1000, "mmIlosc": 950, "wzIlosc": 900, "cenaNetto": 3.6, "vat": 5}},
+      {"stanowisko": 15, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–aronia (1,5 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/15/2026", "numerBom": "BOM-OW/15/2026", "numerRaportuProd": "RP-OW/15/2026", "numerMm": "MM-OW/15/2026", "numerZamowienia": "ZK-OW/15/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 800, "pzIlosc": 800, "bomIlosc": 800, "rwIlosc": 800, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Aronia", "jm": "kg", "cenaNetto": 4.8, "vat": 5, "wzDostawcyIlosc": 200, "pzIlosc": 200, "bomIlosc": 200, "rwIlosc": 200, "udzialPct": 20.0}], "wyrob": {"nazwa": "Sok jabłko–aronia 1,5L", "jm": "but. 1,5L", "pojemnoscL": 1.5, "pwIlosc": 400, "mmIlosc": 370, "wzIlosc": 330, "cenaNetto": 7.9, "vat": 5}},
+      {"stanowisko": 16, "typ": "mus", "nazwaLinii": "Mus jabłko–truskawka (150 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/16/2026", "numerBom": "BOM-OW/16/2026", "numerRaportuProd": "RP-OW/16/2026", "numerMm": "MM-OW/16/2026", "numerZamowienia": "ZK-OW/16/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 320, "pzIlosc": 320, "bomIlosc": 320, "rwIlosc": 320, "udzialPct": 64.0}, {"lp": 2, "nazwa": "Truskawki", "jm": "kg", "cenaNetto": 8.2, "vat": 8, "wzDostawcyIlosc": 180, "pzIlosc": 180, "bomIlosc": 180, "rwIlosc": 180, "udzialPct": 36.0}], "wyrob": {"nazwa": "Mus jabłko–truskawka 150ml", "jm": "szt. 150ml", "pojemnoscL": 0.15, "pwIlosc": 1333, "mmIlosc": 1200, "wzIlosc": 1120, "cenaNetto": 3.5, "vat": 8}},
+      {"stanowisko": 17, "typ": "sok", "nazwaLinii": "Miks sok: jabłko–cytryna–imbir (1 L)", "wspolczynnikWydajnosci": 0.6, "opisWydajnosci": "60% (1 kg -> 0.6 L)", "numerWzDostawcy": "WZ-OW/17/2026", "numerBom": "BOM-OW/17/2026", "numerRaportuProd": "RP-OW/17/2026", "numerMm": "MM-OW/17/2026", "numerZamowienia": "ZK-OW/17/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 800, "pzIlosc": 800, "bomIlosc": 800, "rwIlosc": 800, "udzialPct": 80.0}, {"lp": 2, "nazwa": "Cytryny", "jm": "kg", "cenaNetto": 4.9, "vat": 8, "wzDostawcyIlosc": 150, "pzIlosc": 150, "bomIlosc": 150, "rwIlosc": 150, "udzialPct": 15.0}, {"lp": 3, "nazwa": "Imbir świeży", "jm": "kg", "cenaNetto": 15.0, "vat": 8, "wzDostawcyIlosc": 50, "pzIlosc": 50, "bomIlosc": 50, "rwIlosc": 50, "udzialPct": 5.0}], "wyrob": {"nazwa": "Sok jabłko–cytryna–imbir 1L", "jm": "but. 1L", "pojemnoscL": 1.0, "pwIlosc": 600, "mmIlosc": 540, "wzIlosc": 500, "cenaNetto": 6.1, "vat": 8}},
+      {"stanowisko": 18, "typ": "mus", "nazwaLinii": "Mus jabłko–brzoskwinia (200 ml)", "wspolczynnikWydajnosci": 0.4, "opisWydajnosci": "40% (1 kg -> 0.4 kg)", "numerWzDostawcy": "WZ-OW/18/2026", "numerBom": "BOM-OW/18/2026", "numerRaportuProd": "RP-OW/18/2026", "numerMm": "MM-OW/18/2026", "numerZamowienia": "ZK-OW/18/2026", "surowce": [{"lp": 1, "nazwa": "Jabłka deserowe", "jm": "kg", "cenaNetto": 2.4, "vat": 5, "wzDostawcyIlosc": 300, "pzIlosc": 300, "bomIlosc": 300, "rwIlosc": 300, "udzialPct": 60.0}, {"lp": 2, "nazwa": "Brzoskwinie", "jm": "kg", "cenaNetto": 5.4, "vat": 8, "wzDostawcyIlosc": 200, "pzIlosc": 200, "bomIlosc": 200, "rwIlosc": 200, "udzialPct": 40.0}], "wyrob": {"nazwa": "Mus jabłko–brzoskwinia 200ml", "jm": "szt. 200ml", "pojemnoscL": 0.2, "pwIlosc": 1000, "mmIlosc": 900, "wzIlosc": 840, "cenaNetto": 3.85, "vat": 8}}
+    ];
 
     const ABC_QUESTIONS = [
       { id: 'abc1', pts: 2, q: '1. Na jakiej podstawie wystawiany jest dokument PZ w systemie ERP?', opts: [
@@ -813,6 +829,7 @@
     }
 
     refreshStationOptions();
+    syncTakenStationsFromServer();
 
     function randomStation() {
       const taken = getTakenStations();
@@ -1034,19 +1051,6 @@
         `</div>`;
       document.getElementById('sourcePanel4').innerHTML = srcHtml4;
 
-      const rawQtyTable = (doc) => `<table><thead><tr><th>Lp.</th><th>Surowiec / owoc</th><th>J.m.</th><th>Ilość</th><th>Uwagi</th></tr></thead><tbody>${
-        st.surowce.map(p => `<tr><td>${p.lp}</td><td>${p.nazwa}</td><td>${p.jm}</td><td><input type="number" step="0.01" data-doc="${doc}" data-lp="${p.lp}" data-f="qty"/></td><td><input type="text" data-doc="${doc}" data-lp="${p.lp}" data-f="note"/></td></tr>`).join('')
-      }</tbody></table>`;
-
-      const outQtyTable = (doc) => `<table><thead><tr><th>Lp.</th><th>Wyrób gotowy</th><th>J.m.</th><th>Ilość</th><th>Uwagi</th></tr></thead><tbody>` +
-        `<tr><td>1</td><td>${w.nazwa}</td><td>${w.jm}</td><td><input type="number" step="1" data-doc="${doc}" data-lp="1" data-f="qty"/></td><td><input type="text" data-doc="${doc}" data-lp="1" data-f="note"/></td></tr></tbody></table>`;
-
-      document.getElementById('tblPZ').innerHTML = rawQtyTable('PZ');
-      document.getElementById('tblRW').innerHTML = rawQtyTable('RW');
-      document.getElementById('tblPW').innerHTML = outQtyTable('PW');
-      document.getElementById('tblMM').innerHTML = outQtyTable('MM');
-      document.getElementById('tblWZ').innerHTML = outQtyTable('WZ');
-
       const srcHtml5 = `<strong>Katalog wyrobów gotowych (stanowisko #${st.stanowisko}):</strong> ` +
         `Wyszukaj pozycję <strong>${w.nazwa}</strong> (${w.jm}) w katalogu ERP — cena netto z katalogu wynosi <strong>${w.cenaNetto.toFixed(2)} zł</strong> (VAT <strong>${w.vat}%</strong>), ` +
         `ilość wg WZ (<code>${st.numerZamowienia}</code>): <strong>${w.wzIlosc} ${w.jm}</strong> • <strong>Forma płatności: przelew 14 dni</strong>.`;
@@ -1056,7 +1060,6 @@
       const examDateStr = document.getElementById('examDate')?.value || `${dd}/${mm}/${yyyy}`;
       renderDocForms(st, stParty, BUYER_ENTITY, examDateStr);
     }
-
 
     const DOC_PAIRS = [
       ['PZ', 'WZ'],
@@ -1152,7 +1155,6 @@
           </tbody></table>
         </div>`;
       }
-      // FS (Faktura Sprzedaży — przelew 14 dni)
       return `<div class="doc-sheet fv">
         <div class="doc-top">
           <div class="doc-cell"><strong>Sprzedawca:</strong><br/>${BUYER_ENTITY}</div>
@@ -1176,24 +1178,21 @@
       const w = st.wyrob;
       const pzRows = st.surowce.map(p => `
         <tr>
-          <td>${p.lp}</td>
-          <td>${p.nazwa}</td>
+          <td>${p.lp}</td><td>${p.nazwa}</td>
           <td><input type="number" step="0.01" data-doc="PZ" data-lp="${p.lp}" data-f="qty" placeholder="przyjęta"/></td>
-          <td>${p.jm}</td>
-          <td>${p.cenaNetto.toFixed(2)} zł</td>
+          <td>${p.jm}</td><td>${p.cenaNetto.toFixed(2)} zł</td>
           <td><input type="text" data-doc="PZ" data-lp="${p.lp}" data-f="note" placeholder="uwagi / niezgodności"/></td>
         </tr>`).join('');
 
       const rwRows = st.surowce.map(p => `
         <tr>
-          <td>${p.lp}</td>
-          <td>${p.nazwa}</td>
+          <td>${p.lp}</td><td>${p.nazwa}</td>
           <td><input type="number" step="0.01" data-doc="RW" data-lp="${p.lp}" data-f="qty" placeholder="wydana"/></td>
           <td>${p.jm}</td>
           <td><input type="text" data-doc="RW" data-lp="${p.lp}" data-f="note" placeholder="np. BOM ${st.numerBom}"/></td>
         </tr>`).join('');
 
-      const pzHtml = `
+      document.getElementById('tblPZ').innerHTML = `
         <div class="doc-sheet pz">
           <div class="doc-top">
             <div class="doc-cell"><strong>Dostawca:</strong><br/>${stParty.s}</div>
@@ -1210,7 +1209,7 @@
           </div>
         </div>`;
 
-      const rwHtml = `
+      document.getElementById('tblRW').innerHTML = `
         <div class="doc-sheet rw">
           <div class="doc-top">
             <div class="doc-cell"><strong>Skąd:</strong> Magazyn surowców A</div>
@@ -1227,7 +1226,7 @@
           </div>
         </div>`;
 
-      const pwHtml = `
+      document.getElementById('tblPW').innerHTML = `
         <div class="doc-sheet pw">
           <div class="doc-top">
             <div class="doc-cell"><strong>Wydział / Dział:</strong> Produkcja (${st.nazwaLinii})</div>
@@ -1238,15 +1237,9 @@
           <table><thead><tr><th>Lp.</th><th>Nazwa wyrobu gotowego</th><th>Ilość przyjęta</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>
             <tr><td>1</td><td>${w.nazwa}</td><td><input type="number" step="1" data-doc="PW" data-lp="1" data-f="qty" placeholder="PW"/></td><td>${w.jm}</td><td><input type="text" data-doc="PW" data-lp="1" data-f="note" placeholder="nr partii / raport"/></td></tr>
           </tbody></table>
-          <div class="doc-footer">
-            <div><strong>Wystawił:</strong> ${STATE.studentName || '—'}</div>
-            <div><strong>Zatwierdził:</strong> Kierownik prod.</div>
-            <div><strong>Wydał:</strong> Wydział prod.</div>
-            <div><strong>Przyjął:</strong> Magazyn WG</div>
-          </div>
         </div>`;
 
-      const mmHtml = `
+      document.getElementById('tblMM').innerHTML = `
         <div class="doc-sheet mm">
           <div class="doc-top">
             <div class="doc-cell"><strong>Skąd:</strong> Magazyn produkcji (WG)</div>
@@ -1257,15 +1250,9 @@
           <table><thead><tr><th>Lp.</th><th>Nazwa wyrobu / opakowania</th><th>Ilość przesunięta</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>
             <tr><td>1</td><td>${w.nazwa}</td><td><input type="number" step="1" data-doc="MM" data-lp="1" data-f="qty" placeholder="MM"/></td><td>${w.jm}</td><td><input type="text" data-doc="MM" data-lp="1" data-f="note" placeholder="A → B"/></td></tr>
           </tbody></table>
-          <div class="doc-footer">
-            <div><strong>Wystawił:</strong> ${STATE.studentName || '—'}</div>
-            <div><strong>Zatwierdził:</strong> Kierownik mag.</div>
-            <div><strong>Wydał:</strong> Magazyn WG</div>
-            <div><strong>Pobrał:</strong> Magazyn wysyłkowy</div>
-          </div>
         </div>`;
 
-      const wzHtml = `
+      document.getElementById('tblWZ').innerHTML = `
         <div class="doc-sheet wz">
           <div class="doc-top">
             <div class="doc-cell"><strong>Sprzedawca:</strong> ${BUYER_ENTITY}</div>
@@ -1276,15 +1263,9 @@
           <table><thead><tr><th>Lp.</th><th>Nazwa wyrobu / towaru</th><th>Ilość wydana</th><th>J.m.</th><th>Uwagi</th></tr></thead><tbody>
             <tr><td>1</td><td>${w.nazwa}</td><td><input type="number" step="1" data-doc="WZ" data-lp="1" data-f="qty" placeholder="WZ"/></td><td>${w.jm}</td><td><input type="text" data-doc="WZ" data-lp="1" data-f="note" placeholder="nr plomby / uwag"/></td></tr>
           </tbody></table>
-          <div class="doc-footer">
-            <div><strong>Wystawił:</strong> ${STATE.studentName || '—'}</div>
-            <div><strong>Zatwierdził:</strong> Kierownik mag.</div>
-            <div><strong>Wydał:</strong> Magazyn wysyłkowy</div>
-            <div><strong>Odebrał:</strong> ${stParty.r}</div>
-          </div>
         </div>`;
 
-      const fvHtml = `
+      document.getElementById('tblFV').innerHTML = `
         <div class="doc-sheet fv">
           <div class="doc-top">
             <div class="doc-cell"><strong>Sprzedawca:</strong><br/>${BUYER_ENTITY}</div>
@@ -1294,8 +1275,7 @@
           </div>
           <table><thead><tr><th>Lp.</th><th>Nazwa wyrobu gotowego</th><th>Ilość (WZ)</th><th>J.m.</th><th>Cena netto</th><th>VAT %</th><th>Wartość brutto</th></tr></thead><tbody>
             <tr>
-              <td>1</td>
-              <td>${w.nazwa}</td>
+              <td>1</td><td>${w.nazwa}</td>
               <td><input type="number" step="1" data-doc="FV" data-lp="1" data-f="qty" placeholder="ilość"/></td>
               <td>${w.jm}</td>
               <td><input type="number" step="0.01" data-doc="FV" data-lp="1" data-f="price" placeholder="cena netto"/></td>
@@ -1310,12 +1290,6 @@
           </div>
         </div>`;
 
-      document.getElementById('tblPZ').innerHTML = pzHtml;
-      document.getElementById('tblRW').innerHTML = rwHtml;
-      document.getElementById('tblPW').innerHTML = pwHtml;
-      document.getElementById('tblMM').innerHTML = mmHtml;
-      document.getElementById('tblWZ').innerHTML = wzHtml;
-      document.getElementById('tblFV').innerHTML = fvHtml;
       const [d1, d2] = getStationDocPair(st.stanowisko);
       STATE.assignedDocPair = [d1, d2];
       const pairDesc = document.getElementById('randomPairDesc');
@@ -1399,11 +1373,6 @@
       const r4 = o1.length >= 15 ? scoreOpen4(o1) : { pts: 0, hits: [] };
       const r5 = o2.length >= 15 ? scoreOpen5(o2) : { pts: 0, hits: [] };
       const total = r4.pts + r5.pts;
-      STATE.scores[2] = total;
-      STATE.completed[2] = true;
-      document.getElementById('next-2').disabled = false;
-      const fb = document.getElementById('fb-2');
-      fb.className = 'feedback ok show';
       let s3Pts = 0;
       if (normalizePl(document.getElementById('open3_1')?.value || '').length >= 12) s3Pts += 2;
       if (normalizePl(document.getElementById('open3_2')?.value || '').length >= 12) s3Pts += 2;
@@ -1424,6 +1393,10 @@
       if (normalizePl(document.getElementById('compMethod')?.value || '').includes('zbiorcz')) s6Pts += 1;
       const grand = total + s3Pts + s4Pts + s5Pts + s6Pts;
       STATE.scores[2] = grand;
+      STATE.completed[2] = true;
+      document.getElementById('next-2').disabled = false;
+      const fb = document.getElementById('fb-2');
+      fb.className = 'feedback ok show';
       fb.innerHTML = `Zapisano Krok 2: <strong>${grand} / 22 pkt</strong> (otwarte: ${total}/6, zad.3: ${s3Pts}/4, lokalizacje: ${s4Pts}/4, FIFO/FEFO: ${s5Pts}/4, kompletacja: ${s6Pts}/4).`;
       updateHud();
     }
@@ -1467,7 +1440,6 @@
         dVal === exp.d ? 'kierowca' : null
       ].filter(Boolean);
       const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
-      let pairPts = 0;
       const [pd1, pd2] = STATE.assignedDocPair || ['PZ', 'WZ'];
       const pairRoot = document.getElementById('randomPairForms');
       const scorePairDoc = (code) => {
@@ -1498,7 +1470,7 @@
         }
         return 0;
       };
-      pairPts = scorePairDoc(pd1) + scorePairDoc(pd2);
+      const pairPts = scorePairDoc(pd1) + scorePairDoc(pd2);
       STATE.scores[3] = Math.min(6, Math.round((qtyPts + pairPts) / 2)); STATE.completed[3] = true; document.getElementById('next-3').disabled = false;
       const fb = document.getElementById('fb-3');
       fb.className = 'feedback ok show';
@@ -1554,6 +1526,7 @@
       if (pct <= 99) return '5+';
       return '6';
     }
+
     function collectAnswersSummary() {
       const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
       const abcLabels = {
@@ -1626,7 +1599,7 @@
         `<strong>Uczeń:</strong> ${STATE.studentName}` +
         (STATE.studentEmail ? ` (${STATE.studentEmail})` : '') +
         ` • <strong>Stanowisko:</strong> #${STATE.station}` +
-        ` • <strong>Wynik netto:</strong> ${sum} / 101 pkt (surowy: ${raw}, kary za podpowiedzi: -${pen} pkt, ${pct}%)` +
+        ` • <strong>Wynik netto:</strong> ${sum} / 101 pkt (surowy: ${raw}, kary: -${pen} pkt, ${pct}%)` +
         (anyHint ? ` • <span style="color:#fde68a;">Podpowiedzi: ${Object.keys(STATE.hintsUsed || {}).length} (-${pen} pkt)</span>` : '') +
         ` • <strong>Ocena:</strong> <span style="color:var(--accent-emerald); font-weight:700;">${grade}</span>` +
         ` (skala: ≤39% → 2-, na skrajach ocen + i -, 100% → 6)`;
