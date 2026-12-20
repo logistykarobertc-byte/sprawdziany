@@ -1553,15 +1553,28 @@
       const dVal = document.getElementById('selDriver')?.value || 'Brak';
       const sigFinal = (document.getElementById('docSignature')?.value || STATE.docSignature || 'Brak podpisu');
       rows.push({
+       const exp = STATE.expectedParties || {};
+      const sVal = document.getElementById('selSupplier')?.value || 'Brak';
+      const rVal = document.getElementById('selRecipient')?.value || 'Brak';
+      const bVal = document.getElementById('selBuyer')?.value || 'Brak';
+      const dVal = document.getElementById('selDriver')?.value || 'Brak';
+      const sigFinal = (document.getElementById('docSignature')?.value || STATE.docSignature || 'Brak podpisu');
+
+      const partyChecks = [
+        sVal === exp.s,
+        rVal === exp.r,
+        bVal === exp.b,
+        dVal === exp.d
+      ];
+      const partyOkCount = partyChecks.filter(Boolean).length;
+      const sigOk = sigFinal !== 'Brak podpisu' && sigFinal.trim().length >= 3;
+
+      rows.push({
         step: 'Krok 3 (Kontrahenci)',
         q: 'Dostawca / Odbiorca / Nabywca / Kierowca / Podpis',
-        a: `Dostawca: ${sVal} (${sVal===exp.s?'OK':'niezgodne'}) | Odbiorca: ${rVal} (${rVal===exp.r?'OK':'niezgodne'}) | Nabywca: ${bVal} (${bVal===exp.b?'OK':'niezgodne'}) | Kierowca: ${dVal} (${dVal===exp.d?'OK':'niezgodne'}) | Podpis: ${sigFinal}`,
-        pts: 'weryfikacja'
+        a: `Dostawca: ${sVal} (${partyChecks[0] ? 'OK' : 'niezgodne'}) | Odbiorca: ${rVal} (${partyChecks[1] ? 'OK' : 'niezgodne'}) | Nabywca: ${bVal} (${partyChecks[2] ? 'OK' : 'niezgodne'}) | Kierowca: ${dVal} (${partyChecks[3] ? 'OK' : 'niezgodne'}) | Podpis: ${sigFinal} (${sigOk ? 'OK' : 'brak'})`,
+        pts: `${partyOkCount}/4 OK${sigOk ? ' + podpis' : ' (brak podpisu)'}`
       });
-
-      const readRaw = (doc) => st.surowce.map(p => `${p.nazwa}: ${document.querySelector(`[data-doc="${doc}"][data-lp="${p.lp}"][data-f="qty"]`)?.value || '—'} ${p.jm}`).join('; ');
-      rows.push({ step: 'Krok 3 (PZ)', q: `Przyjęcie PZ (${st.numerWzDostawcy})`, a: readRaw('PZ'), pts: `${scoreRawDoc('PZ','pzIlosc')} / 3 pkt` });
-      rows.push({ step: 'Krok 3 (RW)', q: `Wydanie RW (${st.numerBom})`, a: readRaw('RW'), pts: `${scoreRawDoc('RW','rwIlosc')} / 3 pkt` });
 
       const readOut = (doc) => `${st.wyrob.nazwa}: ${document.querySelector(`[data-doc="${doc}"][data-lp="1"][data-f="qty"]`)?.value || '—'} ${st.wyrob.jm}`;
       rows.push({ step: 'Krok 4 (PW)', q: `Przyjęcie wyrobu PW (${st.numerRaportuProd})`, a: readOut('PW'), pts: `${scoreOutDoc('PW','pwIlosc')} / 3 pkt` });
