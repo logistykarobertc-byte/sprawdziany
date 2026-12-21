@@ -1618,23 +1618,31 @@
       const fb = document.getElementById('fb-4'); fb.className = 'feedback ok show'; fb.innerHTML = `Zapisano PW + MM + WZ: <strong>${pts} / 9 pkt</strong>.`; updateHud();
     }
 
-    function checkStep5() {
-      const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
-      const w = st.wyrob;
-      let pts = 0;
-      const qty = Number(document.querySelector('[data-doc="FV"][data-lp="1"][data-f="qty"]')?.value);
-      const price = Number(document.querySelector('[data-doc="FV"][data-lp="1"][data-f="price"]')?.value);
-      const vat = Number(document.querySelector('[data-doc="FV"][data-lp="1"][data-f="vat"]')?.value);
-      const gross = Number(document.querySelector('[data-doc="FV"][data-lp="1"][data-f="gross"]')?.value);
-      const expGross = Number((w.wzIlosc * w.cenaNetto * (1 + w.vat / 100)).toFixed(2));
-      if (Math.abs(qty - w.wzIlosc) < 0.01) pts += 6;
-      if (Math.abs(price - w.cenaNetto) < 0.05) pts += 6;
-      if (vat === w.vat) pts += 6;
-      if (!Number.isNaN(gross) && Math.abs(gross - expGross) <= 0.5) pts += 6;
-      STATE.scores[5] = pts; STATE.completed[5] = true; document.getElementById('next-5').disabled = false;
-      const fb = document.getElementById('fb-5'); fb.className = 'feedback ok show'; fb.innerHTML = `Zapisano Fakturę ${STATE.fvNumber}: <strong>${pts} / 24 pkt</strong>.`; updateHud();
-    }
+    function parsePlNum(val) {
+  return Number(String(val ?? '').trim().replace(',', '.'));
+}
 
+function checkStep5() {
+  const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
+  const w = st.wyrob;
+  let pts = 0;
+  const qty = parsePlNum(document.querySelector('[data-doc="FV"][data-lp="1"][data-f="qty"]')?.value);
+  const price = parsePlNum(document.querySelector('[data-doc="FV"][data-lp="1"][data-f="price"]')?.value);
+  const vat = parsePlNum(document.querySelector('[data-doc="FV"][data-lp="1"][data-f="vat"]')?.value);
+  const gross = parsePlNum(document.querySelector('[data-doc="FV"][data-lp="1"][data-f="gross"]')?.value);
+  const expGross = Number((w.wzIlosc * w.cenaNetto * (1 + w.vat / 100)).toFixed(2));
+  if (Number.isFinite(qty) && Math.abs(qty - w.wzIlosc) < 0.01) pts += 6;
+  if (Number.isFinite(price) && Math.abs(price - w.cenaNetto) < 0.05) pts += 6;
+  if (Number.isFinite(vat) && vat === w.vat) pts += 6;
+  if (Number.isFinite(gross) && Math.abs(gross - expGross) <= 0.5) pts += 6;
+  STATE.scores[5] = pts;
+  STATE.completed[5] = true;
+  document.getElementById('next-5').disabled = false;
+  const fb = document.getElementById('fb-5');
+  fb.className = 'feedback ok show';
+  fb.innerHTML = `Zapisano Fakturę ${STATE.fvNumber}: <strong>${pts} / 24 pkt</strong>.`;
+  updateHud();
+}
 function computeGrade(pct) {
   if (pct <= 39) return '1';
   if (pct <= 44) return '2-';
@@ -1652,75 +1660,106 @@ function computeGrade(pct) {
   return '6';
 }
 
-    function collectAnswersSummary() {
-      const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
-      const abcLabels = {
-        abc1: ['1. Podstawa wystawienia PZ', { '0': 'A / C (błędne)', '2': 'B. WZ dostawcy po weryfikacji' }],
-        abc2: ['2. Para dokumentów BOM/RW i PW', { '0': 'A / C (błędne)', '2': 'B. RW (BOM) i PW (raport prod.)' }],
-        abc3: ['3. Faktura powodująca zbycie towaru', { '0': 'A / B (błędne)', '2': 'C. Faktura sprzedaży FS' }]
-      };
-      const rows = [];
-      ['abc1','abc2','abc3'].forEach(name => {
-        const checked = document.querySelector(`input[name="${name}"]:checked`);
-        const val = checked ? checked.value : null;
-        const ans = val !== null ? abcLabels[name][1][val] : 'Brak odpowiedzi';
-        rows.push({ step: 'Krok 1 (ABC)', q: abcLabels[name][0], a: ans, pts: val !== null ? `${val} / 2 pkt` : '0 / 2 pkt' });
-      });
+function collectAnswersSummary() {
+  const st = STATIONS.find(x => x.stanowisko === STATE.station) || STATIONS[0];
+  const rows = [];
 
-      const o1 = document.getElementById('open1').value.trim() || 'Brak odpowiedzi';
-      const o2 = document.getElementById('open2').value.trim() || 'Brak odpowiedzi';
-      const r4 = scoreOpen4(o1);
-      const r5 = scoreOpen5(o2);
-      rows.push({ step: 'Krok 2 (Otwarte)', q: '4. WZ dostawcy > rozładunek na rampie', a: o1, pts: `${r4.pts} / 3 pkt` });
-      rows.push({ step: 'Krok 2 (Otwarte)', q: '5. Różnica między WZ a FV', a: o2, pts: `${r5.pts} / 3 pkt` });
+  // Krok 1: ABC 1–3 (szczegółowo) + reszta Kroku 1
+  const abcLabels = {
+    abc1: ['1. Podstawa wystawienia PZ', { '0': 'A / C (błędne)', '2': 'B. WZ dostawcy po weryfikacji' }],
+    abc2: ['2. Para dokumentów BOM/RW i PW', { '0': 'A / C (błędne)', '2': 'B. RW (BOM) i PW (raport prod.)' }],
+    abc3: ['3. Faktura powodująca zbycie towaru', { '0': 'A / B (błędne)', '2': 'C. Faktura sprzedaży FS' }]
+  };
+  let abc13Pts = 0;
+  ['abc1','abc2','abc3'].forEach(name => {
+    const checked = document.querySelector(`input[name="${name}"]:checked`);
+    const val = checked ? Number(checked.value) : 0;
+    abc13Pts += val;
+    const ans = checked ? abcLabels[name][1][String(val)] : 'Brak odpowiedzi';
+    rows.push({ step: 'Krok 1 (ABC)', q: abcLabels[name][0], a: ans, pts: `${val} / 2 pkt` });
+  });
+  const step1RestPts = Math.max(0, (STATE.scores[1] || 0) - abc13Pts);
+  rows.push({
+    step: 'Krok 1 (ABC 4–13 + Dopasowanie)',
+    q: 'Pytania 4–13 (10 pkt) + Zad. 2 Dopasowanie (6 pkt)',
+    a: 'Wynik zbiorczy z części zamkniętej',
+    pts: `${step1RestPts} / 16 pkt`
+  });
 
-      const exp = STATE.expectedParties || {};
-      const sVal = document.getElementById('selSupplier')?.value || 'Brak';
-      const rVal = document.getElementById('selRecipient')?.value || 'Brak';
-      const bVal = document.getElementById('selBuyer')?.value || 'Brak';
-      const dVal = document.getElementById('selDriver')?.value || 'Brak';
-      const sigFinal = (document.getElementById('docSignature')?.value || STATE.docSignature || 'Brak podpisu');
-      const partyChecks = [
-        sVal === exp.s,
-        rVal === exp.r,
-        bVal === exp.b,
-        dVal === exp.d
-      ];
-      const partyOkCount = partyChecks.filter(Boolean).length;
-      const sigOk = sigFinal !== 'Brak podpisu' && sigFinal.trim().length >= 3;
-      rows.push({
-        step: 'Krok 3 (Kontrahenci)',
-        q: 'Dostawca / Odbiorca / Nabywca / Kierowca / Podpis',
-        a: `Dostawca: ${sVal} (${partyChecks[0] ? 'OK' : 'niezgodne'}) | Odbiorca: ${rVal} (${partyChecks[1] ? 'OK' : 'niezgodne'}) | Nabywca: ${bVal} (${partyChecks[2] ? 'OK' : 'niezgodne'}) | Kierowca: ${dVal} (${partyChecks[3] ? 'OK' : 'niezgodne'}) | Podpis: ${sigFinal} (${sigOk ? 'OK' : 'brak'})`,
-        pts: `${partyOkCount}/4 OK${sigOk ? ' + podpis' : ' (brak podpisu)'}`
-      });
+  // Krok 2: Otwarte 4–5 (szczegółowo) + reszta Kroku 2
+  const o1 = document.getElementById('open1')?.value.trim() || 'Brak odpowiedzi';
+  const o2 = document.getElementById('open2')?.value.trim() || 'Brak odpowiedzi';
+  const r4 = o1 !== 'Brak odpowiedzi' ? scoreOpen4(o1) : { pts: 0 };
+  const r5 = o2 !== 'Brak odpowiedzi' ? scoreOpen5(o2) : { pts: 0 };
+  rows.push({ step: 'Krok 2 (Otwarte)', q: '4. WZ dostawcy > rozładunek na rampie', a: o1, pts: `${r4.pts} / 3 pkt` });
+  rows.push({ step: 'Krok 2 (Otwarte)', q: '5. Różnica między WZ a FV', a: o2, pts: `${r5.pts} / 3 pkt` });
+  const step2RestPts = Math.max(0, (STATE.scores[2] || 0) - (r4.pts + r5.pts));
+  rows.push({
+    step: 'Krok 2 (Zad. 3–6)',
+    q: 'Kontrola/WZ (4) + Lokalizacje (4) + FIFO/FEFO (4) + Kompletacja (4)',
+    a: 'Wynik zbiorczy z zadań 3–6',
+    pts: `${step2RestPts} / 16 pkt`
+  });
 
-      const readRaw = (doc) => st.surowce.map(p => {
-        const val = document.querySelector(`[data-doc="${doc}"][data-lp="${p.lp}"][data-f="qty"]`)?.value || '—';
-        return doc === 'RW'
-          ? `${p.nazwa} (${p.udzialPct}% z ${p.pzIlosc}): ${val} ${p.jm}`
-          : `${p.nazwa}: ${val} ${p.jm}`;
-      }).join('; ');
-      rows.push({ step: 'Krok 3 (PZ)', q: `Przyjęcie PZ (${st.numerWzDostawcy})`, a: readRaw('PZ'), pts: `${scoreRawDoc('PZ','pzIlosc')} / 3 pkt` });
-      rows.push({ step: 'Krok 3 (RW)', q: `Wydanie RW (${st.numerBom} — udziały %)`, a: readRaw('RW'), pts: `${scoreRawDoc('RW','rwIlosc')} / 3 pkt` });
+  // Krok 3: Kontrahenci (informacyjnie) + PZ + RW + wynik łączny po uśrednieniu z parą
+  const exp = STATE.expectedParties || {};
+  const sVal = document.getElementById('selSupplier')?.value || 'Brak';
+  const rVal = document.getElementById('selRecipient')?.value || 'Brak';
+  const bVal = document.getElementById('selBuyer')?.value || 'Brak';
+  const dVal = document.getElementById('selDriver')?.value || 'Brak';
+  const sigFinal = (document.getElementById('docSignature')?.value || STATE.docSignature || 'Brak podpisu');
+  const partyChecks = [sVal === exp.s, rVal === exp.r, bVal === exp.b, dVal === exp.d];
+  const sigOk = sigFinal !== 'Brak podpisu' && sigFinal.trim().length >= 3;
+  rows.push({
+    step: 'Krok 3 (Kontrahenci)',
+    q: 'Dostawca / Odbiorca / Nabywca / Kierowca / Podpis',
+    a: `Dostawca: ${sVal} (${partyChecks[0] ? 'OK' : 'niezgodne'})<br/>Odbiorca: ${rVal} (${partyChecks[1] ? 'OK' : 'niezgodne'})<br/>Nabywca: ${bVal} (${partyChecks[2] ? 'OK' : 'niezgodne'})<br/>Kierowca: ${dVal} (${partyChecks[3] ? 'OK' : 'niezgodne'})<br/>Podpis: ${sigFinal} (${sigOk ? 'OK' : 'brak'})`,
+    pts: `${partyChecks.filter(Boolean).length}/4 OK${sigOk ? ' + podpis' : ' (brak podpisu)'}`
+  });
 
-      const readOut = (doc) => `${st.wyrob.nazwa}: ${document.querySelector(`[data-doc="${doc}"][data-lp="1"][data-f="qty"]`)?.value || '—'} ${st.wyrob.jm}`;
-      rows.push({ step: 'Krok 4 (PW)', q: `Przyjęcie wyrobu PW (${st.numerRaportuProd})`, a: readOut('PW'), pts: `${scoreOutDoc('PW','pwIlosc')} / 3 pkt` });
-      rows.push({ step: 'Krok 4 (MM)', q: `Przesunięcie MM (${st.numerMm})`, a: readOut('MM'), pts: `${scoreOutDoc('MM','mmIlosc')} / 3 pkt` });
-      rows.push({ step: 'Krok 4 (WZ)', q: `Wydanie WZ (${st.numerZamowienia})`, a: readOut('WZ'), pts: `${scoreOutDoc('WZ','wzIlosc')} / 3 pkt` });
+  const readRaw = (doc) => st.surowce.map(p => {
+    const val = document.querySelector(`[data-doc="${doc}"][data-lp="${p.lp}"][data-f="qty"]`)?.value || '—';
+    return doc === 'RW'
+      ? `${p.nazwa} (${p.udzialPct}% z ${p.pzIlosc}): ${val} ${p.jm}`
+      : `${p.nazwa}: ${val} ${p.jm}`;
+  }).join('; ');
+  rows.push({ step: 'Krok 3 (PZ)', q: `Przyjęcie PZ (${st.numerWzDostawcy})`, a: readRaw('PZ'), pts: `${scoreRawDoc('PZ','pzIlosc')} / 3 pkt` });
+  rows.push({ step: 'Krok 3 (RW)', q: `Wydanie RW (${st.numerBom} — udziały %)`, a: readRaw('RW'), pts: `${scoreRawDoc('RW','rwIlosc')} / 3 pkt` });
+  rows.push({
+    step: 'Krok 3 (Wynik etapu)',
+    q: `PZ/RW + wylosowana para (${(STATE.assignedDocPair || []).join(', ') || '—'})`,
+    a: 'Zaliczenie etapu 3 (średnia PZ/RW i pary dokumentów)',
+    pts: `${STATE.scores[3] || 0} / 6 pkt`
+  });
 
-      const fvQty = document.querySelector('[data-doc="FV"][data-lp="1"][data-f="qty"]')?.value || '—';
-      const fvPrice = document.querySelector('[data-doc="FV"][data-lp="1"][data-f="price"]')?.value || '—';
-      const fvVat = document.querySelector('[data-doc="FV"][data-lp="1"][data-f="vat"]')?.value || '—';
-      const fvGross = document.querySelector('[data-doc="FV"][data-lp="1"][data-f="gross"]')?.value || '—';
-      rows.push({
-        step: 'Krok 5 (FV)',
-        q: `Faktura ${STATE.fvNumber}`,
-        a: `Ilość: ${fvQty}, Cena netto: ${fvPrice}, VAT: ${fvVat}%, Brutto: ${fvGross}`,
-        pts: `${STATE.scores[5]} / 24 pkt`
-      });
-      return rows;
-    }
+  // Krok 4: PW + MM + WZ
+  const readOut = (doc) => `${st.wyrob.nazwa}: ${document.querySelector(`[data-doc="${doc}"][data-lp="1"][data-f="qty"]`)?.value || '—'} ${st.wyrob.jm}`;
+  rows.push({ step: 'Krok 4 (PW)', q: `Przyjęcie wyrobu PW (${st.numerRaportuProd})`, a: readOut('PW'), pts: `${scoreOutDoc('PW','pwIlosc')} / 3 pkt` });
+  rows.push({ step: 'Krok 4 (MM)', q: `Przesunięcie MM (${st.numerMm})`, a: readOut('MM'), pts: `${scoreOutDoc('MM','mmIlosc')} / 3 pkt` });
+  rows.push({ step: 'Krok 4 (WZ)', q: `Wydanie WZ (${st.numerZamowienia})`, a: readOut('WZ'), pts: `${scoreOutDoc('WZ','wzIlosc')} / 3 pkt` });
+
+  // Krok 5: FV
+  const fvQty = document.querySelector('[data-doc="FV"][data-lp="1"][data-f="qty"]')?.value || '—';
+  const fvPrice = document.querySelector('[data-doc="FV"][data-lp="1"][data-f="price"]')?.value || '—';
+  const fvVat = document.querySelector('[data-doc="FV"][data-lp="1"][data-f="vat"]')?.value || '—';
+  const fvGross = document.querySelector('[data-doc="FV"][data-lp="1"][data-f="gross"]')?.value || '—';
+  rows.push({
+    step: 'Krok 5 (FV)',
+    q: `Faktura ${STATE.fvNumber}`,
+    a: `Ilość: ${fvQty}, Cena netto: ${fvPrice}, VAT: ${fvVat}%, Brutto: ${fvGross}`,
+    pts: `${STATE.scores[5] || 0} / 24 pkt`
+  });
+
+  // Krok 6: BIURO-LOG
+  rows.push({
+    step: 'Krok 6 (BIURO-LOG)',
+    q: 'PZ (1800), RW (10), PW (2), MM (30), WZ (20), FV brutto (615)',
+    a: `PZ: ${document.getElementById('bl_pz_netto')?.value || '—'}, RW: ${document.getElementById('bl_rw_qty')?.value || '—'}, PW: ${document.getElementById('bl_pw_qty')?.value || '—'}, MM: ${document.getElementById('bl_mm_qty')?.value || '—'}, WZ: ${document.getElementById('bl_wz_qty')?.value || '—'}, FV: ${document.getElementById('bl_fv_brutto')?.value || '—'}`,
+    pts: `${STATE.scores[6] || 0} / 18 pkt`
+  });
+
+  return rows;
+}
 
     function showCertificate(mode = 'ZATWIERDŹ') {
       if (STATE.timerId) { clearInterval(STATE.timerId); STATE.timerId = null; }
